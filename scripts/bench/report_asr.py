@@ -62,11 +62,11 @@ def no_numbers(text, lang):
     return ' '.join(kept)
 
 
-def term_counts(ref, hyp, lang):
+def term_counts(ref, hyp, lang, terms=TERMS):
     """Đếm số lần xuất hiện cả cụm, không coi cache là caching."""
     ref, hyp = (NORMALIZE(text, lang) for text in (ref, hyp))
     scores = {}
-    for term in TERMS:
+    for term in terms:
         pattern = rf'(?<!\w){re.escape(NORMALIZE(term, lang))}(?!\w)'
         total = len(re.findall(pattern, ref))
         if total:

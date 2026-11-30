@@ -9,6 +9,11 @@ npm-debug.log*
 .env.*
 !.env.example
 
+# python cache
+__pycache__/
+*.py[cod]
+
+
 # Dữ liệu giọng nói, môi trường và kết quả đo VMI trên máy cục bộ.
 /scripts/bench/data/
 /scripts/bench/envs/

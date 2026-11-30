@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phòng nghe thử VMI</title>
+<style>
+/* Bảng đối chiếu giữ bề mặt yên tĩnh để audio và số đo dễ đọc. */
+:root{color-scheme:light;--ink:#17223e;--muted:#53627b;--paper:#f4f7fc;--line:#d9e2f0;--blue:#174fb0;--navy:#12254d;--sky:#dcecff;--warm:#fff0b4}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+button,select{font:inherit}button{cursor:pointer}a{color:inherit}:focus-visible{outline:3px solid #487ddd;outline-offset:3px}
+.mast{background:var(--navy);color:#fff}.mast-inner,main{width:min(1120px,calc(100% - 40px));margin:auto}
+.mast-inner{padding:32px 0 30px;display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:30px;align-items:center}
+.brand{color:#b8d4ff;font-weight:750;font-size:.85rem;letter-spacing:.06em}
+h1{font-size:clamp(2.2rem,6vw,4rem);letter-spacing:-.065em;line-height:1.04;margin:.32em 0 .23em}h2,h3,p{margin:0}
+.mast p{color:#dce7f8;max-width:50ch}.meter{display:flex;align-items:center;gap:6px;height:85px;justify-content:end}.meter i{flex:1;max-width:7px;height:var(--h);background:#83bcff;border-radius:5px;opacity:.8}.meter i:nth-child(3n){background:#b3e2ec}
+.nav{display:flex;gap:8px;border-bottom:1px solid var(--line);padding:13px 0 0;margin-bottom:22px}
+.nav button{border:0;border-bottom:3px solid transparent;padding:9px 15px;background:transparent;color:var(--muted);font-weight:700}
+.nav button[aria-pressed=true]{border-color:var(--blue);color:var(--blue)}
+.deck{background:#fff;border:1px solid var(--line);border-radius:14px;padding:19px 21px;margin-bottom:16px}
+.deck-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:end}
+.label,label{display:block;font-size:.84rem;font-weight:720;color:var(--muted);margin-bottom:5px}
+select{display:block;width:100%;border:1px solid #c2cde0;border-radius:7px;padding:9px 10px;background:#fff;color:var(--ink)}
+audio{display:block;width:100%;height:42px;max-width:100%}
+.reference{margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
+.reference p{max-width:84ch}.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.channel{border:1px solid var(--line);border-top:4px solid var(--blue);background:#fff;border-radius:12px;padding:17px 19px;min-width:0}
+.channel:nth-child(2){border-top-color:#5f879f}
+.channel h3{font-size:1.12rem;margin-bottom:10px}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:13px 0;background:var(--paper);padding:10px;border-radius:7px}
+.metrics span{font-size:.78rem;color:var(--muted);display:block}.metrics strong{font-variant-numeric:tabular-nums;font-size:1.04rem}
+.transcript{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}.details,.empty{font-size:.85rem;color:var(--muted);margin-top:10px}.details{color:#793d20}
+mark{background:var(--warm);color:var(--ink)}del{color:#8c3527;background:#fff1ed}.check{display:flex;gap:7px;align-items:center;margin-top:10px}.check input{accent-color:var(--blue)}
+footer{margin:20px 0 30px;color:var(--muted);font-size:.85rem}[hidden]{display:none!important}
+@media(max-width:650px){.mast-inner,main{width:calc(100% - 24px)}.mast-inner,.deck-top,.columns{grid-template-columns:1fr;gap:12px}.mast-inner{padding:24px 0}.meter{display:none}.deck,.channel{padding:13px}.nav{margin-bottom:14px}}
+</style>
+</head>
+<body>
+<header class="mast"><div class="mast-inner"><div><div class="brand">HireUS / VMI</div><h1>Phòng nghe thử</h1><p>Đổi model, đọc bản chép cạnh nhau và nghe cùng một câu bằng các giọng đã đo.</p></div>
+<div class="meter" aria-hidden="true"><i style="--h:20%"></i><i style="--h:34%"></i><i style="--h:58%"></i><i style="--h:82%"></i><i style="--h:48%"></i><i style="--h:29%"></i><i style="--h:51%"></i><i style="--h:93%"></i><i style="--h:70%"></i><i style="--h:42%"></i><i style="--h:58%"></i><i style="--h:78%"></i><i style="--h:45%"></i><i style="--h:27%"></i><i style="--h:17%"></i></div></div></header>
+<main>
+<nav class="nav" aria-label="Phép thử"><button id="tab-stt" aria-controls="stt" aria-pressed="true">STT · Nhận dạng</button><button id="tab-tts" aria-controls="tts" aria-pressed="false">TTS · Phát giọng</button></nav>
+<section id="stt" aria-label="So sánh nhận dạng">
+<div class="deck"><div class="deck-top"><div><label for="clip">Clip giọng thật</label><select id="clip"></select></div><div><span class="label">Bản ghi gốc</span><audio id="original" aria-label="Bản ghi gốc" controls preload="none"></audio><p id="no-original" class="empty" hidden>Không tìm thấy tệp âm thanh gốc.</p></div></div>
+<div class="reference"><span class="label" id="reference-title">Bản chép chuẩn</span><p id="reference"></p></div></div>
+<div id="stt-compare" class="columns"></div>
+</section>
+<section id="tts" aria-label="So sánh phát giọng" hidden>
+<div class="deck"><div class="deck-top"><div><label for="sentence">Câu mẫu</label><select id="sentence"></select></div><div><label for="voice">Giọng đọc</label><select id="voice"></select></div></div>
+<div class="reference"><span class="label">Văn bản đầu vào</span><p id="prompt"></p></div></div>
+<div id="tts-compare" class="columns"></div>
+</section>
+<footer id="note">WER càng thấp càng tốt. Tô vàng là từ khác bản chuẩn, gạch ngang là từ bị thiếu hoặc thay thế. Bộ mẫu có 6 clip có đáp án.</footer>
+</main>
+<script id="bench-data" type="application/json">__BENCH_DATA__</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('bench-data').textContent);
+const byId=id=>document.getElementById(id);
+const vi=(n,d=2)=>n.toLocaleString('vi-VN',{maximumFractionDigits:d});
+const names={'faster-whisper-small':'Whisper small','faster-whisper-medium':'Whisper medium','faster-whisper-large-v3-turbo':'Whisper large-v3-turbo','qwen-0.6b':'Qwen 0.6B','qwen-1.7b':'Qwen 1.7B','pho-base':'PhoWhisper base','pho-small':'PhoWhisper small','pho-base-ct2':'PhoWhisper base CT2','pho-small-ct2':'PhoWhisper small CT2','moss-causal':'MOSS CausalLM','vieneu-turbo-int8':'VieNeu Turbo int8','vieneu-turbo-fp32':'VieNeu Turbo FP32','vieneu-nano':'VieNeu Nano'};
+
+// Các lựa chọn giữ nguyên khi chuyển clip hoặc đổi giọng.
+const sttKeys=[...new Set(data.clips.flatMap(c=>Object.keys(c.results)))];
+const ttsKeys=[...new Set(data.tts.map(r=>r.engine+'|'+r.method))];
+const sttState=[{key:'faster-whisper-small|forced'},{key:'moss-causal|native'}];
+const ttsState=[{key:'vieneu-turbo-int8|sdk / wav',normal:false},{key:'vieneu-turbo-fp32|sdk / wav',normal:false}];
+for(const state of sttState)if(!sttKeys.includes(state.key))state.key=sttKeys[0];
+for(const state of ttsState)if(!ttsKeys.includes(state.key))state.key=ttsKeys[0];
+const lookup=key=>{const [engine,mode='']=key.split('|');return (names[engine]||engine)+(mode==='auto'?' • tự nhận diện':engine.startsWith('qwen')?' • cố định ngôn ngữ':mode.includes('/')?' • '+mode.toUpperCase():'');};
+
+// Tạo phần tử bằng textContent để dữ liệu không trở thành mã HTML.
+function element(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
+function fill(select,entries,value){select.replaceChildren(...entries.map(([v,label])=>{const o=element('option',label);o.value=v;return o;}));if(entries.some(([k])=>k===value))select.value=value;}
+function metrics(entries){const root=element('div',undefined,'metrics');for(const [label,value] of entries){const cell=element('div');cell.append(element('span',label),element('strong',value));root.append(cell);}return root;}
+function makeChannel(root,index,kind,entries,state,onchange){
+ const card=element('article',undefined,'channel');card.append(element('h3',index?'Mẫu B':'Mẫu A'));
+ const label=element('label','Cấu hình');const select=element('select');select.id=kind+'-model-'+index;label.htmlFor=select.id;
+ fill(select,entries.map(key=>[key,lookup(key)]),state.key);select.addEventListener('change',()=>{state.key=select.value;onchange();});
+ card.append(label,select);const body=element('div');card.append(body);root.append(card);return {card,body};
+}
+
+// Khung bản chép dùng HTML được highlight và escape khi xuất dữ liệu.
+function showStt(){
+ const clip=data.clips[Number(byId('clip').value)];
+ if(!clip){byId('reference').textContent='Chưa có kết quả STT để đối chiếu.';return;}
+ const original=byId('original');original.hidden=!clip.audio;byId('no-original').hidden=!!clip.audio;
+ if(clip.audio&&original.getAttribute('src')!==clip.audio)original.src=clip.audio;
+ if(!clip.audio){original.pause();original.removeAttribute('src');}
+ byId('reference').textContent=clip.reference||'Clip tự nhiên, không có bản chép chuẩn.';
+ const root=byId('stt-compare');const focus=document.activeElement.id;root.replaceChildren();
+ sttState.forEach((state,i)=>{
+  const {body}=makeChannel(root,i,'stt',sttKeys,state,showStt);
+  const r=clip.results[state.key];
+  if(!r){body.append(element('p','Cấu hình này chưa có kết quả cho clip đã chọn.','empty'));return;}
+  body.append(metrics([['WER',r.wer===null?'—':vi(r.wer*100,1)+'%'],['Trung vị',vi(r.delay)+' s'],['Số lượt',String(r.count)]]));
+  const transcript=element('p',r.text||'Bản chép rỗng.','transcript');if(r.diff)transcript.innerHTML=r.diff;
+  body.append(transcript);
+  if(r.missing.length)body.append(element('p','Thiếu thuật ngữ: '+r.missing.join(', '),'details'));
+  if(r.warning)body.append(element('p','Cần nghe lại: '+r.warning,'details'));
+ });
+ if(focus.startsWith('stt-model-'))byId(focus)?.focus();
+}
+
+// Trạng thái A/B độc lập để thử engine khác nhau hoặc bật normalizer ở một bên.
+function showTts(){
+ const prompt=Number(byId('sentence').value);const voice=byId('voice').value;
+ if(!data.prompts[prompt-1])return;
+ byId('prompt').textContent=data.prompts[prompt-1].text;
+ const root=byId('tts-compare');const focus=document.activeElement.id;
+ root.querySelectorAll('audio').forEach(audio=>audio.pause());root.replaceChildren();
+ ttsState.forEach((state,i)=>{
+  const {card,body}=makeChannel(root,i,'tts',ttsKeys,state,showTts);
+  const label=element('label',undefined,'check');const check=element('input');check.type='checkbox';check.id='normal-'+i;check.checked=state.normal;
+  check.addEventListener('change',()=>{state.normal=check.checked;showTts();});label.append(check,'Dùng normalizer backend');card.insertBefore(label,body);
+  const choices=data.tts.filter(r=>r.prompt===prompt&&r.voice===voice&&r.engine+'|'+r.method===state.key);
+  const r=choices.find(r=>r.normalized===state.normal);
+  if(!r){body.append(element('p',choices.length?'Không có bản qua normalizer cho tổ hợp này. Thử câu 6–8 và đường SDK.':'Cấu hình này không có mẫu cho giọng và câu đã chọn.','empty'));return;}
+  body.append(metrics([['Audio đầu tiên',vi(r.ttfa,0)+' ms'],['Tổng thời gian',vi(r.total)+' s'],['RTF',vi(r.rtf)]]));
+  const audio=element('audio');audio.controls=true;audio.preload='none';audio.src=r.audio;audio.setAttribute('aria-label',i?'Nghe mẫu B':'Nghe mẫu A');body.append(audio);
+ });
+ if(focus.startsWith('tts-model-')||focus.startsWith('normal-'))byId(focus)?.focus();
+}
+
+// Chỉ phát một clip cùng lúc để nghe đối chiếu rõ ràng.
+document.addEventListener('play',e=>{if(e.target.tagName==='AUDIO')document.querySelectorAll('audio').forEach(a=>{if(a!==e.target)a.pause();});},true);
+for(const mode of ['stt','tts'])byId('tab-'+mode).addEventListener('click',()=>{
+ for(const m of ['stt','tts']){byId(m).hidden=m!==mode;byId('tab-'+m).setAttribute('aria-pressed',String(m===mode));}
+ document.querySelectorAll('audio').forEach(a=>a.pause());
+ byId('note').textContent=mode==='stt'?'WER càng thấp càng tốt. Tô vàng là từ khác bản chuẩn, gạch ngang là từ bị thiếu hoặc thay thế. Bộ mẫu có 6 clip có đáp án.':'Các WAV được tạo trước trong benchmark. Audio đầu tiên là thời gian từ khi gửi yêu cầu đến mẫu âm thanh đầu tiên.';
+});
+fill(byId('clip'),data.clips.map((c,i)=>[String(i),c.label+' • '+c.file+' • '+vi(c.duration,1)+' s']),String(Math.max(0,data.clips.findIndex(c=>c.label==='VI-C'))));
+fill(byId('sentence'),data.prompts.map((p,i)=>[String(i+1),'Câu '+(i+1)+' • '+p.kind]),'6');
+fill(byId('voice'),[...new Set(data.tts.map(r=>r.voice))].sort((a,b)=>a.localeCompare(b,'vi')).map(v=>[v,v]),'Hải Đăng');
+byId('clip').addEventListener('change',showStt);byId('sentence').addEventListener('change',showTts);byId('voice').addEventListener('change',showTts);
+showStt();showTts();
+</script>
+</body>
+</html>

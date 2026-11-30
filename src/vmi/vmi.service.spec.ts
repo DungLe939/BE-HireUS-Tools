@@ -221,6 +221,22 @@ describe('VmiService text interview', () => {
     expect(result).not.toHaveProperty('questionPlan');
   });
 
+  // Metadata ngân hàng giúp lượt sau bỏ câu trùng và chỉ ở repository, không ra HTTP.
+  it('keeps question bank provenance internally', async () => {
+    const result = await started();
+    const bankQuestion = { id: 'bank-id', taxonomyVersion: 1, duplicateGroup: 'index' };
+    ai.generateNextQuestion.mockResolvedValueOnce({
+      stage: VmiStage.TECHNICAL, questionText: 'Technical question', cvBased: false, bankQuestion,
+    });
+    const answer = await service.submitAnswer('owner', result.id, {
+      questionId: result.question.questionId, answerText: 'Confirmed answer',
+    });
+    expect((await repository.findById(result.id))?.turns.at(-1)?.bankQuestion).toEqual(bankQuestion);
+    expect(answer.question).not.toHaveProperty('bankQuestion');
+    const details = await service.getSessionDetails('owner', result.id);
+    expect(details.transcript.at(-1)).not.toHaveProperty('bankQuestion');
+  });
+
   it.each([5, 8])('completes exactly %i questions in three stages', async (count) => {
     const result = await started(count);
     let question = result.question;

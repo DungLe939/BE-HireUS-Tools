@@ -84,6 +84,59 @@ describe('GeminiAiProvider.initInterviewContext', () => {
     expect(result.openingQuestion.stage).toBe(VmiStage.OPENING);
   });
 
+  // Giữ được một phiên đủ số câu khi Gemini timeout, ưu tiên câu sát vị trí từ Supabase.
+  it('opens a no-CV interview from the fallback plan on Gemini timeout', async () => {
+    process.env.VMI_START_BANK_FALLBACK_ENABLED = 'true';
+    process.env.SUPABASE_URL = 'https://questions.example.test';
+    process.env.SUPABASE_SECRET_KEY = 'test-bank-key';
+    const fromBank = 'Index trong PostgreSQL hoạt động thế nào?';
+    fetchMock.mockResolvedValueOnce(Response.json([{ content_vie: 'CSS Grid là gì?' }, { content_vie: fromBank }]))
+      .mockResolvedValueOnce(new Response(null, { status: 504 }));
+    const result = await provider.initInterviewContext({ ...input, targetQuestionCount: 8 });
+    expect(result.openingQuestion.stage).toBe(VmiStage.OPENING);
+    expect(result.questionPlan.map(({ stage }) => stage)).toEqual([
+      VmiStage.OPENING, ...Array(6).fill(VmiStage.TECHNICAL), VmiStage.CLOSING,
+    ]);
+    expect(result.questionPlan[1]).toMatchObject({ questionText: fromBank, fromQuestionBank: true });
+    expect(new Set(result.questionPlan.map(({ questionText }) => questionText)).size).toBe(8);
+  });
+
+  // Các lượt có CV vẫn cần Gemini để đáp ứng quy tắc cá nhân hóa câu hỏi.
+  it('keeps the Gemini error when a CV is supplied and fallback is enabled', async () => {
+    process.env.VMI_START_BANK_FALLBACK_ENABLED = 'true';
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 504 }));
+    await expect(provider.initInterviewContext({
+      ...input, cvSnapshot: { id: 'cv', summary: 'Sample CV' },
+    })).rejects.toMatchObject({ status: 504 });
+  });
+
+  // Chọn câu từ cột đúng ngôn ngữ và dùng nguyên văn khi hỏi lượt kỹ thuật đầu tiên.
+  it('asks the first technical question selected from Supabase', async () => {
+    process.env.SUPABASE_URL = 'https://questions.example.test';
+    process.env.SUPABASE_SECRET_KEY = 'test-bank-key';
+    const bankQuestion = 'Index ảnh hưởng thế nào đến tốc độ ghi?';
+    const result = plan();
+    result.questionPlan[1].questionText = bankQuestion;
+    fetchMock
+      .mockResolvedValueOnce(Response.json([{ content_vie: bankQuestion }, { content_vie: null }]))
+      .mockResolvedValueOnce(Response.json(envelope(JSON.stringify(result))));
+
+    const initialized = await provider.initInterviewContext(input);
+    const [bankUrl, bankOptions] = fetchMock.mock.calls[0];
+    expect(String(bankUrl)).toContain('/rest/v1/interview_questions?');
+    expect(new URL(String(bankUrl)).searchParams.get('select')).toBe('content_vie');
+    expect(bankOptions?.headers).toEqual({ apikey: 'test-bank-key' });
+    const prompt = JSON.parse(fetchMock.mock.calls[1][1]!.body as string);
+    expect(JSON.parse(prompt.contents[0].parts[0].text).bankQuestions).toEqual([bankQuestion]);
+
+    const next = await provider.generateNextQuestion({
+      ...input, ...initialized, transcript: [], nextQuestionIndex: 1,
+      stage: VmiStage.TECHNICAL, requireCvBased: false,
+    });
+    expect(next).toEqual({ stage: VmiStage.TECHNICAL, questionText: bankQuestion, cvBased: false });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it('uses the env model, header authentication and documented REST JSON mode', async () => {
     await provider.initInterviewContext(input);
     const [url, options] = fetchMock.mock.calls[0];
@@ -299,6 +352,143 @@ describe('GeminiAiProvider.generateNextQuestion', () => {
     expect(sent).toContain('questionPlan'); expect(sent).toContain('follow-up');
     expect(sent).toContain('Vietnamese'); expect(sent).toContain('40%');
   });
+
+  // Câu kết có sẵn trong kế hoạch, không bị chặn bởi Gemini chậm sau lượt kỹ thuật cuối.
+  it('uses the saved closing question without another Gemini request', async () => {
+    const index = nextInput.questionPlan.length - 1;
+    await expect(provider.generateNextQuestion({
+      ...nextInput, nextQuestionIndex: index, stage: VmiStage.CLOSING,
+    })).resolves.toEqual(nextInput.questionPlan[index]);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  // Khi Gemini chậm ở lượt kỹ thuật thường, hỏi tiếp theo kế hoạch đã có.
+  it('keeps the interview moving with a planned question when Gemini times out', async () => {
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 504 }));
+    await expect(provider.generateNextQuestion(nextInput)).resolves.toEqual(nextInput.questionPlan[1]);
+  });
+
+  // Kiểm tra câu đã hỏi và nhóm trùng bị loại trước khi Gemini ưu tiên tag.
+  it('selects a new tagged bank question from confirmed evidence', async () => {
+    process.env.VMI_TAGGED_QUESTION_BANK_ENABLED = 'true';
+    process.env.SUPABASE_URL = 'https://questions.example.test';
+    process.env.SUPABASE_SECRET_KEY = 'test-bank-key';
+    // Mô phỏng hàng Supabase có cặp song ngữ và tag phiên bản 1.
+    const row = (id: string, content_vie: string, topic: string, duplicateGroup?: string) => ({
+      id, content_vie, content_eng: 'An English question',
+      question_tag: { version: 1, kind: 'TECHNICAL', positions: ['BACKEND'],
+        level: 'INTERN', topics: [topic], ...(duplicateGroup ? { duplicateGroup } : {}) },
+    });
+    fetchMock.mockResolvedValueOnce(Response.json([
+      row('duplicate', 'Index này có chi phí gì khi ghi?', 'sql.index', 'index-overhead'),
+      row('other', 'Khi nào chọn transaction?', 'sql.transaction'),
+      { ...row('new-index', 'Khi nào bỏ một index?', 'sql.index'),
+        question_tag: { version: 1, kind: 'TECHNICAL', positions: ['BACKEND', 'MOBILE'],
+          level: 'INTERN', topics: ['sql.index', 'mobile.storage'] } },
+    ])).mockResolvedValueOnce(Response.json(envelope(JSON.stringify({
+      tags: [{ id: 'sql.index', purpose: 'CLARIFY' }, { id: 'sql.transaction', purpose: 'DEEPEN' }],
+    }))));
+
+    const question = await provider.generateNextQuestion({
+      ...nextInput,
+      transcript: [{ ...nextInput.transcript[0], stage: VmiStage.TECHNICAL,
+        questionText: 'Index dùng để làm gì?', answerText: 'Index tăng tốc truy vấn.',
+        bankQuestion: { id: 'previous', duplicateGroup: 'index-overhead', taxonomyVersion: 1 } }],
+    });
+    expect(question).toEqual({
+      stage: VmiStage.TECHNICAL, questionText: 'Khi nào bỏ một index?', cvBased: false,
+      bankQuestion: { id: 'new-index', taxonomyVersion: 1 },
+    });
+    const [bankUrl] = fetchMock.mock.calls[0];
+    expect(new URL(String(bankUrl)).searchParams.get('question_tag')).toContain('BACKEND');
+    const prompt = JSON.parse(fetchMock.mock.calls[1][1]!.body as string);
+    const input = JSON.parse(prompt.contents[0].parts[0].text);
+    expect(input).toMatchObject({ answer: 'Index tăng tốc truy vấn.', question: 'Index dùng để làm gì?' });
+    expect(JSON.stringify(input)).not.toContain('Saved context');
+    expect(input.topics).not.toHaveProperty('mobile.storage');
+  });
+
+  // Tag không thuộc danh mục và lỗi Gemini vẫn để phiên hỏi câu hợp lệ từ ngân hàng.
+  it.each(['bad-tag', 'timeout'])('uses the tagged bank fallback for %s', async (failure) => {
+    process.env.VMI_TAGGED_QUESTION_BANK_ENABLED = 'true';
+    process.env.SUPABASE_URL = 'https://questions.example.test';
+    process.env.SUPABASE_SECRET_KEY = 'test-bank-key';
+    fetchMock.mockResolvedValueOnce(Response.json([{
+      id: 'bank', content_vie: 'Khi nào dùng transaction?', content_eng: 'When should you use a transaction?',
+      question_tag: { version: 1, kind: 'TECHNICAL', positions: ['BACKEND'], level: 'ANY', topics: ['sql.transaction'] },
+    }])).mockResolvedValueOnce(failure === 'timeout' ? new Response(null, { status: 504 })
+      : Response.json(envelope(JSON.stringify({ tags: [{ id: 'invented', purpose: 'DEEPEN' }] }))));
+    await expect(provider.generateNextQuestion(nextInput)).resolves.toMatchObject({
+      questionText: 'Khi nào dùng transaction?', bankQuestion: { id: 'bank' },
+    });
+  });
+
+  // Khi Gemini chậm, nội dung đã xác nhận vẫn chọn đúng chủ đề thay vì lấy hàng đầu tiên.
+  it('matches Vietnamese technical tags locally and skips Gemini during its cooldown', async () => {
+    process.env.VMI_TAGGED_QUESTION_BANK_ENABLED = 'true';
+    process.env.SUPABASE_URL = 'https://questions.example.test';
+    process.env.SUPABASE_SECRET_KEY = 'test-bank-key';
+    const rows = [
+      ['transaction', 'Transaction giúp gì?', 'sql.transaction'],
+      ['index', 'Index ảnh hưởng chi phí ghi như thế nào?', 'sql.index'],
+    ].map(([id, content_vie, topic]) => ({
+      id, content_vie, content_eng: 'A technical question',
+      question_tag: { version: 1, kind: 'TECHNICAL', positions: ['BACKEND'], level: 'INTERN', topics: [topic] },
+    }));
+    fetchMock.mockResolvedValueOnce(Response.json(rows))
+      .mockResolvedValueOnce(new Response(null, { status: 504 }));
+    const evidence = {
+      ...nextInput,
+      transcript: [{ ...nextInput.transcript[0], questionText: 'Bạn làm gì trong dự án?',
+        answerText: 'Em thêm chỉ mục PostgreSQL cho bảng có nhiều lượt đọc.' }],
+    };
+    for (let turn = 0; turn < 2; turn += 1) {
+      expect(await provider.generateNextQuestion(evidence)).toMatchObject({
+        bankQuestion: { id: 'index' },
+      });
+    }
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).includes('googleapis.com'))).toHaveLength(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  // Chế độ local dùng riêng từ khóa và bỏ dòng bị giữ lại khỏi ngân hàng phục vụ phỏng vấn.
+  it('uses English tags without a Gemini request in local mode', async () => {
+    process.env.VMI_TAGGED_QUESTION_BANK_ENABLED = 'true';
+    process.env.VMI_QUESTION_TAG_MODE = 'local';
+    process.env.SUPABASE_URL = 'https://questions.example.test';
+    process.env.SUPABASE_SECRET_KEY = 'test-bank-key';
+    fetchMock.mockResolvedValueOnce(Response.json([
+      { id: 'held', content_vie: 'Transaction bị giữ?', content_eng: 'A held transaction question?',
+        question_tag: { version: 1, kind: 'TECHNICAL', positions: ['BACKEND'], level: 'INTERN',
+          topics: ['sql.transaction'], eligibleForInterview: false } },
+      { id: 'valid', content_vie: 'Khi nào dùng transaction?', content_eng: 'When would you use a transaction?',
+        question_tag: { version: 1, kind: 'TECHNICAL', positions: ['BACKEND'], level: 'ANY',
+          topics: ['sql.transaction'] } },
+    ]));
+    const result = await provider.generateNextQuestion({
+      ...nextInput, language: VmiLanguage.EN,
+      transcript: [{ ...nextInput.transcript[0], answerText: 'I use a transaction for atomic writes.' }],
+    });
+    expect(result.bankQuestion?.id).toBe('valid');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  // Khi hết câu gắn tag, dùng câu cùng giai đoạn trong kế hoạch và bỏ câu đã hỏi.
+  it('uses an unused planned question when the tagged bank has no eligible rows', async () => {
+    process.env.VMI_TAGGED_QUESTION_BANK_ENABLED = 'true';
+    process.env.SUPABASE_URL = 'https://questions.example.test';
+    process.env.SUPABASE_SECRET_KEY = 'test-bank-key';
+    fetchMock.mockResolvedValueOnce(Response.json([{
+      id: 'bank', content_vie: 'Không đúng trình độ', content_eng: 'Wrong level',
+      question_tag: { version: 1, kind: 'TECHNICAL', positions: ['BACKEND'], level: 'FRESHER', topics: ['sql.index'] },
+    }]));
+    const result = await provider.generateNextQuestion({
+      ...nextInput,
+      transcript: [{ ...nextInput.transcript[0], questionText: nextInput.questionPlan[1].questionText }],
+    });
+    expect(result).toEqual(nextInput.questionPlan[2]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
   it.each([
     { stage: 'CLOSING', questionText: 'Wrong phase', cvBased: false },
     { stage: 'TECHNICAL', questionText: ' ', cvBased: false },
@@ -314,20 +504,20 @@ describe('GeminiAiProvider.generateNextQuestion', () => {
   });
   it.each([[400,502],[429,503],[503,503],[504,504]])('maps HTTP %i cleanly', async (upstream, status) => {
     fetchMock.mockResolvedValue(new Response('fake-key private-answer', { status: upstream }));
-    try { await provider.generateNextQuestion(nextInput); throw new Error('Expected rejection'); }
+    try { await provider.generateNextQuestion({ ...nextInput, questionPlan: [] }); throw new Error('Expected rejection'); }
     catch (e) { expect(e).toMatchObject({ status }); expect(JSON.stringify(e)).not.toContain('private-answer'); expect(JSON.stringify(e)).not.toContain('fake-key'); }
   });
   it('handles malformed JSON and network failure', async () => {
     fetchMock.mockResolvedValue(Response.json(envelope('invalid JSON')));
     await expect(provider.generateNextQuestion(nextInput)).rejects.toMatchObject({ status: 502 });
     fetchMock.mockRejectedValue(new Error('private-answer'));
-    await expect(provider.generateNextQuestion(nextInput)).rejects.toMatchObject({ status: 503 });
+    await expect(provider.generateNextQuestion({ ...nextInput, questionPlan: [] })).rejects.toMatchObject({ status: 503 });
   });
   it('honors configured timeout', async () => {
     fetchMock.mockImplementation((_url, options) => new Promise((_r, reject) => {
       options!.signal!.addEventListener('abort', () => reject(options!.signal!.reason), { once: true });
     }));
-    await expect(provider.generateNextQuestion(nextInput)).rejects.toMatchObject({ status: 504 });
+    await expect(provider.generateNextQuestion({ ...nextInput, questionPlan: [] })).rejects.toMatchObject({ status: 504 });
   });
 });
 

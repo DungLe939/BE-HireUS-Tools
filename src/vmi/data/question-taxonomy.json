@@ -1,0 +1,394 @@
+{
+  "version": 1,
+  "topics": {
+    "general.career": {
+      "label": "Giới thiệu, động lực và định hướng nghề nghiệp",
+      "positions": [
+        "FRONTEND",
+        "BACKEND",
+        "FULLSTACK",
+        "MOBILE",
+        "AI_DATA"
+      ]
+    },
+    "general.teamwork": {
+      "label": "Làm việc nhóm, giao tiếp và quy trình Agile",
+      "positions": [
+        "FRONTEND",
+        "BACKEND",
+        "FULLSTACK",
+        "MOBILE",
+        "AI_DATA"
+      ]
+    },
+    "general.project": {
+      "label": "Kinh nghiệm dự án và quyết định kỹ thuật",
+      "positions": [
+        "FRONTEND",
+        "BACKEND",
+        "FULLSTACK",
+        "MOBILE",
+        "AI_DATA"
+      ]
+    },
+    "programming.oop": {
+      "label": "Lập trình hướng đối tượng và nguyên tắc thiết kế",
+      "positions": [
+        "FRONTEND",
+        "BACKEND",
+        "FULLSTACK",
+        "MOBILE",
+        "AI_DATA"
+      ]
+    },
+    "programming.algorithms": {
+      "label": "Thuật toán và độ phức tạp",
+      "positions": [
+        "FRONTEND",
+        "BACKEND",
+        "FULLSTACK",
+        "MOBILE",
+        "AI_DATA"
+      ]
+    },
+    "programming.data_structures": {
+      "label": "Cấu trúc dữ liệu",
+      "positions": [
+        "FRONTEND",
+        "BACKEND",
+        "FULLSTACK",
+        "MOBILE",
+        "AI_DATA"
+      ]
+    },
+    "programming.concurrency": {
+      "label": "Đồng thời và lập trình bất đồng bộ",
+      "positions": [
+        "FRONTEND",
+        "BACKEND",
+        "FULLSTACK",
+        "MOBILE",
+        "AI_DATA"
+      ]
+    },
+    "engineering.testing": {
+      "label": "Kiểm thử và chất lượng phần mềm",
+      "positions": [
+        "FRONTEND",
+        "BACKEND",
+        "FULLSTACK",
+        "MOBILE",
+        "AI_DATA"
+      ]
+    },
+    "engineering.debugging": {
+      "label": "Gỡ lỗi và xử lý sự cố",
+      "positions": [
+        "FRONTEND",
+        "BACKEND",
+        "FULLSTACK",
+        "MOBILE",
+        "AI_DATA"
+      ]
+    },
+    "engineering.git": {
+      "label": "Git và quản lý phiên bản",
+      "positions": [
+        "FRONTEND",
+        "BACKEND",
+        "FULLSTACK",
+        "MOBILE",
+        "AI_DATA"
+      ]
+    },
+    "engineering.cicd": {
+      "label": "CI/CD, triển khai và tự động hóa",
+      "positions": [
+        "FRONTEND",
+        "BACKEND",
+        "FULLSTACK",
+        "MOBILE",
+        "AI_DATA"
+      ]
+    },
+    "engineering.architecture": {
+      "label": "Kiến trúc và thiết kế hệ thống",
+      "positions": [
+        "FRONTEND",
+        "BACKEND",
+        "FULLSTACK",
+        "MOBILE",
+        "AI_DATA"
+      ]
+    },
+    "engineering.performance": {
+      "label": "Đo và tối ưu hiệu năng",
+      "positions": [
+        "FRONTEND",
+        "BACKEND",
+        "FULLSTACK",
+        "MOBILE",
+        "AI_DATA"
+      ]
+    },
+    "engineering.security": {
+      "label": "Bảo mật phần mềm và dữ liệu",
+      "positions": [
+        "FRONTEND",
+        "BACKEND",
+        "FULLSTACK",
+        "MOBILE",
+        "AI_DATA"
+      ]
+    },
+    "engineering.os": {
+      "label": "Hệ điều hành, bộ nhớ và tiến trình",
+      "positions": [
+        "FRONTEND",
+        "BACKEND",
+        "FULLSTACK",
+        "MOBILE",
+        "AI_DATA"
+      ]
+    },
+    "http.protocol": {
+      "label": "HTTP, mạng và vòng đời request",
+      "positions": [
+        "FRONTEND",
+        "BACKEND",
+        "FULLSTACK",
+        "MOBILE",
+        "AI_DATA"
+      ]
+    },
+    "http.caching": {
+      "label": "Bộ nhớ đệm HTTP, trình duyệt và CDN",
+      "positions": [
+        "FRONTEND",
+        "FULLSTACK",
+        "BACKEND",
+        "MOBILE"
+      ]
+    },
+    "api.rest": {
+      "label": "REST, API và mã trạng thái",
+      "positions": [
+        "FRONTEND",
+        "BACKEND",
+        "FULLSTACK",
+        "MOBILE",
+        "AI_DATA"
+      ]
+    },
+    "api.graphql": {
+      "label": "GraphQL và truy vấn API",
+      "positions": [
+        "FRONTEND",
+        "FULLSTACK",
+        "BACKEND",
+        "MOBILE"
+      ]
+    },
+    "api.auth": {
+      "label": "Xác thực, phân quyền, session và token",
+      "positions": [
+        "FRONTEND",
+        "BACKEND",
+        "FULLSTACK",
+        "MOBILE",
+        "AI_DATA"
+      ]
+    },
+    "web.html": {
+      "label": "HTML, ngữ nghĩa và biểu mẫu",
+      "positions": [
+        "FRONTEND",
+        "FULLSTACK"
+      ]
+    },
+    "web.css": {
+      "label": "CSS, layout và responsive",
+      "positions": [
+        "FRONTEND",
+        "FULLSTACK"
+      ]
+    },
+    "web.javascript": {
+      "label": "JavaScript, DOM và event loop",
+      "positions": [
+        "FRONTEND",
+        "FULLSTACK",
+        "BACKEND",
+        "MOBILE"
+      ]
+    },
+    "web.typescript": {
+      "label": "TypeScript và hệ thống kiểu",
+      "positions": [
+        "FRONTEND",
+        "FULLSTACK",
+        "BACKEND",
+        "MOBILE"
+      ]
+    },
+    "web.frameworks": {
+      "label": "Framework UI, lifecycle và quản lý state",
+      "positions": [
+        "FRONTEND",
+        "FULLSTACK",
+        "MOBILE"
+      ]
+    },
+    "web.accessibility": {
+      "label": "Khả năng tiếp cận trong giao diện",
+      "positions": [
+        "FRONTEND",
+        "FULLSTACK",
+        "MOBILE"
+      ]
+    },
+    "web.browser": {
+      "label": "Trình duyệt, render, lưu trữ và điều hướng",
+      "positions": [
+        "FRONTEND",
+        "FULLSTACK",
+        "MOBILE"
+      ]
+    },
+    "backend.runtime": {
+      "label": "Node.js, Java, .NET và runtime phía server",
+      "positions": [
+        "BACKEND",
+        "FULLSTACK"
+      ]
+    },
+    "backend.caching": {
+      "label": "Cache phía ứng dụng và xử lý mất đồng bộ",
+      "positions": [
+        "BACKEND",
+        "FULLSTACK"
+      ]
+    },
+    "backend.distributed": {
+      "label": "Hệ phân tán, hàng đợi và microservices",
+      "positions": [
+        "BACKEND",
+        "FULLSTACK",
+        "AI_DATA"
+      ]
+    },
+    "sql.query": {
+      "label": "SQL, joins, aggregation và truy vấn",
+      "positions": [
+        "AI_DATA",
+        "BACKEND",
+        "FULLSTACK"
+      ]
+    },
+    "sql.schema": {
+      "label": "Thiết kế schema và chuẩn hóa cơ sở dữ liệu",
+      "positions": [
+        "AI_DATA",
+        "BACKEND",
+        "FULLSTACK"
+      ]
+    },
+    "sql.index": {
+      "label": "Index, query plan và tối ưu truy vấn",
+      "positions": [
+        "AI_DATA",
+        "BACKEND",
+        "FULLSTACK"
+      ]
+    },
+    "sql.transaction": {
+      "label": "Transaction, ACID và isolation",
+      "positions": [
+        "AI_DATA",
+        "BACKEND",
+        "FULLSTACK"
+      ]
+    },
+    "database.nosql": {
+      "label": "NoSQL và mô hình lưu trữ khác",
+      "positions": [
+        "AI_DATA",
+        "BACKEND",
+        "FULLSTACK",
+        "MOBILE"
+      ]
+    },
+    "mobile.android": {
+      "label": "Android, Kotlin và vòng đời ứng dụng",
+      "positions": [
+        "MOBILE"
+      ]
+    },
+    "mobile.ios": {
+      "label": "iOS, Swift và vòng đời ứng dụng",
+      "positions": [
+        "MOBILE"
+      ]
+    },
+    "mobile.cross_platform": {
+      "label": "Flutter, React Native và nền tảng đa thiết bị",
+      "positions": [
+        "MOBILE"
+      ]
+    },
+    "mobile.storage": {
+      "label": "Lưu trữ, đồng bộ và xử lý offline trên mobile",
+      "positions": [
+        "MOBILE"
+      ]
+    },
+    "data.python": {
+      "label": "Python và công cụ xử lý dữ liệu",
+      "positions": [
+        "AI_DATA",
+        "BACKEND",
+        "FULLSTACK"
+      ]
+    },
+    "data.statistics": {
+      "label": "Thống kê, xác suất và phân tích dữ liệu",
+      "positions": [
+        "AI_DATA"
+      ]
+    },
+    "data.pipeline": {
+      "label": "ETL, dữ liệu đầu vào và chất lượng dữ liệu",
+      "positions": [
+        "AI_DATA",
+        "BACKEND",
+        "FULLSTACK"
+      ]
+    },
+    "ml.fundamentals": {
+      "label": "Mô hình ML, đặc trưng và phương pháp huấn luyện",
+      "positions": [
+        "AI_DATA"
+      ]
+    },
+    "ml.evaluation": {
+      "label": "Chỉ số, đánh giá và kiểm soát overfit",
+      "positions": [
+        "AI_DATA"
+      ]
+    },
+    "ml.deep_learning": {
+      "label": "Mạng nơ-ron và học sâu",
+      "positions": [
+        "AI_DATA"
+      ]
+    },
+    "ml.llm": {
+      "label": "LLM, NLP, embedding và RAG",
+      "positions": [
+        "AI_DATA",
+        "BACKEND",
+        "FULLSTACK"
+      ]
+    }
+  }
+}

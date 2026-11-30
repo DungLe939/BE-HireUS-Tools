@@ -48,6 +48,17 @@ export interface VmiPlannedQuestion {
   stage: VmiStage;
   questionText: string;
   cvBased: boolean;
+  // Dấu nội bộ để hỏi nguyên văn câu đã chọn từ Supabase.
+  fromQuestionBank?: true;
+  // Giữ nguồn nội bộ để loại câu trùng khi chọn lượt kế tiếp.
+  bankQuestion?: VmiBankQuestion;
+}
+
+// Định danh câu, nhóm trùng và phiên bản danh mục chỉ lưu trong phiên.
+export interface VmiBankQuestion {
+  id: string;
+  taxonomyVersion: number;
+  duplicateGroup?: string;
 }
 
 export interface InitInterviewContextOutput {
@@ -85,6 +96,8 @@ export interface VmiTurn {
   elapsedSeconds?: number;
   timedOut?: boolean;
   cvBased?: boolean;
+  // Không đưa metadata ngân hàng vào kết quả HTTP.
+  bankQuestion?: VmiBankQuestion;
 }
 
 export interface VmiReport {

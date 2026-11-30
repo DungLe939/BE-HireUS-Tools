@@ -331,9 +331,11 @@ export class VmiService {
       }
       return await this.mutateSession(userId, id, async session => {
         if (session.status !== VmiSessionStatus.IN_PROGRESS) return this.answerResult(session, prepared.acceptedAnswer);
+        // Ghi ID nguồn theo lượt để lần retry và các câu kế tiếp vẫn loại được câu đã hỏi.
         const turn: VmiTurn = {
           questionId: randomUUID(), questionText: generated.questionText, stage: generated.stage,
           cvBased: generated.cvBased, askedAt: new Date(Date.now()),
+          ...(generated.bankQuestion ? { bankQuestion: { ...generated.bankQuestion } } : {}),
         };
         session.turns.push(turn);
         session.pendingNextQuestion = false;
