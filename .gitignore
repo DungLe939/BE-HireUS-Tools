@@ -3,3 +3,6 @@ dist/
 coverage/
 npm-debug.log*
 *.tsbuildinfo
+
+# Cấu hình riêng của từng máy, gồm cả vị trí cũ trong database/.
+.env

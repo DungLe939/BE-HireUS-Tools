@@ -1,6 +1,6 @@
 # Đọc dữ liệu Job Tracking từ ứng dụng
 
-> Ví dụ theo [SQL khởi tạo](SUPABASE_CREATE.sql). Quyền đọc qua RLS bao gồm tin đang lưu và tin từng có thông báo. Xem [giới hạn của lịch sử phân phối](SUPABASE_DB_EXPLAINED.md#61-tạm-dừng-và-tiếp-tục-theo-dõi).
+> Ví dụ theo [SQL khởi tạo](SUPABASE_CREATION.sql). Quyền đọc qua RLS bao gồm tin đang lưu và tin từng có thông báo. Xem [giới hạn của lịch sử phân phối](SUPABASE_DB_EXPLAINED.md#61-tạm-dừng-và-tiếp-tục-theo-dõi).
 
 ## 1. Cần gì?
 

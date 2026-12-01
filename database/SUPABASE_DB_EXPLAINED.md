@@ -1,6 +1,6 @@
 # Cơ sở dữ liệu Job Tracking và kho câu hỏi phỏng vấn
 
-Nguồn yêu cầu: [Requirements_Analysis.md](https://github.com/DungLe939/Docs-HireUS-Tools/blob/ebb898f5f0a24b311e5887ac238b6f2c931848c1/docs/Week02/Submission/Requirements_Analysis.md), revision `ebb898f5f0a24b311e5887ac238b6f2c931848c1`; file không có thay đổi local khi đối chiếu. Các mục áp dụng: FR-JT-01, FR-JT-05, FR-JT-07, BR-JT-02, UC-JT-04. Snapshot `0b9adc8` được review viện dẫn chưa có trong checkout để đối chiếu lại.
+Cấu trúc bảng, ràng buộc và quyền truy cập dưới đây được đối chiếu với [SQL khởi tạo](./SUPABASE_CREATION.sql). Các quy tắc nghiệp vụ ở mục 6 tham chiếu [phân tích yêu cầu](https://github.com/DungLe939/Docs-HireUS-Tools/blob/ab8fca1641431ded557d90a0b748a9fe9df0d292/docs/PA02/Submission/Requirements_Analysis.md).
 
 - Nền tảng: Supabase / PostgreSQL; schema: `public`.
 - Gồm 8 bảng; `users` dùng chung, liên kết Supabase Auth.
@@ -46,7 +46,6 @@ Mỗi dòng là một nguồn của nhà tuyển dụng; Các nguồn Facebook, 
 | `source` | VARCHAR(20) | NN, CHECK | `facebook`, `linkedin`, `TopCV` |
 | `url` | TEXT | NN, UQ | URL nguồn đã chuẩn hóa |
 | `access_status` | VARCHAR(20) | NN, CHECK, `'unknown'` | `unknown`, `accessible`, `inaccessible` |
-| `created_at` | TIMESTAMPTZ | NN, `NOW()` | Thời điểm thêm nguồn |
 
 ### 2.3. `job_opportunities`
 
@@ -62,10 +61,9 @@ Mỗi dòng là một bài nguồn, gồm nội dung gốc và dữ liệu tríc
 | `locations` | JSONB | CHECK: JSON array | Danh sách địa điểm |
 | `requirements` | TEXT | | Yêu cầu công việc |
 | `deadline_at` | TIMESTAMPTZ | | Mốc bắt đầu hết hạn |
-| `status` | TEXT | Trường tính khi đọc | `active` nếu thời điểm hiện tại nhỏ hơn hạn; `expired` nếu đã đến hạn hoặc hạn là NULL |
 | `published_at` | TIMESTAMPTZ | | Thời điểm đăng |
 
-Tên nhà tuyển dụng lấy từ `job_sources.name` qua `source_id`. PostgREST trả `status` khi trường này được chỉ định trong `select`.
+Tên nhà tuyển dụng lấy từ `job_sources.name` qua `source_id`. Khi truy vấn PostgREST với `select=status`, hàm `public.status(public.job_opportunities)` tính trạng thái tại thời điểm bắt đầu câu lệnh. Hạn trong tương lai trả về `active`. Hạn đã tới hoặc `deadline_at` bằng NULL trả về `expired`. Vai trò `authenticated` và `service_role` được cấp quyền gọi hàm.
 
 Ràng buộc CHECK:
 
@@ -121,8 +119,9 @@ UQ: `(user_id, job_id)`.
 | `source_id` | UUID | NN, FK → `interview_question_providers.id` | Nguồn câu hỏi |
 | `content_eng` | TEXT | | Nội dung tiếng Anh |
 | `content_vie` | TEXT | | Nội dung tiếng Việt |
+| `question_tag` | JSONB | Cho phép NULL | Nhãn phân loại câu hỏi. SQL cho phép mọi dạng giá trị JSON. |
 
-Phải có nội dung ở ít nhất một ngôn ngữ. Bản dịch có thể được bổ sung sau.
+Ít nhất một trong hai cột nội dung phải chứa một ký tự khác khoảng trắng. Bản dịch có thể được bổ sung sau.
 
 ## 3. Index
 
@@ -190,7 +189,7 @@ Phạm vi SELECT của `authenticated`:
 - Lưu tin bằng cách đặt `saved_at`. Bỏ lưu bằng cách đặt giá trị này thành NULL. Danh sách đã lưu chỉ lấy các dòng có `saved_at IS NOT NULL`.
 - Schema này không lưu trạng thái ẩn tin. Nếu vẫn cần chức năng xóa khỏi danh sách cá nhân theo FR-JT-07, cần chốt cách lưu trạng thái đó ở backend.
 - Backend sàng lọc tin trước khi phân phối và kiểm tra người dùng còn theo dõi nguồn trước khi tạo thông báo mới. Giữ thông báo cũ và không tạo thông báo mới cho tin đã hết hạn.
-- Tính hạn ứng tuyển theo `deadline_at`: hết hạn khi `NOW() >= deadline_at`, còn hạn khi mốc này nằm trong tương lai, và chưa xác định nếu giá trị là NULL.
+- Theo yêu cầu nghiệp vụ, tin thiếu hạn cần hiển thị “Chưa xác định”. Để hiển thị đúng, backend cần xét riêng `deadline_at IS NULL` vì hàm SQL hiện trả về `expired` cho trường hợp này.
 - Hạn chỉ ghi ngày: chuyển thành 00:00 ngày kế tiếp theo `Asia/Bangkok`, rồi lưu thời điểm tương ứng.
 - Trường trích xuất tùy chọn để NULL khi thiếu căn cứ.
 - URL được chuẩn hóa trước khi lưu; việc thu thập, AI, cá nhân hóa và tạo thông báo do backend thực hiện.
