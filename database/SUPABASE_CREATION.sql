@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS public.job_sources (
         CHECK (access_status IN ('unknown', 'accessible', 'inaccessible'))
 );
 
--- Dùng URL bài gốc đã chuẩn hóa để đối chiếu khi upsert.
+-- Lưu nội dung tin và yêu cầu ứng viên. Dùng URL gốc đã chuẩn hóa để đối chiếu khi upsert.
 CREATE TABLE IF NOT EXISTS public.job_opportunities (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     source_id uuid NOT NULL REFERENCES public.job_sources(id) ON DELETE RESTRICT,
@@ -29,7 +29,10 @@ CREATE TABLE IF NOT EXISTS public.job_opportunities (
     locations jsonb CHECK (jsonb_typeof(locations) = 'array'),
     requirements text,
     deadline_at timestamptz,
-    published_at timestamptz
+    published_at timestamptz,
+    required_skills text[],
+    min_experience_months integer CHECK (min_experience_months >= 0),
+    education_requirement text
 );
 
 -- PostgREST tính trạng thái theo thời điểm truy vấn để tin tự hết hạn theo deadline.
