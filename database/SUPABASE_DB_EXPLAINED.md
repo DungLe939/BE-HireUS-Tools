@@ -59,9 +59,12 @@ Mỗi dòng là một bài nguồn, gồm nội dung gốc và dữ liệu tríc
 | `title` | VARCHAR(500) | | Tiêu đề |
 | `raw_content` | TEXT | NN | Nội dung tại thời điểm thu thập |
 | `locations` | JSONB | CHECK: JSON array | Danh sách địa điểm |
-| `requirements` | TEXT | | Yêu cầu công việc |
+| `requirements` | TEXT | | Yêu cầu ứng viên nguyên văn |
 | `deadline_at` | TIMESTAMPTZ | | Mốc bắt đầu hết hạn |
 | `published_at` | TIMESTAMPTZ | | Thời điểm đăng |
+| `required_skills` | TEXT[] | | Kỹ năng được nêu rõ là bắt buộc |
+| `min_experience_months` | INTEGER | CHECK: không âm | Kinh nghiệm tối thiểu theo tháng. Dùng `0` khi tin ghi rõ không yêu cầu kinh nghiệm |
+| `education_requirement` | TEXT | | Yêu cầu học vấn được nêu trong tin |
 
 Tên nhà tuyển dụng lấy từ `job_sources.name` qua `source_id`. Khi truy vấn PostgREST với `select=status`, hàm `public.status(public.job_opportunities)` tính trạng thái tại thời điểm bắt đầu câu lệnh. Hạn trong tương lai trả về `active`. Hạn đã tới hoặc `deadline_at` bằng NULL trả về `expired`. Vai trò `authenticated` và `service_role` được cấp quyền gọi hàm.
 

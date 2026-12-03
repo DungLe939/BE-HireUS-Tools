@@ -82,11 +82,12 @@ const results = await read(supabase
 
 ### Chi tiết một tin
 
-
 ```js
+// Đọc yêu cầu ứng viên và nguồn đăng để hiển thị chi tiết tin.
 const job = await read(supabase
   .from('job_opportunities')
-  .select(`id, title, raw_content, requirements, locations,
+  .select(`id, title, raw_content, requirements, required_skills,
+           min_experience_months, education_requirement, locations,
            deadline_at, status, url,
            job_sources(id, name, url)`)
   .eq('id', jobId)
