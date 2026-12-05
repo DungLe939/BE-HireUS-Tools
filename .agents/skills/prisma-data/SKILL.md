@@ -1,13 +1,11 @@
 ---
 name: prisma-data
-description: Thiết kế hoặc sửa schema, query, migration và quyền dữ liệu cho HireUS khi đầu việc có persistence; không tự cài Prisma.
+description: Thiết kế hoặc sửa schema, query, migration và phân quyền RLS trên Supabase (PostgreSQL) và PostgreSQL Local cho HireUS; không tự cài Prisma ORM.
 ---
 
 # Làm việc với dữ liệu
 
-Đọc [AGENTS.md](../../../AGENTS.md), [PROJECT_SOURCES.md](../../../PROJECT_SOURCES.md)
-và schema/migrations/query thực tế trên nhánh. Nếu chưa có Prisma/database,
-phân biệt tác vụ thiết kế với cài đặt; chỉ thêm dependency và kết nối trong phạm vi được giao.
+Đọc [AGENTS.md](../../../AGENTS.md), [PROJECT_SOURCES.md](../../../PROJECT_SOURCES.md), tài liệu Supabase tại `database/` và schema/migrations/query thực tế trên nhánh. Nhóm đã chốt dùng **Supabase (PostgreSQL)** trên Cloud kết hợp đồng bộ về **PostgreSQL Local** để dev/test Backend (không dùng Prisma ORM); khi viết SQL migration, kiểm tra sự tồn tại của schema `auth` / role `authenticated` trước khi gắn policy RLS riêng của Supabase để script chạy được trên cả hai môi trường. Phân biệt tác vụ thiết kế với tích hợp code và chỉ thêm dependency trong phạm vi được giao.
 
 Xác định entities và semantics từ luồng đang làm:
 - Chủ sở hữu CV/thành tựu/lịch sử, quan hệ theo dõi nguồn và dữ liệu bài dùng chung.
