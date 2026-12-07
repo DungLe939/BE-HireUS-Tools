@@ -4,15 +4,14 @@ coverage/
 npm-debug.log*
 *.tsbuildinfo
 
-# env
+# Cấu hình riêng của từng máy, gồm cả vị trí cũ trong database/.
 .env
 .env.*
 !.env.example
 
-# python cache
+# Bộ nhớ đệm biên dịch Python.
 __pycache__/
 *.py[cod]
-
 
 # Dữ liệu giọng nói, môi trường và kết quả đo VMI trên máy cục bộ.
 /scripts/bench/data/

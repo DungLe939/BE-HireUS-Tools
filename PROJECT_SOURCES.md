@@ -15,10 +15,10 @@ mới nhất**; xét revision/lịch sử thay đổi, không dùng ngày copy f
 
 | Cần xác định | Đọc |
 | --- | --- |
-| Hành vi hiện tại của 4 phân hệ | [Requirements Analysis](../documents/docs/Week02/Submission/Requirements_Analysis.md) và [HTML](../documents/docs/Week02/Submission/Requirements_Analysis.html) |
-| Bối cảnh, nhân sự/kế hoạch ban đầu | [Proposal](../documents/docs/Week01/Submission/Project_Proposal.md), trong phạm vi chưa bị bản mới thay |
-| Bài nguồn/ghi chú tổng hợp | [README Week02](../documents/docs/Week02/Submission/README.md), đối chiếu bản nộp mới hơn |
-| Bài nộp | Template và thông báo của đợt tương ứng trong repo tài liệu |
+| Hành vi hiện tại của 4 phân hệ | [Requirements Analysis PA02](../documents/docs/PA02/Submission/Requirements_Analysis.md) và [HTML](../documents/docs/PA02/Submission/Requirements_Analysis.html) |
+| Bối cảnh, nhân sự/kế hoạch ban đầu | [Proposal PA01](../documents/docs/PA01/Submission/Project_Proposal.md), trong phạm vi chưa bị bản mới thay |
+| Bài nguồn/ghi chú tổng hợp | [README PA02](../documents/docs/PA02/Submission/README.md), đối chiếu bản nộp mới hơn |
+| Bài nộp | Template và thông báo của đợt tương ứng trong `../documents/docs/PA*/Material/` (`PA01`–`PA04`) |
 
 Spec/plan/tasks ở repo này chỉ ghi phần triển khai và dẫn nguồn. Không tự chọn auth,
 quyền truy cập, Profile schema hoặc công thức chưa được quyết định.
