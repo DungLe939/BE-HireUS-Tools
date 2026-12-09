@@ -13,11 +13,27 @@ CREATE TABLE IF NOT EXISTS public.users (
 CREATE TABLE IF NOT EXISTS public.job_sources (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     name varchar(255) NOT NULL,
-    source varchar(20) NOT NULL CHECK (source IN ('facebook', 'linkedin', 'TopCV')),
+    source varchar(20) NOT NULL,
     url text NOT NULL UNIQUE,
     access_status varchar(20) NOT NULL DEFAULT 'unknown'
         CHECK (access_status IN ('unknown', 'accessible', 'inaccessible'))
 );
+
+-- Bổ sung ITviec và kiểm tra tên miền của cả dữ liệu hiện có.
+ALTER TABLE public.job_sources
+    DROP CONSTRAINT IF EXISTS job_sources_source_check,
+    ADD CONSTRAINT job_sources_source_check CHECK (source IN ('facebook', 'linkedin', 'TopCV', 'ITviec')),
+    DROP CONSTRAINT IF EXISTS job_sources_platform_url_check,
+    ADD CONSTRAINT job_sources_platform_url_check CHECK (
+        url !~ '[[:space:][:cntrl:]]'
+        AND CASE lower(source)
+            WHEN 'facebook' THEN url ~* '^https?://([a-z0-9-]+\.)*(facebook\.com|fb\.com)([/?#]|$)'
+            WHEN 'linkedin' THEN url ~* '^https?://([a-z0-9-]+\.)*linkedin\.com([/?#]|$)'
+            WHEN 'topcv' THEN url ~* '^https?://([a-z0-9-]+\.)*topcv\.vn([/?#]|$)'
+            WHEN 'itviec' THEN url ~* '^https?://([a-z0-9-]+\.)*itviec\.com([/?#]|$)'
+            ELSE false
+        END
+    );
 
 -- Lưu nội dung tin và yêu cầu ứng viên. Dùng URL gốc đã chuẩn hóa để đối chiếu khi upsert.
 CREATE TABLE IF NOT EXISTS public.job_opportunities (
