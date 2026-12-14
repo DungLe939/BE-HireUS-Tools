@@ -3,7 +3,7 @@
 .SYNOPSIS
   Sao chép schema public và dữ liệu Supabase về PostgreSQL local để test.
 .EXAMPLE
-  .\database\SUPABASE_PULL_LOCAL.ps1
+  .\database\scripts\pull_local.ps1
 .NOTES
   Lấy Host, Port và User trong thông tin kết nối PostgreSQL của dự án (direct hoặc Session pooler).
   Sao chép .env.example thành .env ở thư mục gốc repo. Điền SUPABASE_DB_HOST, SUPABASE_DB_USER, SUPABASE_DB_PASSWORD và LOCAL_DB_PASSWORD. Các cổng mặc định là 5432, người dùng local mặc định là postgres.
@@ -22,9 +22,15 @@ param(
     [string]$PgBin
 )
 $ErrorActionPreference='Stop'
-# Đọc từng dòng dưới dạng văn bản để giữ nguyên ký tự đặc biệt trong mật khẩu.
+# Từ backend/database/scripts lùi hai cấp để đọc .env ở thư mục gốc backend (dự phòng vị trí cũ database/.env).
 $config=@{}
-$envPath=Join-Path (Split-Path -Parent $PSScriptRoot) '.env'
+$databaseDir=Split-Path -Parent $PSScriptRoot
+$backendDir=Split-Path -Parent $databaseDir
+$envPath=Join-Path $backendDir '.env'
+if (!(Test-Path -LiteralPath $envPath -PathType Leaf)) {
+    $legacyEnvPath=Join-Path $databaseDir '.env'
+    if (Test-Path -LiteralPath $legacyEnvPath -PathType Leaf) { $envPath=$legacyEnvPath }
+}
 if (Test-Path -LiteralPath $envPath -PathType Leaf) {
     $lineNo=0
     foreach ($line in [IO.File]::ReadAllLines($envPath)) {

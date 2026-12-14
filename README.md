@@ -15,7 +15,7 @@ Khi chạy cùng frontend, đặt biến môi trường `PORT=3001` cho tiến t
 
 ## Đồng bộ Supabase về PostgreSQL local
 
-Sao chép [.env.example](.env.example) thành `.env` trong thư mục backend và điền thông tin PostgreSQL nguồn, đích. Trên macOS hoặc Linux, chạy [database/SUPABASE_PULL_LOCAL.sh](database/SUPABASE_PULL_LOCAL.sh) từ thư mục backend bằng `./database/SUPABASE_PULL_LOCAL.sh`. Script cần Python 3 và các lệnh `pg_dump`, `pg_restore`, `psql`. Trên Windows, dùng [bản PowerShell](database/SUPABASE_PULL_LOCAL.ps1).
+Sao chép [.env.example](.env.example) thành `.env` trong thư mục backend và điền thông tin PostgreSQL nguồn, đích. Trên macOS hoặc Linux, chạy [database/scripts/pull_local.sh](database/scripts/pull_local.sh) từ thư mục backend bằng `./database/scripts/pull_local.sh`. Script cần Python 3 và các lệnh `pg_dump`, `pg_restore`, `psql`. Trên Windows, dùng [bản PowerShell](database/scripts/pull_local.ps1). Xem thêm cấu trúc migration và tài liệu CSDL tại [database/README.md](database/README.md).
 
 Script shell nạp lại schema `public` trong database local `hireus`. Lần đầu, script tạo database và bảng đánh dấu nếu database chưa tồn tại. Những lần sau, script kiểm tra dấu này trước khi thay dữ liệu.
 
@@ -33,4 +33,5 @@ npm run test:e2e -- --runInBand
 - `src/app.module.ts`: root module.
 - `src/app.controller.ts`: controller mặc định cho `GET /`.
 - `src/app.service.ts`: service mặc định trả lời controller.
+- `database/`: chứa `migrations/`, `scripts/` và `docs/` (xem [database/README.md](database/README.md)).
 - `test/`: cấu hình và test end-to-end mặc định.

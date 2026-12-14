@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # Script đồng bộ schema `public` và dữ liệu từ Supabase Cloud về PostgreSQL Local
-# dành cho macOS / Linux (phiên bản shell tương thích với SUPABASE_PULL_LOCAL.ps1).
+# dành cho macOS / Linux (phiên bản shell tương thích với pull_local.ps1).
 #
 # Cách chạy từ thư mục `backend/`:
-#   ./database/SUPABASE_PULL_LOCAL.sh
+#   ./database/scripts/pull_local.sh
 #
 # Lưu ý an toàn:
 # - Chỉ ghi đè schema `public` trong database chuyên dùng `hireus` có đánh dấu
@@ -15,18 +15,19 @@
 
 set -euo pipefail
 
-# Xác định đường dẫn gốc thư mục backend và thư mục database chứa script
+# Xác định thư mục chứa script, thư mục database và thư mục gốc backend (lùi 2 cấp từ scripts/).
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BACKEND_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+DATABASE_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+BACKEND_DIR="$(cd "${DATABASE_DIR}/.." && pwd)"
 
-# Tìm file .env theo thứ tự ưu tiên: backend/.env (chuẩn repo) rồi đến backend/database/.env
+# Tìm file .env theo thứ tự ưu tiên: backend/.env (chuẩn repo) rồi đến vị trí cũ backend/database/.env
 ENV_FILE=""
 if [[ -f "${BACKEND_DIR}/.env" ]]; then
   ENV_FILE="${BACKEND_DIR}/.env"
-elif [[ -f "${SCRIPT_DIR}/.env" ]]; then
-  ENV_FILE="${SCRIPT_DIR}/.env"
+elif [[ -f "${DATABASE_DIR}/.env" ]]; then
+  ENV_FILE="${DATABASE_DIR}/.env"
 else
-  echo "Lỗi: Không tìm thấy file .env tại ${BACKEND_DIR}/.env hoặc ${SCRIPT_DIR}/.env." >&2
+  echo "Lỗi: Không tìm thấy file .env tại ${BACKEND_DIR}/.env hoặc ${DATABASE_DIR}/.env." >&2
   exit 1
 fi
 
