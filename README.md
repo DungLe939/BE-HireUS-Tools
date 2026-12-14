@@ -9,9 +9,14 @@ npm install
 npm run start:dev
 ```
 
-Ứng dụng chạy tại `http://localhost:3000`. Route mặc định `GET /` trả về `Hello World!`.
+Ứng dụng tự nạp biến môi trường từ `backend/.env` qua `ConfigModule`, mặc định lắng nghe tại `http://localhost:3001` (`PORT` trong [.env.example](.env.example)), bật `ValidationPipe` toàn cục và `CORS` cho `FRONTEND_ORIGIN` (`http://localhost:3000`). Route mặc định `GET /` trả về `Hello World!`.
 
-Khi chạy cùng frontend, đặt biến môi trường `PORT=3001` cho tiến trình NestJS theo [.env.example](.env.example).
+Mặc định Backend kết nối tới PostgreSQL local `hireus` (`DB_TARGET=local`); khi cần nối trực tiếp PostgreSQL trên Supabase Cloud thì đặt `DB_TARGET=supabase` trong `backend/.env`.
+
+### Xác thực (`src/auth/`)
+
+- Các endpoint cần đăng nhập gắn `@UseGuards(SupabaseAuthGuard)` và lấy thông tin người dùng qua `@CurrentUser()`.
+- Luồng chính xác thực `Authorization: Bearer <Supabase JWT>` qua Supabase Auth; chỉ khi chạy phát triển cục bộ (`NODE_ENV !== 'production'`) và bật `ALLOW_DEV_AUTH_HEADER=true` mới chấp nhận header `x-dev-user-id: <uuid>`.
 
 ## Đồng bộ Supabase về PostgreSQL local
 
@@ -29,8 +34,11 @@ npm run test:e2e -- --runInBand
 
 ## Cấu trúc chính
 
-- `src/main.ts`: bootstrap ứng dụng NestJS.
-- `src/app.module.ts`: root module.
+- `src/main.ts`: bootstrap ứng dụng NestJS, bật `ValidationPipe`, `CORS` và đọc `PORT`.
+- `src/app.module.ts`: root module, nạp `ConfigModule`, `AuthModule` và `DatabaseModule`.
+- `src/database/`: `DatabaseModule` và `DatabaseService` quản lý connection pool PostgreSQL (`local` hoặc `supabase`).
+- `src/auth/`: `AuthModule`, `SupabaseAuthGuard` và decorator `@CurrentUser()` xác thực Supabase JWT / dev header.
+- `src/job-matching/data/kb/`: bộ Knowledge Base (`groups/*.json`, `kb-manifest.json`, `rendered/PROMPT_KB_COMPACT.md`) cho phân hệ Job Matching.
 - `src/app.controller.ts`: controller mặc định cho `GET /`.
 - `src/app.service.ts`: service mặc định trả lời controller.
 - `database/`: chứa `migrations/`, `scripts/` và `docs/` (xem [database/README.md](database/README.md)).
