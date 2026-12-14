@@ -1,6 +1,6 @@
 # Cơ sở dữ liệu Job Tracking và kho câu hỏi phỏng vấn
 
-Cấu trúc bảng, ràng buộc và quyền truy cập dưới đây được đối chiếu với [SQL khởi tạo](./SUPABASE_CREATION.sql). Các quy tắc nghiệp vụ ở mục 6 tham chiếu [phân tích yêu cầu](https://github.com/DungLe939/Docs-HireUS-Tools/blob/ab8fca1641431ded557d90a0b748a9fe9df0d292/docs/PA02/Submission/Requirements_Analysis.md).
+Cấu trúc bảng, ràng buộc và quyền truy cập dưới đây được đối chiếu với [SQL khởi tạo](../migrations/001_core_job_tracking_vmi_bank.sql). Các quy tắc nghiệp vụ ở mục 6 tham chiếu [phân tích yêu cầu](https://github.com/DungLe939/Docs-HireUS-Tools/blob/ab8fca1641431ded557d90a0b748a9fe9df0d292/docs/PA02/Submission/Requirements_Analysis.md).
 
 - Nền tảng: Supabase / PostgreSQL; schema: `public`.
 - Gồm 8 bảng; `users` dùng chung, liên kết Supabase Auth.

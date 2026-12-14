@@ -69,7 +69,7 @@ Tuân thủ [ui_context.md](../../../frontend/.agents/rules/ui_context.md) (*War
 ### Nhóm C (P2 — Đã hoàn thành): Tích hợp hoàn chỉnh & Vận hành
 
 - [x] **C1. Nối hậu xử lý Qwen3-ASR 1.7B vào luồng sau phiên:** đã thêm `FinalSttProvider` & `QwenFinalSttProvider` (hỗ trợ cả worker HTTP từ xa trên Kaggle GPU qua `QWEN_ASR_BASE_URL` lẫn CLI cục bộ `qwen_final_job.py`), lưu tạm audio thô theo lượt khi `VMI_QWEN_FINAL_ENABLED=true`, chép `final_answer_text` trước khi Gemini chấm điểm và fallback an toàn sang bản nháp nếu worker lỗi.
-- [x] **C2. Đóng gói triển khai & chạy đa dịch vụ:** đã tạo `backend/docker-compose.vmi.yml` cho cụm NestJS (mặc định cổng `4000` tránh trùng Next.js `3000`) + Whisper STT + VieNeu TTS (`--profile tts`) + tùy chọn nối Kaggle Qwen worker, cập nhật `.env.example` và `backend/README.md`.
+- [x] **C2. Đóng gói triển khai & chạy đa dịch vụ:** đã tạo `backend/docker-compose.vmi.yml` cho cụm NestJS (mặc định cổng `3001` tránh trùng Next.js `3000`) + Whisper STT + VieNeu TTS (`--profile tts`) + tùy chọn nối Kaggle Qwen worker, cập nhật `.env.example` và `backend/README.md`.
 - [x] **C3. Hoàn tất PA04 & đồng bộ Submodule:** đã xác nhận nội dung và 4 ảnh VMI từ PR #18 đã được gộp vào `documents/main` (`87117be`, PR #19/#21), dọn diff cục bộ trùng dòng ở `Test_Report.html`, đồng bộ `documents/` về `main` mới nhất và kiểm tra trạng thái submodule toàn workspace.
 
 ---

@@ -1,5 +1,5 @@
 # Cấu hình Docker Compose đa dịch vụ cho cụm Voice Mock Interview (VMI).
-# Dùng cổng mặc định 4000 cho NestJS (BACKEND_PORT) để không trùng cổng 3000 của Frontend Next.js.
+# Dùng cổng mặc định 3001 cho NestJS (BACKEND_PORT) để không trùng cổng 3000 của Frontend Next.js.
 # Khuyến nghị phần cứng tối thiểu khi chạy CPU cục bộ: 4 CPU cores và 4-8 GB RAM.
 # Chạy cụm mặc định (NestJS + Whisper STT):
 #   docker compose -f docker-compose.vmi.yml up --build
@@ -73,7 +73,7 @@ services:
       - .env
     environment:
       HOST: 0.0.0.0
-      PORT: ${BACKEND_PORT:-4000}
+      PORT: ${BACKEND_PORT:-3001}
       WHISPER_STT_BASE_URL: http://vmi-whisper-stt:8001
       VIENEU_TTS_BASE_URL: ${VIENEU_TTS_BASE_URL:-http://vmi-vieneu-tts:1920}
       VMI_AUDIO_STORAGE_DIR: /tmp/hireus-vmi-audio
@@ -82,7 +82,7 @@ services:
       QWEN_ASR_BASE_URL: ${QWEN_ASR_BASE_URL:-}
     command: sh -c "npm ci && npm run build && node dist/main"
     ports:
-      - "${BACKEND_PORT:-4000}:${BACKEND_PORT:-4000}"
+      - "${BACKEND_PORT:-3001}:${BACKEND_PORT:-3001}"
     depends_on:
       vmi-whisper-stt:
         condition: service_healthy

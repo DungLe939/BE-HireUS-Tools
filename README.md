@@ -10,6 +10,13 @@ npm run start:dev
 ```
 
 Ứng dụng chạy tại `http://localhost:3000`. Route mặc định `GET /` trả về `Hello World!`.
+Khi chạy cùng frontend, đặt biến môi trường `PORT=3001` cho tiến trình NestJS theo [.env.example](.env.example).
+
+## Đồng bộ Supabase về PostgreSQL local
+
+Sao chép [.env.example](.env.example) thành `.env` trong thư mục backend và điền thông tin PostgreSQL nguồn, đích. Trên macOS hoặc Linux, chạy [database/scripts/pull_local.sh](database/scripts/pull_local.sh) từ thư mục backend bằng `./database/scripts/pull_local.sh`. Script cần Python 3 và các lệnh `pg_dump`, `pg_restore`, `psql`. Trên Windows, dùng [bản PowerShell](database/scripts/pull_local.ps1). Xem thêm cấu trúc migration và tài liệu CSDL tại [database/README.md](database/README.md).
+
+Script shell nạp lại schema `public` trong database local `hireus`. Lần đầu, script tạo database và bảng đánh dấu nếu database chưa tồn tại. Những lần sau, script kiểm tra dấu này trước khi thay dữ liệu.
 
 ## Phỏng vấn thử trên máy
 
@@ -90,7 +97,7 @@ giá tiếp tục gọi Gemini.
   và chạy hậu xử lý **Qwen3-ASR 1.7B** tạo `final_answer_text` trước khi Gemini chấm điểm
   (hỗ trợ cả worker HTTP từ xa trên Kaggle GPU qua `QWEN_ASR_BASE_URL` lẫn CLI cục bộ
   `scripts/bench/qwen_final_job.py`; tự động fallback sang bản nháp nếu worker lỗi).
-- Để chạy cụm đa dịch vụ bằng Docker (mặc định NestJS cổng `4000` tránh trùng Next.js `3000`):
+- Để chạy cụm đa dịch vụ bằng Docker (mặc định NestJS cổng `3001` tránh trùng Next.js `3000`):
   `docker compose -f docker-compose.vmi.yml up --build` (thêm `--profile tts` khi bật VieNeu).
 
 ## Kiểm tra
@@ -107,4 +114,5 @@ npm run test:e2e -- --runInBand
 - `src/app.module.ts`: root module.
 - `src/app.controller.ts`: controller mặc định cho `GET /`.
 - `src/app.service.ts`: service mặc định trả lời controller.
+- `database/`: chứa `migrations/`, `scripts/` và `docs/` (xem [database/README.md](database/README.md)).
 - `test/`: cấu hình và test end-to-end mặc định.
