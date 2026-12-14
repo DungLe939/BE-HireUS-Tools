@@ -1,17 +1,18 @@
 openapi: 3.0.3
 info:
   title: Voice Mock Interview API
-  version: 0.9.0
+  version: 0.10.0
   description: |
-    Configuration, device-confirmed start, text interview, speech drafts/playback, evaluation, recovery and history.
-    FR-VMI-01, FR-VMI-02, FR-VMI-04, FR-VMI-05, FR-VMI-06, FR-VMI-10,
-    FR-VMI-11..20, FR-VMI-23, FR-VMI-27, FR-VMI-28 and NFR-VMI-03.
+    Configuration, device-confirmed start, text interview, speech drafts/playback,
+    optional Qwen3-ASR 1.7B post-session final transcription, evaluation, recovery and history.
+    FR-VMI-01..20, FR-VMI-23, FR-VMI-27, FR-VMI-28 and NFR-VMI-03.
     Creation stores a SETUP session and a CV snapshot without calling AI.
     Start initializes AI using that snapshot. AI failure preserves SETUP and
     all saved data so that the owner can retry the same start endpoint.
-    Storage is temporary and is lost on server restart.
-    Authentication is temporary: only NODE_ENV=test honors x-mock-user-id;
-    every other environment uses the fixed mock identity. JWT is not implemented.
+    Storage supports in-memory mode (VMI_STORAGE_MODE=memory, default for tests/testbed)
+    and persistent Supabase 3NF mode (VMI_STORAGE_MODE=supabase).
+    Authentication supports temporary mode (VMI_AUTH_MODE=temp, where only NODE_ENV=test
+    honors x-mock-user-id) and Supabase JWT Bearer mode (VMI_AUTH_MODE=supabase).
 paths:
   /vmi/sessions/{id}/transcribe:
     post:
@@ -793,6 +794,9 @@ components:
           format: date-time
         answerText:
           type: string
+        finalAnswerText:
+          type: string
+          description: Optional high-accuracy post-session transcript from Qwen3-ASR 1.7B when VMI_QWEN_FINAL_ENABLED=true.
         answeredAt:
           type: string
           format: date-time
@@ -844,6 +848,7 @@ components:
             type: string
         recommendation:
           type: string
+          description: AI-generated personalized recommendation when available; falls back to deterministic band recommendation (BR-VMI-05).
         disclaimer:
           type: string
           description: Localized training-only disclaimer, explicitly not a hiring probability.

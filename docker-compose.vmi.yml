@@ -1,0 +1,93 @@
+# Cấu hình Docker Compose đa dịch vụ cho cụm Voice Mock Interview (VMI).
+# Dùng cổng mặc định 4000 cho NestJS (BACKEND_PORT) để không trùng cổng 3000 của Frontend Next.js.
+# Khuyến nghị phần cứng tối thiểu khi chạy CPU cục bộ: 4 CPU cores và 4-8 GB RAM.
+# Chạy cụm mặc định (NestJS + Whisper STT):
+#   docker compose -f docker-compose.vmi.yml up --build
+# Chạy kèm VieNeu TTS (profile tts):
+#   docker compose -f docker-compose.vmi.yml --profile tts up --build
+
+services:
+  # Dịch vụ nhận diện giọng nói theo lượt (Faster-Whisper small, CPU int8, 4 luồng).
+  vmi-whisper-stt:
+    image: python:3.12-slim
+    working_dir: /app
+    volumes:
+      - ./services/stt-whisper:/app:ro
+      - vmi_hf_cache:/root/.cache/huggingface
+    environment:
+      WHISPER_MODEL: ${WHISPER_MODEL:-small}
+      WHISPER_DEVICE: ${WHISPER_DEVICE:-cpu}
+      WHISPER_COMPUTE_TYPE: ${WHISPER_COMPUTE_TYPE:-int8}
+      WHISPER_CPU_THREADS: ${WHISPER_CPU_THREADS:-4}
+      WHISPER_BEAM_SIZE: ${WHISPER_BEAM_SIZE:-5}
+      WHISPER_VAD_FILTER: ${WHISPER_VAD_FILTER:-false}
+      VMI_AUDIO_MAX_BYTES: ${VMI_AUDIO_MAX_BYTES:-15728640}
+      VMI_AUDIO_MAX_DURATION_MS: ${VMI_AUDIO_MAX_DURATION_MS:-195000}
+    command: >
+      sh -c "apt-get update -qq && apt-get install -y -qq ffmpeg &&
+      pip install --no-cache-dir -r requirements.txt &&
+      uvicorn app:app --host 0.0.0.0 --port 8001"
+    ports:
+      - "127.0.0.1:8001:8001"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  # Dịch vụ đọc câu hỏi song ngữ Việt/Anh (VieNeu TTS) — bật bằng --profile tts khi máy đủ RAM.
+  vmi-vieneu-tts:
+    profiles: ["tts"]
+    image: python:3.12-slim
+    working_dir: /app
+    volumes:
+      - ./services/tts-vieneu:/app:ro
+      - ./scripts/bench/out/preview/voixa:/refs:ro
+      - vmi_hf_cache:/root/.cache/huggingface
+    environment:
+      VIENEU_REF_VI: /refs/nhat-phong.wav
+      VIENEU_REF_EN: /refs/alba-en.wav
+    command: >
+      sh -c "apt-get update -qq && apt-get install -y -qq espeak-ng libsndfile1 &&
+      pip install --no-cache-dir -r requirements.txt &&
+      uvicorn app:app --host 0.0.0.0 --port 1920"
+    ports:
+      - "127.0.0.1:1920:1920"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:1920/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 90s
+
+  # Máy chủ NestJS chính kết nối Whisper/VieNeu nội bộ, Supabase và tùy chọn worker Qwen3-ASR từ xa (Kaggle GPU).
+  vmi-backend:
+    image: node:24-slim
+    working_dir: /app
+    volumes:
+      - .:/app
+      - vmi_node_modules:/app/node_modules
+      - vmi_audio_staging:/tmp/hireus-vmi-audio
+    env_file:
+      - .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: ${BACKEND_PORT:-4000}
+      WHISPER_STT_BASE_URL: http://vmi-whisper-stt:8001
+      VIENEU_TTS_BASE_URL: ${VIENEU_TTS_BASE_URL:-http://vmi-vieneu-tts:1920}
+      VMI_AUDIO_STORAGE_DIR: /tmp/hireus-vmi-audio
+      # Để bật hậu xử lý Qwen3-ASR trên Kaggle GPU, đặt VMI_QWEN_FINAL_ENABLED=true và QWEN_ASR_BASE_URL=https://...
+      VMI_QWEN_FINAL_ENABLED: ${VMI_QWEN_FINAL_ENABLED:-false}
+      QWEN_ASR_BASE_URL: ${QWEN_ASR_BASE_URL:-}
+    command: sh -c "npm ci && npm run build && node dist/main"
+    ports:
+      - "${BACKEND_PORT:-4000}:${BACKEND_PORT:-4000}"
+    depends_on:
+      vmi-whisper-stt:
+        condition: service_healthy
+
+volumes:
+  vmi_hf_cache:
+  vmi_node_modules:
+  vmi_audio_staging:

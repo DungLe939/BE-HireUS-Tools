@@ -5,13 +5,14 @@ import { BadRequestException, UploadedFile, UseInterceptors, Header, StreamableF
 import { CurrentUser } from './decorators/current-user.decorator';
 import { CreateVmiSessionDto } from './dto/create-vmi-session.dto';
 import { StartVmiSessionDto } from './dto/start-vmi-session.dto';
-import { TempAuthGuard } from './guards/temp-auth.guard';
+import { SupabaseAuthGuard } from './guards/supabase-auth.guard';
 import { VmiService } from './vmi.service';
 import { SubmitVmiAnswerDto } from './dto/submit-vmi-answer.dto';
 import { ListVmiSessionsQueryDto } from './dto/list-vmi-sessions-query.dto';
 
+// Áp dụng SupabaseAuthGuard để chuyển linh hoạt giữa xác thực tạm (dev/test) và Supabase JWT (sản phẩm).
 @Controller('vmi')
-@UseGuards(TempAuthGuard)
+@UseGuards(SupabaseAuthGuard)
 export class VmiController {
   constructor(private readonly service: VmiService) {}
 

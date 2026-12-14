@@ -573,14 +573,21 @@ describe('GeminiAiProvider.evaluateInterview', () => {
 
     const schema = sent.generationConfig.responseFormat.text.schema;
     expect(schema.additionalProperties).toBe(false);
+    // Schema đánh giá hỗ trợ thêm trường recommendation cá nhân hóa do AI sinh theo PA03.
     expect(Object.keys(schema.properties).sort()).toEqual([
-      'communication', 'knowledgeGaps', 'problemSolving', 'reviewTopics',
-      'strengths', 'suggestedAnswers', 'technical',
+      'communication', 'knowledgeGaps', 'problemSolving', 'recommendation',
+      'reviewTopics', 'strengths', 'suggestedAnswers', 'technical',
     ]);
     expect(schema.required).toEqual([
       'technical', 'problemSolving', 'communication', 'strengths',
       'knowledgeGaps', 'suggestedAnswers', 'reviewTopics',
     ]);
+  });
+  // Kiểm tra giữ lại khuyến nghị cá nhân hóa khi Gemini trả về recommendation hợp lệ.
+  it('accepts personalized recommendation returned by Gemini', async () => {
+    const withRec = { ...assessment, recommendation: 'Focus on SQL indexing and query plans.' };
+    fetchMock.mockResolvedValue(Response.json(envelope(JSON.stringify(withRec))));
+    await expect(provider.evaluateInterview(evalInput)).resolves.toEqual(withRec);
   });
   it.each(['', '   '])('treats an empty CV summary as unavailable for feedback (%#)', async summary => {
     fetchMock.mockResolvedValue(Response.json(envelope(JSON.stringify(assessment))));

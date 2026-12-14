@@ -1,4 +1,9 @@
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { cvTechnologyTerms, guardedTranscript, refineConfiguration, withRefineDeadline } from './utils/transcript-refine.util';
+import { FINAL_STT_PROVIDER } from './interfaces/final-stt-provider.interface';
+import type { FinalSttProvider } from './interfaces/final-stt-provider.interface';
+import { resolveVmiAudioStorageDir } from './providers/qwen-final-stt.provider';
 import { STT_PROVIDER, MAX_AUDIO_BYTES, STT_MIME } from './interfaces/stt-provider.interface';
 import type { SttAudio, SttProvider } from './interfaces/stt-provider.interface';
 import { randomUUID } from 'node:crypto';
@@ -70,8 +75,43 @@ export class VmiService {
         } catch { text = result.text; }
         finally { this.logger.log({ event: 'stt_refine', durationMs: Number((performance.now() - began).toFixed(3)) }); }
       }
+      // Khi bật hậu xử lý Qwen3-ASR, lưu bản ghi âm gốc theo lượt để chép lại bản cuối sau khi kết thúc phiên.
+      if (this.finalStt?.isEnabled()) {
+        try {
+          const storedPath = await this.persistTurnAudio(id, question.questionId, audio);
+          await this.mutateSession(userId, id, async current => {
+            const targetTurn = current.turns.find(turn => turn.questionId === question.questionId);
+            if (targetTurn && targetTurn.answerText === undefined) {
+              targetTurn.audioStoragePath = storedPath;
+              current.updatedAt = new Date(Date.now());
+              await this.repository.save(current);
+            }
+          });
+        } catch {
+          // Không làm gián đoạn bản nháp Whisper nếu lưu tạm audio gặp sự cố đĩa cục bộ.
+          this.logger.warn({ event: 'vmi_audio_archive_skipped' });
+        }
+      }
       return { text, language: session.language, rawText: result.text, refined: text !== result.text };
     } finally { this.transcribingSessions.delete(id); }
+  }
+
+  // Lưu bản ghi âm thô vào thư mục cô lập theo sessionId/questionId phục vụ hậu xử lý Qwen3-ASR.
+  private async persistTurnAudio(sessionId: string, questionId: string, audio: SttAudio): Promise<string> {
+    const ext = audio.mimetype.includes('wav')
+      ? 'wav'
+      : audio.mimetype.includes('mpeg') || audio.mimetype.includes('mp3')
+        ? 'mp3'
+        : audio.mimetype.includes('ogg')
+          ? 'ogg'
+          : audio.mimetype.includes('mp4') || audio.mimetype.includes('m4a')
+            ? 'm4a'
+            : 'webm';
+    const sessionDir = join(resolveVmiAudioStorageDir(), sessionId);
+    await mkdir(sessionDir, { recursive: true, mode: 0o700 });
+    const filePath = join(sessionDir, `${questionId}.${ext}`);
+    await writeFile(filePath, audio.buffer, { mode: 0o600 });
+    return filePath;
   }
 
   private readonly synthesizingQuestions = new Map<string, Promise<Buffer>>();
@@ -195,18 +235,26 @@ export class VmiService {
       return current;
     });
     try {
+      // Nếu bật hậu xử lý Qwen3-ASR, chép lại bản cuối từ audio gốc trước khi gửi Gemini chấm điểm.
+      const sessionForEval = await this.applyFinalTranscripts(userId, id, session);
+      const evaluationTranscript = structuredClone(sessionForEval.turns).map(turn => ({
+        ...turn,
+        ...(turn.finalAnswerText ? { answerText: turn.finalAnswerText } : {}),
+      }));
       const assessment = await this.ai.evaluateInterview({
-        position: session.position, level: session.level, language: session.language,
-        targetQuestionCount: session.targetQuestionCount, cvSnapshot: structuredClone(session.cvSnapshot),
-        context: session.context!, questionPlan: structuredClone(session.questionPlan!), transcript: structuredClone(session.turns),
+        position: sessionForEval.position, level: sessionForEval.level, language: sessionForEval.language,
+        targetQuestionCount: sessionForEval.targetQuestionCount, cvSnapshot: structuredClone(sessionForEval.cvSnapshot),
+        context: sessionForEval.context!, questionPlan: structuredClone(sessionForEval.questionPlan!), transcript: evaluationTranscript,
       });
       const calculated = calculateVmiScore(assessment, session.language);
+      // Ưu tiên khuyến nghị cá nhân hóa do AI viết; nếu thiếu thì dùng khuyến nghị tất định theo band (BR-VMI-05).
+      const recommendation = assessment.recommendation?.trim() || calculated.recommendation;
       const report: VmiReport = {
         technical: assessment.technical, problemSolving: assessment.problemSolving, communication: assessment.communication,
         overallScore: calculated.rawScore, band: calculated.band,
         strengths: structuredClone(assessment.strengths), knowledgeGaps: structuredClone(assessment.knowledgeGaps),
         suggestedAnswers: structuredClone(assessment.suggestedAnswers), reviewTopics: structuredClone(assessment.reviewTopics),
-        recommendation: calculated.recommendation, disclaimer: calculated.disclaimer, createdAt: new Date(Date.now()),
+        recommendation, disclaimer: calculated.disclaimer, createdAt: new Date(Date.now()),
       };
       return await this.mutateSession(userId, id, async current => {
         current.report = report;
@@ -243,11 +291,52 @@ export class VmiService {
     };
   }
 
+  // Gọi Qwen3-ASR 1.7B hậu xử lý cho các lượt đã lưu audio gốc; nếu Qwen lỗi thì giữ bản nháp để không làm hỏng báo cáo.
+  private async applyFinalTranscripts(userId: string, id: string, session: VmiSession): Promise<VmiSession> {
+    if (!this.finalStt?.isEnabled()) return session;
+    const pendingTurns = session.turns.filter(
+      turn => turn.answerText?.trim() && turn.audioStoragePath && !turn.finalAnswerText,
+    );
+    if (pendingTurns.length === 0) return session;
+
+    const began = performance.now();
+    try {
+      const finalTexts = await this.finalStt.transcribeFinalBatch(
+        pendingTurns.map(turn => turn.audioStoragePath!),
+        session.language,
+      );
+      if (finalTexts.length !== pendingTurns.length) return session;
+
+      const updatedByQuestionId = new Map<string, string>();
+      pendingTurns.forEach((turn, idx) => {
+        const cleaned = finalTexts[idx]?.trim();
+        if (cleaned) updatedByQuestionId.set(turn.questionId, cleaned);
+      });
+      if (updatedByQuestionId.size === 0) return session;
+
+      return await this.mutateSession(userId, id, async current => {
+        for (const turn of current.turns) {
+          const finalText = updatedByQuestionId.get(turn.questionId);
+          if (finalText) turn.finalAnswerText = finalText;
+        }
+        current.updatedAt = new Date(Date.now());
+        await this.repository.save(current);
+        return current;
+      });
+    } catch {
+      this.logger.warn({ event: 'qwen_final_stt_fallback', turns: pendingTurns.length });
+      return session;
+    } finally {
+      this.logger.log({ event: 'qwen_final_stt', durationMs: Number((performance.now() - began).toFixed(3)) });
+    }
+  }
+
   private serializeTranscript(session: VmiSession) {
     return session.turns.map(turn => ({
       questionId: turn.questionId, questionText: turn.questionText, stage: turn.stage, askedAt: turn.askedAt,
       ...(turn.answerText !== undefined ? { answerText: turn.answerText, answeredAt: turn.answeredAt,
         elapsedSeconds: turn.elapsedSeconds, timedOut: turn.timedOut } : {}),
+      ...(turn.finalAnswerText !== undefined ? { finalAnswerText: turn.finalAnswerText } : {}),
     }));
   }
 
@@ -275,7 +364,9 @@ export class VmiService {
         throw new ConflictException('Question is not awaiting an answer.');
       }
       const now = new Date(Date.now());
+      // Ghi đồng thời bản trả lời xác nhận vào draftAnswerText để đồng bộ cột draft_answer_text trên Supabase.
       turn.answerText = input.answerText;
+      turn.draftAnswerText = input.answerText;
       turn.answeredAt = now;
       turn.elapsedSeconds = Math.max(0, (now.getTime() - turn.askedAt.getTime()) / 1000);
       turn.timedOut = turn.elapsedSeconds > 180;
@@ -432,6 +523,7 @@ export class VmiService {
     @Inject(CV_PROVIDER) private readonly cv: CvProvider,
     @Optional() @Inject(TTS_PROVIDER) private readonly tts?: TtsProvider,
     @Optional() @Inject(STT_PROVIDER) private readonly stt?: SttProvider,
+    @Optional() @Inject(FINAL_STT_PROVIDER) private readonly finalStt?: FinalSttProvider,
   ) {}
 
   getOptions() {

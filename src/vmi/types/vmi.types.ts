@@ -82,16 +82,23 @@ export interface EvaluateInterviewInput extends InitInterviewContextInput {
   transcript: VmiTurn[];
 }
 
+// Kết quả đánh giá từ AI: 3 điểm thành phần, nhận xét chi tiết và tùy chọn lời khuyên cá nhân hóa.
 export type EvaluateInterviewOutput = Pick<VmiReport,
   'technical' | 'problemSolving' | 'communication' | 'strengths' |
-  'knowledgeGaps' | 'suggestedAnswers' | 'reviewTopics'>;
+  'knowledgeGaps' | 'suggestedAnswers' | 'reviewTopics'> & {
+  recommendation?: string;
+};
 
+// Một lượt hỏi đáp trong phiên; hỗ trợ đồng thời bản nháp Whisper (draftAnswerText) và bản cuối Qwen (finalAnswerText).
 export interface VmiTurn {
   questionId: string;
   questionText: string;
   stage: VmiStage;
   askedAt?: Date;
   answerText?: string;
+  draftAnswerText?: string;
+  finalAnswerText?: string;
+  audioStoragePath?: string;
   answeredAt?: Date;
   elapsedSeconds?: number;
   timedOut?: boolean;

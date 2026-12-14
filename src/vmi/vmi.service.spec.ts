@@ -1,4 +1,8 @@
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { BadGatewayException, GatewayTimeoutException, ServiceUnavailableException, Logger } from '@nestjs/common';
+import type { FinalSttProvider } from './interfaces/final-stt-provider.interface';
 import type { AiProvider } from './interfaces/ai-provider.interface';
 import type { CvProvider } from './interfaces/cv-provider.interface';
 import { EmptyCvProvider } from './providers/empty-cv.provider';
@@ -838,5 +842,104 @@ describe('VmiService history', () => {
     expect(cv.getSummary).toHaveBeenCalledTimes(1);
     detail.cvSnapshot.summary = 'Changed response';
     expect((await service.getSessionDetails('owner', created.id)).cvSnapshot.summary).toBe('Original CV project');
+  });
+});
+
+// Kiểm thử tích hợp luồng hậu xử lý Qwen3-ASR 1.7B: lưu audio lượt trả lời, chép bản cuối trước khi chấm điểm và fallback an toàn.
+describe('VmiService post-session Qwen final STT', () => {
+  const originalAudioDir = process.env.VMI_AUDIO_STORAGE_DIR;
+  let audioDir: string;
+
+  beforeEach(async () => {
+    audioDir = await mkdtemp(join(tmpdir(), 'vmi-service-qwen-'));
+    process.env.VMI_AUDIO_STORAGE_DIR = audioDir;
+  });
+
+  afterEach(async () => {
+    if (originalAudioDir === undefined) delete process.env.VMI_AUDIO_STORAGE_DIR;
+    else process.env.VMI_AUDIO_STORAGE_DIR = originalAudioDir;
+    await rm(audioDir, { recursive: true, force: true });
+  });
+
+  it('lưu audio lượt trả lời, gọi Qwen tạo finalAnswerText và dùng bản cuối để Gemini chấm điểm', async () => {
+    const repository = new InMemoryVmiSessionRepository();
+    const ai: jest.Mocked<AiProvider> = {
+      refineTranscript: jest.fn(),
+      initInterviewContext: jest.fn().mockResolvedValue({
+        context: 'ctx',
+        openingQuestion: opening,
+        questionPlan: [opening, { stage: VmiStage.TECHNICAL, questionText: 'T1', cvBased: false }, { stage: VmiStage.TECHNICAL, questionText: 'T2', cvBased: false }, { stage: VmiStage.TECHNICAL, questionText: 'T3', cvBased: false }, { stage: VmiStage.CLOSING, questionText: 'Close', cvBased: false }],
+      }),
+      generateNextQuestion: jest.fn().mockResolvedValue({ stage: VmiStage.TECHNICAL, questionText: 'Next', cvBased: false }),
+      evaluateInterview: jest.fn().mockResolvedValue({
+        technical: 82, problemSolving: 78, communication: 80,
+        strengths: ['Đủ ý'], knowledgeGaps: ['Cần ví dụ'], suggestedAnswers: ['Gợi ý'], reviewTopics: ['SQL'],
+        recommendation: 'Ôn thêm tối ưu truy vấn.',
+      }),
+    };
+    const stt = { transcribe: jest.fn().mockResolvedValue({ text: 'bản nháp whisper', language: VmiLanguage.VI }) };
+    const finalStt: jest.Mocked<FinalSttProvider> = {
+      isEnabled: jest.fn().mockReturnValue(true),
+      transcribeFinalBatch: jest.fn().mockResolvedValue(['bản chép cuối Qwen chuẩn thuật ngữ PostgreSQL']),
+    };
+    const service = new VmiService(repository, ai, new EmptyCvProvider(), undefined, stt, finalStt);
+
+    const created = await service.createSession('owner', { ...setup, targetQuestionCount: 5 });
+    const started = await service.startSession('owner', created.id, { deviceReady: true });
+    await service.transcribeAudio('owner', created.id, {
+      buffer: Buffer.from('RIFF....WAVE'), mimetype: 'audio/wav', originalname: 'ans.wav', size: 12,
+    });
+    const storedAfterStt = (await repository.findById(created.id))!;
+    expect(storedAfterStt.turns[0].audioStoragePath).toContain(audioDir);
+
+    await service.submitAnswer('owner', created.id, { questionId: started.question.questionId, answerText: 'bản nháp whisper' });
+    await service.finishSession('owner', created.id);
+
+    const evaluated = await service.evaluateSession('owner', created.id);
+    expect(finalStt.transcribeFinalBatch).toHaveBeenCalledWith([storedAfterStt.turns[0].audioStoragePath], VmiLanguage.VI);
+    expect(ai.evaluateInterview).toHaveBeenCalledWith(expect.objectContaining({
+      transcript: expect.arrayContaining([expect.objectContaining({ answerText: 'bản chép cuối Qwen chuẩn thuật ngữ PostgreSQL' })]),
+    }));
+    expect(evaluated.transcript[0]).toMatchObject({
+      answerText: 'bản nháp whisper',
+      finalAnswerText: 'bản chép cuối Qwen chuẩn thuật ngữ PostgreSQL',
+    });
+  });
+
+  it('fallback sang bản nháp nếu Qwen hậu xử lý gặp lỗi để không làm mất báo cáo đánh giá', async () => {
+    const repository = new InMemoryVmiSessionRepository();
+    const ai: jest.Mocked<AiProvider> = {
+      refineTranscript: jest.fn(),
+      initInterviewContext: jest.fn().mockResolvedValue({
+        context: 'ctx',
+        openingQuestion: opening,
+        questionPlan: [opening, { stage: VmiStage.TECHNICAL, questionText: 'T1', cvBased: false }, { stage: VmiStage.TECHNICAL, questionText: 'T2', cvBased: false }, { stage: VmiStage.TECHNICAL, questionText: 'T3', cvBased: false }, { stage: VmiStage.CLOSING, questionText: 'Close', cvBased: false }],
+      }),
+      generateNextQuestion: jest.fn().mockResolvedValue({ stage: VmiStage.TECHNICAL, questionText: 'Next', cvBased: false }),
+      evaluateInterview: jest.fn().mockResolvedValue({
+        technical: 70, problemSolving: 70, communication: 70,
+        strengths: ['Rõ ràng'], knowledgeGaps: ['Cần sâu hơn'], suggestedAnswers: ['Gợi ý'], reviewTopics: ['API'],
+      }),
+    };
+    const stt = { transcribe: jest.fn().mockResolvedValue({ text: 'bản nháp đã xác nhận', language: VmiLanguage.VI }) };
+    const finalStt: jest.Mocked<FinalSttProvider> = {
+      isEnabled: jest.fn().mockReturnValue(true),
+      transcribeFinalBatch: jest.fn().mockRejectedValue(new ServiceUnavailableException('qwen timeout')),
+    };
+    const service = new VmiService(repository, ai, new EmptyCvProvider(), undefined, stt, finalStt);
+
+    const created = await service.createSession('owner', { ...setup, targetQuestionCount: 5 });
+    const started = await service.startSession('owner', created.id, { deviceReady: true });
+    await service.transcribeAudio('owner', created.id, {
+      buffer: Buffer.from('RIFF....WAVE'), mimetype: 'audio/wav', originalname: 'ans.wav', size: 12,
+    });
+    await service.submitAnswer('owner', created.id, { questionId: started.question.questionId, answerText: 'bản nháp đã xác nhận' });
+    await service.finishSession('owner', created.id);
+
+    const evaluated = await service.evaluateSession('owner', created.id);
+    expect(evaluated.status).toBe(VmiSessionStatus.EVALUATED);
+    expect(ai.evaluateInterview).toHaveBeenCalledWith(expect.objectContaining({
+      transcript: expect.arrayContaining([expect.objectContaining({ answerText: 'bản nháp đã xác nhận' })]),
+    }));
   });
 });

@@ -1,4 +1,4 @@
-﻿# HireUS Backend
+# HireUS Backend
 
 Backend nền tảng của HireUS Tools, khởi tạo bằng NestJS 12 với TypeScript, CommonJS và Jest.
 
@@ -18,10 +18,17 @@ npm run start:dev
 2. Khởi động [Whisper](services/stt-whisper/README.md) theo
    `WHISPER_STT_BASE_URL`. Có thể chạy [VieNeu](services/tts-vieneu/README.md)
    để phát câu hỏi. Testbed dùng eSpeak NG cục bộ khi API phát âm thanh báo lỗi.
-3. Chạy `HOST=127.0.0.1 npm run start:dev` và, trong terminal khác tại
-   `backend/`, chạy `python3 scripts/serve-testbed.py`. Mở
-   `http://localhost:8080`, chọn vị trí, cấp độ, ngôn ngữ và cấp quyền micro.
-   Nếu Nest dùng cổng khác, đặt `BACKEND_URL` cho script testbed.
+3. Khởi chạy nhanh toàn bộ 4 dịch vụ bằng một lệnh từ `backend/`:
+
+   ```bash
+   ./scripts/start-vmi-local.sh
+   ```
+
+   Script tự bật Whisper (`8001`), VieNeu (`1920`), NestJS (`3000`) và Testbed
+   (`8080`), chờ health-check xong rồi in link `http://localhost:8080`; nhấn
+   `Ctrl+C` để dừng toàn bộ. Hỗ trợ `--no-tts`, `--no-testbed`, `--supabase`.
+   Nếu muốn chạy tay từng terminal, chạy `HOST=127.0.0.1 npm run start:dev` và
+   `python3 scripts/serve-testbed.py` (đặt `BACKEND_URL` nếu Nest dùng cổng khác).
 
 Với phiên không CV và đã cấu hình Supabase, Nest đọc tối đa 48 ứng viên từ
 `interview_questions` theo ngôn ngữ. Gemini chọn câu kỹ thuật đầu theo vị trí và
@@ -65,6 +72,26 @@ giá tiếp tục gọi Gemini.
   transcript tiếng Việt có thuật ngữ IT, kiểm tra phân tập người nói và chạy baseline.
 - Xem [phép đo độ trễ theo lượt VMI-14](docs/vmi/turn-latency.md) để chạy lại
   so sánh chế độ chọn tag tự động và cục bộ qua API VMI.
+
+## Lưu phiên thật, xác thực Supabase và hậu xử lý Qwen3-ASR (VMI-09 / C1 / C2)
+
+- Chạy [database/migrations/002_vmi_sessions_turns_reports.sql](database/migrations/002_vmi_sessions_turns_reports.sql)
+  nối tiếp sau `001_core_job_tracking_vmi_bank.sql` để tạo 3 bảng chuẩn 3NF
+  (`interview_sessions`, `interview_turns`, `interview_reports`) cùng chính sách
+  RLS theo chủ sở hữu (chạy idempotent trên cả Supabase Cloud lẫn PostgreSQL Local).
+- Đặt `VMI_STORAGE_MODE=supabase` để lưu phiên, lượt hỏi (gồm cặp bản chép
+  `draft_answer_text` / `final_answer_text` và `audio_storage_path`) cùng báo cáo
+  vào Supabase, đồng thời bật `SupabaseCvProvider` đọc CV từ `cvs` và `cv_documents`.
+  Mặc định `VMI_STORAGE_MODE=memory` giữ nguyên cho kiểm thử và testbed local.
+- Đặt `VMI_AUTH_MODE=supabase` để xác thực `Authorization: Bearer <access_token>`
+  qua Supabase Auth (`/auth/v1/user`). Mặc định `VMI_AUTH_MODE=temp` dùng danh
+  tính tạm cho testbed cục bộ.
+- Đặt `VMI_QWEN_FINAL_ENABLED=true` để lưu tạm audio thô theo lượt (`VMI_AUDIO_STORAGE_DIR`)
+  và chạy hậu xử lý **Qwen3-ASR 1.7B** tạo `final_answer_text` trước khi Gemini chấm điểm
+  (hỗ trợ cả worker HTTP từ xa trên Kaggle GPU qua `QWEN_ASR_BASE_URL` lẫn CLI cục bộ
+  `scripts/bench/qwen_final_job.py`; tự động fallback sang bản nháp nếu worker lỗi).
+- Để chạy cụm đa dịch vụ bằng Docker (mặc định NestJS cổng `4000` tránh trùng Next.js `3000`):
+  `docker compose -f docker-compose.vmi.yml up --build` (thêm `--profile tts` khi bật VieNeu).
 
 ## Kiểm tra
 
