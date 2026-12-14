@@ -8,7 +8,8 @@ Thư mục này quản lý schema, script đồng bộ local và tài liệu d�
 backend/database/
 ├── README.md
 ├── migrations/
-│   └── 001_core_job_tracking_vmi_bank.sql
+│   ├── 001_core_job_tracking_vmi_bank.sql
+│   └── 002_job_matching_skill_gap.sql
 ├── scripts/
 │   ├── pull_local.sh
 │   └── pull_local.ps1
@@ -46,6 +47,7 @@ Script tự đọc `backend/.env`, tải schema `public` và dữ liệu từ Su
 ## Danh mục file
 
 - [001_core_job_tracking_vmi_bank.sql](migrations/001_core_job_tracking_vmi_bank.sql): SQL khởi tạo 8 bảng nền (`users`, cụm Job Tracking và kho câu hỏi phỏng vấn).
+- [002_job_matching_skill_gap.sql](migrations/002_job_matching_skill_gap.sql): SQL khởi tạo 11 bảng Cụm 2 (Job Matching & Skill Gap theo PA03), trigger `updated_at`, 12 index và RLS/policy (đi kèm 2 private bucket Storage `cv-uploads` và `jd-uploads`).
 - [pull_local.sh](scripts/pull_local.sh): Script đồng bộ Supabase về PostgreSQL Local cho macOS / Linux.
 - [pull_local.ps1](scripts/pull_local.ps1): Script đồng bộ Supabase về PostgreSQL Local cho Windows.
 - [core_and_job_tracking.md](docs/core_and_job_tracking.md): Giải thích cấu trúc 8 bảng nền, index, khóa ngoại và RLS.
