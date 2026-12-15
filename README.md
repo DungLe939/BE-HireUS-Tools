@@ -22,18 +22,14 @@ Script shell nạp lại schema `public` trong database local `hireus`. Lần đ
 
 1. Đặt `GEMINI_API_KEY`, `GEMINI_MODEL`, `SUPABASE_URL` và
    `SUPABASE_SECRET_KEY` trong `.env` của backend. Khóa Supabase chỉ dùng ở Nest.
-2. Khởi động [Whisper](services/stt-whisper/README.md) theo
-   `WHISPER_STT_BASE_URL`. Có thể chạy [VieNeu](services/tts-vieneu/README.md)
-   để phát câu hỏi. Testbed dùng eSpeak NG cục bộ khi API phát âm thanh báo lỗi.
-3. Khởi chạy nhanh toàn bộ 4 dịch vụ bằng một lệnh từ `backend/`:
+2. Khởi động [Whisper](services/stt-whisper/README.md) (`WHISPER_STT_BASE_URL`, dùng cho tiếng Anh `en` và dự phòng), tùy chọn [Eliana-ASR-2.0-vi](services/stt-eliana/README.md) (`ELIANA_STT_BASE_URL`, chuyên tiếng Việt `vi`) và [VieNeu](services/tts-vieneu/README.md) để phát câu hỏi. Testbed dùng eSpeak NG cục bộ khi API phát âm thanh báo lỗi.
+3. Khởi chạy nhanh toàn bộ cụm dịch vụ bằng một lệnh từ `backend/`:
 
    ```bash
    ./scripts/start-vmi-local.sh
    ```
 
-   Script tự bật Whisper (`8001`), VieNeu (`1920`), NestJS (`3000`) và Testbed
-   (`8080`), chờ health-check xong rồi in link `http://localhost:8080`; nhấn
-   `Ctrl+C` để dừng toàn bộ. Hỗ trợ `--no-tts`, `--no-testbed`, `--supabase`.
+   Script tự bật Whisper (`8001`, EN), Eliana-ASR-2.0-vi (`8002`, VI — hỗ trợ checkpoint fine-tune qua `ELIANA_MODEL`, xem [scripts/eliana-finetune/README.md](scripts/eliana-finetune/README.md)), VieNeu (`1920`), NestJS (`3000`, kèm hậu xử lý Qwen3-ASR 1.7B nếu có venv/model cục bộ) và Testbed (`8080`), chờ health-check xong rồi in link `http://localhost:8080`; nhấn `Ctrl+C` để dừng toàn bộ. Hỗ trợ `--no-tts`, `--no-eliana`, `--no-qwen`, `--no-testbed`, `--supabase`.
    Nếu muốn chạy tay từng terminal, chạy `HOST=127.0.0.1 npm run start:dev` và
    `python3 scripts/serve-testbed.py` (đặt `BACKEND_URL` nếu Nest dùng cổng khác).
 

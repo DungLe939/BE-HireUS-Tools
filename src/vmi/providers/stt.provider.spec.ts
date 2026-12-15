@@ -9,6 +9,7 @@ describe('WhisperSttProvider (mock HTTP)', () => {
   beforeEach(() => {
     process.env.WHISPER_STT_BASE_URL = 'http://127.0.0.1:8001';
     process.env.WHISPER_STT_TIMEOUT_MS = '30000';
+    delete process.env.ELIANA_STT_BASE_URL;
     delete process.env.VMI_STT_TIMEOUT_MS;
     delete process.env.VMI_AUDIO_MAX_DURATION_MS;
     fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ text: 'Draft fixture', language: 'vi', durationMs: 1000 }));
@@ -121,5 +122,55 @@ describe('STT timeout compatibility', () => {
     }));
     await expect(new WhisperSttProvider().transcribe({ buffer: Buffer.from('fixture'), size: 7, mimetype: 'audio/wav' }, VmiLanguage.VI))
       .rejects.toMatchObject({ status: 504, response: { code: 'VMI_STT_TIMEOUT' } });
+  });
+});
+
+// Kiểm thử định tuyến STT theo ngôn ngữ: tiếng Việt (vi) sang Eliana-ASR-2.0-vi, tiếng Anh (en) giữ faster-whisper.
+describe('STT language routing (Eliana VI / Whisper EN)', () => {
+  const environment = { ...process.env };
+  const audio = { buffer: Buffer.from('audio fixture'), mimetype: 'audio/wav', size: 13 };
+
+  beforeEach(() => {
+    process.env.WHISPER_STT_BASE_URL = 'http://127.0.0.1:8001';
+    process.env.ELIANA_STT_BASE_URL = 'http://127.0.0.1:8002';
+    delete process.env.VMI_STT_TIMEOUT_MS;
+    delete process.env.WHISPER_STT_TIMEOUT_MS;
+  });
+
+  afterEach(() => {
+    process.env = { ...environment };
+    jest.restoreAllMocks();
+  });
+
+  it('routes Vietnamese to ELIANA_STT_BASE_URL and keeps English on WHISPER_STT_BASE_URL', async () => {
+    const fetchMock = jest
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(Response.json({ text: 'xin chào', language: 'vi', durationMs: 800 }))
+      .mockResolvedValueOnce(Response.json({ text: 'hello world', language: 'en', durationMs: 900 }));
+    const provider = new WhisperSttProvider();
+
+    expect(await provider.transcribe(audio, VmiLanguage.VI)).toEqual({ text: 'xin chào', language: 'vi', durationMs: 800 });
+    expect(await provider.transcribe(audio, VmiLanguage.EN)).toEqual({ text: 'hello world', language: 'en', durationMs: 900 });
+    expect(fetchMock.mock.calls[0][0]).toBe('http://127.0.0.1:8002/transcribe');
+    expect(fetchMock.mock.calls[1][0]).toBe('http://127.0.0.1:8001/transcribe');
+  });
+
+  it('falls back to Whisper for Vietnamese when ELIANA_STT_BASE_URL is blank', async () => {
+    process.env.ELIANA_STT_BASE_URL = '   ';
+    const fetchMock = jest
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(Response.json({ text: 'xin chào', language: 'vi', durationMs: 800 }));
+    await new WhisperSttProvider().transcribe(audio, VmiLanguage.VI);
+    expect(fetchMock.mock.calls[0][0]).toBe('http://127.0.0.1:8001/transcribe');
+  });
+
+  it('rejects invalid ELIANA_STT_BASE_URL for Vietnamese with 503 without calling fetch', async () => {
+    process.env.ELIANA_STT_BASE_URL = 'ftp://127.0.0.1:8002';
+    const fetchMock = jest.spyOn(globalThis, 'fetch');
+    await expect(new WhisperSttProvider().transcribe(audio, VmiLanguage.VI)).rejects.toMatchObject({
+      status: 503,
+      response: { code: 'VMI_STT_UNAVAILABLE' },
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

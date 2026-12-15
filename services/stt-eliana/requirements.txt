@@ -1,0 +1,5 @@
+# Thư viện phục vụ dịch vụ nhận diện giọng nói tiếng Việt Eliana-ASR-2.0-vi (loopback FastAPI).
+eliana-asr>=2.0.0,<3
+fastapi>=0.115,<1
+python-multipart>=0.0.20,<1
+uvicorn>=0.32,<1

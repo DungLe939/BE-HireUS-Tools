@@ -3,8 +3,18 @@ import type { SttAudio, SttProvider, SttResult } from '../interfaces/stt-provide
 import { DEFAULT_AUDIO_DURATION_MS } from '../interfaces/stt-provider.interface';
 import type { VmiLanguage } from '../types/vmi.types';
 
+// Provider STT hỗ trợ định tuyến theo ngôn ngữ: tiếng Việt (vi) ưu tiên Eliana-ASR-2.0-vi khi đặt ELIANA_STT_BASE_URL, tiếng Anh (en) dùng faster-whisper.
 @Injectable()
 export class WhisperSttProvider implements SttProvider {
+  // Chọn URL dịch vụ STT đích theo ngôn ngữ phiên (giữ tương thích ngược 100% khi không cấu hình ELIANA_STT_BASE_URL).
+  private resolveBaseUrl(language: VmiLanguage): string {
+    const elianaUrl = process.env.ELIANA_STT_BASE_URL?.trim();
+    if (language === 'vi' && elianaUrl) {
+      return elianaUrl;
+    }
+    return process.env.WHISPER_STT_BASE_URL ?? 'http://127.0.0.1:8001';
+  }
+
   async transcribe(audio: SttAudio, language: VmiLanguage): Promise<SttResult> {
     const rawTimeout = process.env.VMI_STT_TIMEOUT_MS?.trim() || (process.env.WHISPER_STT_TIMEOUT_MS ?? '60000');
     const timeout = Number(rawTimeout);
@@ -12,7 +22,7 @@ export class WhisperSttProvider implements SttProvider {
     const maxDuration = Number(rawDuration);
     let url: URL;
     try {
-      url = new URL(process.env.WHISPER_STT_BASE_URL ?? 'http://127.0.0.1:8001');
+      url = new URL(this.resolveBaseUrl(language));
       if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash) throw new Error();
     } catch { throw this.failure(503); }
     if (!/^\d+$/.test(rawTimeout) || !Number.isSafeInteger(timeout) || timeout < 1 || timeout > 2147483647 ||

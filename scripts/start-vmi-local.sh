@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Script khởi chạy nhanh toàn bộ cụm dịch vụ Voice Mock Interview (VMI) trên máy cục bộ:
-#   1. Whisper STT (FastAPI, cổng 8001)
-#   2. VieNeu TTS (FastAPI, cổng 1920 — có thể tắt bằng --no-tts)
-#   3. NestJS Backend (cổng 3000)
-#   4. Mini Testbed UI (cổng 8080 — có thể tắt bằng --no-testbed khi nối Next.js)
+#   1. Whisper STT (FastAPI, cổng 8001 — dùng cho tiếng Anh en và dự phòng)
+#   2. Eliana-ASR-2.0-vi STT (FastAPI, cổng 8002 — dùng cho tiếng Việt vi, tắt bằng --no-eliana)
+#   3. VieNeu TTS (FastAPI, cổng 1920 — có thể tắt bằng --no-tts)
+#   4. NestJS Backend (cổng 3000/3001, kèm hậu xử lý Qwen3-ASR 1.7B)
+#   5. Mini Testbed UI (cổng 8080 — có thể tắt bằng --no-testbed khi nối Next.js)
 # Nhấn Ctrl+C một lần để dừng gọn toàn bộ các tiến trình con.
 
 set -euo pipefail
@@ -14,6 +15,8 @@ BACKEND_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 ENABLE_TTS=true
 ENABLE_TESTBED=true
+ENABLE_ELIANA=true
+ENABLE_QWEN=true
 USE_SUPABASE=false
 
 # Hiển thị hướng dẫn sử dụng ngắn gọn bằng tiếng Việt.
@@ -23,7 +26,9 @@ Cách dùng: ./scripts/start-vmi-local.sh [tùy chọn]
 
 Tùy chọn:
   --no-tts      Bỏ qua VieNeu TTS (tiết kiệm RAM; Testbed dùng eSpeak NG dự phòng)
-  --no-testbed  Chỉ chạy Whisper, VieNeu và NestJS (dùng khi phát triển Frontend Next.js)
+  --no-eliana   Bỏ qua Eliana-ASR-2.0-vi (dùng Whisper cho cả tiếng Việt lẫn tiếng Anh)
+  --no-testbed  Chỉ chạy STT, VieNeu và NestJS (dùng khi phát triển Frontend Next.js)
+  --no-qwen     Tắt hậu xử lý Qwen3-ASR 1.7B sau phiên (chấm trực tiếp bản nháp)
   --supabase    Bật VMI_STORAGE_MODE=supabase và VMI_AUTH_MODE=supabase
   -h, --help    Hiển thị hướng dẫn này
 
@@ -38,7 +43,9 @@ EOF
 for arg in "$@"; do
   case "$arg" in
     --no-tts) ENABLE_TTS=false ;;
+    --no-eliana) ENABLE_ELIANA=false ;;
     --no-testbed) ENABLE_TESTBED=false ;;
+    --no-qwen) ENABLE_QWEN=false ;;
     --supabase) USE_SUPABASE=true ;;
     -h|--help)
       print_help
@@ -61,7 +68,10 @@ fi
 # Cấu hình đường dẫn mặc định tới các venv và mẫu giọng đã cài sẵn trong scripts/bench/.
 MODELS_DIR="${HF_HOME:-$BACKEND_DIR/scripts/bench/envs/models}"
 WHISPER_VENV="${WHISPER_VENV:-$BACKEND_DIR/scripts/bench/envs/faster-whisper-small}"
+ELIANA_VENV="${ELIANA_VENV:-$BACKEND_DIR/scripts/bench/envs/eliana-2.0-vi}"
 VIENEU_VENV="${VIENEU_VENV:-$BACKEND_DIR/scripts/bench/envs/vieneu-turbo-fp32}"
+QWEN_VENV="${QWEN_VENV:-$BACKEND_DIR/scripts/bench/envs/qwen-1.7b}"
+ELIANA_MODEL_ID="${ELIANA_MODEL:-nhathoangdev/Eliana-ASR-2.0-vi}"
 REF_ALBA="${VIENEU_REF_ALBA:-$BACKEND_DIR/scripts/bench/out/preview/voixa/alba-en.wav}"
 REF_NHAT_PHONG="${VIENEU_REF_NHAT_PHONG:-$BACKEND_DIR/scripts/bench/out/preview/voixa/nhat-phong.wav}"
 
@@ -102,6 +112,7 @@ ensure_venv_python() {
 }
 
 STT_PORT="${VMI_STT_PORT:-8001}"
+ELIANA_PORT="${VMI_ELIANA_PORT:-8002}"
 TTS_PORT="${VMI_TTS_PORT:-1920}"
 NEST_PORT="${PORT:-3000}"
 TESTBED_PORT="${TESTBED_PORT:-8080}"
@@ -165,9 +176,12 @@ if ensure_venv_python "$WHISPER_VENV"; then
   echo "-> Đang bật Whisper STT (127.0.0.1:$STT_PORT)..."
   (
     cd "$BACKEND_DIR"
+    # Bật Silero VAD và tắt condition_on_previous_text mặc định để tránh Whisper ảo giác lặp câu khi gặp khoảng lặng.
     HF_HOME="$MODELS_DIR" \
     HF_HUB_OFFLINE="${HF_HUB_OFFLINE:-1}" \
     WHISPER_DEVICE="${WHISPER_DEVICE:-cpu}" \
+    WHISPER_VAD_FILTER="${WHISPER_VAD_FILTER:-true}" \
+    WHISPER_CONDITION_ON_PREVIOUS_TEXT="${WHISPER_CONDITION_ON_PREVIOUS_TEXT:-false}" \
     VMI_AUDIO_MAX_BYTES="${VMI_AUDIO_MAX_BYTES:-15728640}" \
     VMI_AUDIO_MAX_DURATION_MS="${VMI_AUDIO_MAX_DURATION_MS:-195000}" \
     exec "$WHISPER_VENV/bin/python" -B -m uvicorn --app-dir services/stt-whisper main:app \
@@ -178,6 +192,32 @@ if ensure_venv_python "$WHISPER_VENV"; then
 else
   echo "[Cảnh báo] Không tìm thấy Python 3.12 cho Whisper venv tại $WHISPER_VENV — bỏ qua STT." >&2
   WHISPER_PID=""
+fi
+
+# 1b. Khởi chạy Eliana-ASR-2.0-vi chuyên tiếng Việt (hoặc checkpoint đã fine-tune qua ELIANA_MODEL).
+ELIANA_PID=""
+ELIANA_URL=""
+if [[ "$ENABLE_ELIANA" == true ]]; then
+  if ensure_venv_python "$ELIANA_VENV" && { [[ -d "$ELIANA_MODEL_ID" ]] || [[ -d "$MODELS_DIR/hub/models--nhathoangdev--Eliana-ASR-2.0-vi" ]]; }; then
+    echo "-> Đang bật Eliana-ASR-2.0-vi STT cho tiếng Việt (127.0.0.1:$ELIANA_PORT, model=$ELIANA_MODEL_ID)..."
+    (
+      cd "$BACKEND_DIR"
+      HF_HOME="$MODELS_DIR" \
+      HF_HUB_OFFLINE="${HF_HUB_OFFLINE:-1}" \
+      ELIANA_MODEL="$ELIANA_MODEL_ID" \
+      ELIANA_DEVICE="${ELIANA_DEVICE:-cpu}" \
+      ELIANA_DTYPE="${ELIANA_DTYPE:-float32}" \
+      VMI_AUDIO_MAX_BYTES="${VMI_AUDIO_MAX_BYTES:-15728640}" \
+      VMI_AUDIO_MAX_DURATION_MS="${VMI_AUDIO_MAX_DURATION_MS:-195000}" \
+      exec "$ELIANA_VENV/bin/python" -B -m uvicorn --app-dir services/stt-eliana main:app \
+        --host 127.0.0.1 --port "$ELIANA_PORT" --no-access-log
+    ) >"$LOG_DIR/eliana.log" 2>&1 &
+    ELIANA_PID=$!
+    ELIANA_URL="http://127.0.0.1:$ELIANA_PORT"
+    PIDS+=("$ELIANA_PID")
+  else
+    echo "[Cảnh báo] Chưa có venv/model Eliana-ASR-2.0-vi — tiếng Việt sẽ dùng Whisper dự phòng." >&2
+  fi
 fi
 
 # 2. Khởi chạy VieNeu TTS nếu được bật và đủ venv + mẫu giọng tham chiếu.
@@ -203,7 +243,7 @@ if [[ "$ENABLE_TTS" == true ]]; then
   fi
 fi
 
-# 3. Khởi chạy NestJS Backend.
+# 3. Khởi chạy NestJS Backend (kèm hậu xử lý Qwen3-ASR 1.7B mặc định nếu có venv/model cục bộ hoặc worker từ xa).
 STORAGE_MODE="${VMI_STORAGE_MODE:-memory}"
 AUTH_MODE="${VMI_AUTH_MODE:-temp}"
 if [[ "$USE_SUPABASE" == true ]]; then
@@ -211,16 +251,36 @@ if [[ "$USE_SUPABASE" == true ]]; then
   AUTH_MODE="supabase"
 fi
 
-echo "-> Đang bật NestJS Backend (127.0.0.1:$NEST_PORT, storage=$STORAGE_MODE, auth=$AUTH_MODE)..."
+QWEN_ENABLED="false"
+QWEN_PYTHON_BIN="${QWEN_ASR_PYTHON:-$QWEN_VENV/bin/python}"
+if [[ "$ENABLE_QWEN" == true ]]; then
+  if [[ -n "${QWEN_ASR_BASE_URL:-}" ]]; then
+    QWEN_ENABLED="${VMI_QWEN_FINAL_ENABLED:-true}"
+  elif ensure_venv_python "$QWEN_VENV" && [[ -d "$MODELS_DIR/hub/models--Qwen--Qwen3-ASR-1.7B" ]]; then
+    QWEN_ENABLED="${VMI_QWEN_FINAL_ENABLED:-true}"
+    QWEN_PYTHON_BIN="$QWEN_VENV/bin/python"
+  else
+    echo "[Cảnh báo] Chưa thấy venv/model Qwen3-ASR 1.7B cục bộ và chưa đặt QWEN_ASR_BASE_URL — tạm tắt hậu xử lý Qwen." >&2
+  fi
+fi
+
+echo "-> Đang bật NestJS Backend (127.0.0.1:$NEST_PORT, storage=$STORAGE_MODE, auth=$AUTH_MODE, stt_vi=${ELIANA_URL:+eliana}${ELIANA_URL:-whisper}, qwen_final=$QWEN_ENABLED)..."
 (
   cd "$BACKEND_DIR"
   HOST=127.0.0.1 \
   PORT="$NEST_PORT" \
+  HF_HOME="$MODELS_DIR" \
+  HF_HUB_OFFLINE="${HF_HUB_OFFLINE:-1}" \
   VMI_STORAGE_MODE="$STORAGE_MODE" \
   VMI_AUTH_MODE="$AUTH_MODE" \
   VMI_TTS_ENGINE="$TTS_ENGINE" \
   VIENEU_TTS_BASE_URL="http://127.0.0.1:$TTS_PORT" \
   WHISPER_STT_BASE_URL="http://127.0.0.1:$STT_PORT" \
+  ELIANA_STT_BASE_URL="$ELIANA_URL" \
+  VMI_QWEN_FINAL_ENABLED="$QWEN_ENABLED" \
+  QWEN_ASR_PYTHON="$QWEN_PYTHON_BIN" \
+  QWEN_ASR_TIMEOUT_MS="${QWEN_ASR_TIMEOUT_MS:-300000}" \
+  VMI_AUDIO_STORAGE_DIR="${VMI_AUDIO_STORAGE_DIR:-/tmp/hireus-vmi-audio}" \
   VMI_TAGGED_QUESTION_BANK_ENABLED="${VMI_TAGGED_QUESTION_BANK_ENABLED:-true}" \
   VMI_START_BANK_FALLBACK_ENABLED="${VMI_START_BANK_FALLBACK_ENABLED:-true}" \
   exec npm run start:dev
@@ -245,7 +305,10 @@ fi
 
 # Chờ các dịch vụ nạp xong model và sẵn sàng nhận yêu cầu.
 if [[ -n "$WHISPER_PID" ]]; then
-  wait_for_http "Whisper STT" "http://127.0.0.1:$STT_PORT/health" "$WHISPER_PID" "$LOG_DIR/whisper.log" 90
+  wait_for_http "Whisper STT (EN)" "http://127.0.0.1:$STT_PORT/health" "$WHISPER_PID" "$LOG_DIR/whisper.log" 90
+fi
+if [[ -n "$ELIANA_PID" ]]; then
+  wait_for_http "Eliana-ASR-2.0-vi (VI)" "http://127.0.0.1:$ELIANA_PORT/health" "$ELIANA_PID" "$LOG_DIR/eliana.log" 120
 fi
 if [[ -n "$VIENEU_PID" ]]; then
   wait_for_http "VieNeu TTS" "http://127.0.0.1:$TTS_PORT/health" "$VIENEU_PID" "$LOG_DIR/vieneu.log" 90
