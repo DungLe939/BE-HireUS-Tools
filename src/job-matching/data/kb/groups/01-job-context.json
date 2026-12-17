@@ -157,7 +157,10 @@
           "aliases": [
             "Fullstack Developer",
             "Full-stack Engineer",
-            "Fullstack Web Developer"
+            "Fullstack Web Developer",
+            "Fullstack",
+            "Full-stack",
+            "Full stack"
           ],
           "related_ids": [
             "SPEC_FRONTEND",
@@ -230,7 +233,13 @@
             "ML Engineer",
             "NLP Engineer",
             "Computer Vision Engineer",
-            "LLM Engineer"
+            "LLM Engineer",
+            "AI Research",
+            "Machine Learning",
+            "Deep Learning",
+            "Trí tuệ nhân tạo",
+            "Generative AI",
+            "Agentic AI"
           ],
           "related_ids": [
             "SPEC_DATA",
@@ -254,7 +263,11 @@
             "Database Administrator (DBA)",
             "Database Developer",
             "DBA",
-            "Database Administration"
+            "Database Administration",
+            "Quản trị dữ liệu",
+            "Kỹ sư dữ liệu",
+            "Phân tích dữ liệu",
+            "Khoa học dữ liệu"
           ],
           "related_ids": [
             "SPEC_AI_ML",

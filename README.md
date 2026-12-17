@@ -30,12 +30,15 @@ Mặc định Backend kết nối tới PostgreSQL local `hireus` (`DB_TARGET=lo
 
 Phân hệ triển khai các Use Case chính (`UC-JM-01`, `UC-JM-03`, `UC-JM-04`; bỏ bước chặn xác nhận `UC-JM-02` theo quyết định 17/12/2026) theo hợp đồng [contracts/job-matching.openapi.yaml](contracts/job-matching.openapi.yaml) và lược đồ 11 bảng tại [database/migrations/002_job_matching_skill_gap.sql](database/migrations/002_job_matching_skill_gap.sql).
 
+- **Cập nhật Knowledge Base JSON (`src/job-matching/data/kb/groups/`)**: bổ sung các alias tiếng Việt phổ biến trong `01-job-context.json` (`SPEC_FULLSTACK`, `SPEC_AI_ML`, `SPEC_DATA`) và cụm tên trường viết tắt/ĐHQG trong `02-education.json` (`INST_HCMUS`, `INST_UIT`, `INST_HCMUT`, `INST_IU_VNU`, `INST_DUT`) để chuẩn hóa chính xác trường đại học và hướng chuyên môn khi bóc tách CV/JD.
+
 ### Danh sách REST API (`/job-matching/*`)
 
 Toàn bộ endpoint yêu cầu đăng nhập qua `SupabaseAuthGuard`:
 
 - `POST /job-matching/cvs`: Tải lên tệp CV PDF (`multipart/form-data`, trường `file`, tối đa 10 MB), kiểm tra chữ ký `%PDF-`, trích xuất văn bản xem trước bằng `pdf-parse`, lưu bucket riêng tư `cv-uploads` và bảng `public.uploaded_cvs` (`201`).
 - `GET /job-matching/cvs`: Liệt kê các tệp CV PDF đã tải lên của tài khoản hiện tại (`200`).
+- `GET /job-matching/cvs/:id/file`: Trả tệp CV PDF gốc dạng `inline` để trình duyệt hiển thị xem trước (cô lập theo chủ sở hữu, `200`).
 - `POST /job-matching/analyses`: Khởi tạo phiên phân tích với đúng 1 nguồn CV (`uploadedCvId` XOR `cvFile`) và 1 nguồn JD (`jdText` XOR `jdFile`), lưu bản chụp bất biến và bóc tách song song JD–CV. Nếu lệch hẳn chuyên môn (`BR-JM-01`), dừng ở `incompatible_domain` để nhắc chọn lại CV/JD (không chấm điểm); nếu tương thích, đối chiếu trích dẫn nguyên văn và tính điểm phân số chính xác `BigInt` kèm trần `79%` khi thiếu yêu cầu bắt buộc (`BR-JM-05`) trả thẳng `matched` (hoặc `extraction_failed` / `matching_failed` nếu AI lỗi, `201`).
 - `GET /job-matching/analyses`: Xem lịch sử các phiên phân tích có phân trang (`limit` 1..50 mặc định 20, `offset` >= 0) (`200`).
 - `GET /job-matching/analyses/:id`: Xem chi tiết bản chụp CV/JD, danh sách yêu cầu, bằng chứng trích dẫn, kết quả điểm và gợi ý Skill Gap (`200`).

@@ -2,12 +2,14 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   HttpCode,
   HttpStatus,
   Param,
   ParseUUIDPipe,
   Post,
   Query,
+  StreamableFile,
   UploadedFile,
   UploadedFiles,
   UseGuards,
@@ -67,6 +69,28 @@ export class JobMatchingController {
   @Get('cvs')
   listUploadedCvs(@CurrentUser() user: AuthenticatedUser) {
     return this.jobMatchingService.listUploadedCvs(user.id);
+  }
+
+  // Trả tệp CV PDF gốc dạng inline để trình duyệt hiển thị xem trước trước khi đối chiếu (chỉ chủ sở hữu được xem).
+  @Get('cvs/:id/file')
+  @Header('X-Content-Type-Options', 'nosniff')
+  @Header('Cache-Control', 'private, max-age=300')
+  async getUploadedCvFile(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<StreamableFile> {
+    const file = await this.jobMatchingService.getUploadedCvFile(user.id, id);
+    const safeAscii =
+      file.filename
+        .replace(/[^\x20-\x7E]/g, '_')
+        .replace(/["\\;\r\n]/g, '_')
+        .trim() || 'cv.pdf';
+    const encodedUtf8 = encodeURIComponent(file.filename);
+    return new StreamableFile(file.buffer, {
+      type: 'application/pdf',
+      disposition: `inline; filename="${safeAscii}"; filename*=UTF-8''${encodedUtf8}`,
+      length: file.buffer.byteLength,
+    });
   }
 
   // Khởi tạo phiên đối chiếu CV-JD, bóc tách song song, kiểm tra lệch chuyên môn (BR-JM-01) và chấm điểm thẳng BigInt.

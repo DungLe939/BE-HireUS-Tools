@@ -53,6 +53,89 @@ const ALIGNMENT_PRIORITY: Record<AlignmentStatus, number> = {
 // Thứ tự ưu tiên chọn tiêu đề công việc / tên công ty từ facts bóc tách của JD.
 const ALLOWED_FULFILLMENT_NUMBERS = new Set<number>([0, 0.25, 0.5, 1]);
 
+// Hạn mức max_tokens riêng cho bước bóc tách JD dài nhằm tránh bị cắt JSON giữa chừng (finish_reason = 'length').
+const JD_EXTRACTION_MAX_TOKENS = 16_384;
+
+// Các nhóm kỹ năng/chứng chỉ định danh thực thể chặt: mức 0.25 bắt buộc quote chứa đúng tên công nghệ/alias chuẩn.
+const STRICT_ENTITY_025_FEATURES = new Set<string>([
+  'skills.programming_languages',
+  'skills.frameworks',
+  'skills.databases',
+  'skills.cloud_platforms',
+  'certifications.professional',
+]);
+
+// Ánh xạ nhóm từ khóa ngoại ngữ và chứng chỉ tương ứng dùng khi kiểm chứng trích dẫn 0.25 cho languages.*.
+const LANGUAGE_KEYWORD_GROUPS: ReadonlyArray<{
+  labelHints: readonly string[];
+  quoteTerms: readonly string[];
+}> = [
+  {
+    labelHints: ['english', 'tiếng anh', 'anh văn', 'lang_en'],
+    quoteTerms: [
+      'english',
+      'tiếng anh',
+      'anh văn',
+      'toeic',
+      'ielts',
+      'toefl',
+      'cefr',
+      'vstep',
+      'cambridge',
+      'b1',
+      'b2',
+      'c1',
+      'c2',
+    ],
+  },
+  {
+    labelHints: ['japanese', 'tiếng nhật', 'nhật ngữ', 'jlpt', 'lang_ja'],
+    quoteTerms: [
+      'japanese',
+      'tiếng nhật',
+      'nhật ngữ',
+      'jlpt',
+      'n1',
+      'n2',
+      'n3',
+      'n4',
+      'n5',
+    ],
+  },
+  {
+    labelHints: ['korean', 'tiếng hàn', 'hàn ngữ', 'topik', 'lang_ko'],
+    quoteTerms: ['korean', 'tiếng hàn', 'hàn ngữ', 'topik'],
+  },
+  {
+    labelHints: ['chinese', 'mandarin', 'tiếng trung', 'tiếng hoa', 'hsk', 'lang_zh'],
+    quoteTerms: ['chinese', 'mandarin', 'tiếng trung', 'tiếng hoa', 'hsk'],
+  },
+  {
+    labelHints: ['french', 'tiếng pháp', 'delf', 'dalf', 'lang_fr'],
+    quoteTerms: ['french', 'tiếng pháp', 'delf', 'dalf', 'tcf'],
+  },
+  {
+    labelHints: ['german', 'tiếng đức', 'goethe', 'testdaf', 'lang_de'],
+    quoteTerms: ['german', 'tiếng đức', 'goethe', 'testdaf'],
+  },
+];
+
+// Từ chung chung không dùng làm từ khóa đối chiếu đơn lẻ khi kiểm tra quote 0.25.
+const GENERIC_LABEL_STOPWORDS = new Set<string>([
+  'and',
+  'or',
+  'hoặc',
+  'stack',
+  'data',
+  'cloud',
+  'framework',
+  'platform',
+  'basic',
+  'the',
+  'for',
+  'with',
+]);
+
 // Kết quả bóc tách song song CV và JD ở bước đầu (làm đầu vào cho kiểm tra BR-JM-01 và đối chiếu chấm điểm).
 export interface ParallelExtractionResult {
   ok: boolean;
@@ -176,7 +259,9 @@ export class CvMatcherService {
     const cvPrompt = buildCvExtractionMessages(cvText, this.kbLoader);
 
     const [jdLlmRes, cvLlmRes] = await Promise.all([
-      this.llmProvider.generateJson(jdPrompt.messages),
+      this.llmProvider.generateJson(jdPrompt.messages, {
+        maxTokens: JD_EXTRACTION_MAX_TOKENS,
+      }),
       this.llmProvider.generateJson(cvPrompt.messages),
     ]);
 
@@ -216,25 +301,34 @@ export class CvMatcherService {
 
     const { units } = buildRequirementUnits(jdResult, this.kbLoader);
 
-    // Thu thập toàn bộ mã chuyên môn nhận diện được từ CV và JD để kiểm tra BR-JM-01.
-    const cvSpecs = cvProfile.specializations
-      .map((s) => s.canonicalId)
-      .filter((cid): cid is string => Boolean(cid));
-    const jdSpecs = jdResult.facts
-      .filter(
-        (fact) =>
-          fact.featureKey === 'job.specializations' && Boolean(fact.canonicalId),
-      )
-      .map((fact) => fact.canonicalId as string);
-
-    const alignment = this.evaluateSpecializationLists(cvSpecs, jdSpecs);
-
-    // Rút tiêu đề vị trí và tên công ty (nếu có trong facts) để làm giàu bản ghi JD khi người dùng bỏ trống.
+    // Rút tiêu đề vị trí và tên công ty (nếu có trong facts) để làm giàu bản ghi JD và fallback chuyên môn khi thiếu SPEC_*.
     const jdTitle = this.extractFirstFactSummary(jdResult.facts, ['job.title']);
     const jdCompany = this.extractFirstFactSummary(jdResult.facts, [
       'job.company',
       'job.company_name',
     ]);
+
+    // Thu thập toàn bộ mã chuyên môn nhận diện được từ CV và JD để kiểm tra BR-JM-01.
+    const cvSpecs = cvProfile.specializations
+      .map((s) => s.canonicalId)
+      .filter((cid): cid is string => Boolean(cid));
+    const rawJdSpecs = jdResult.facts
+      .filter(
+        (fact) =>
+          fact.featureKey === 'job.specializations' && Boolean(fact.canonicalId),
+      )
+      .map((fact) => fact.canonicalId as string);
+    // Nếu LLM bỏ sót job.specializations nhưng tiêu đề JD khớp trực tiếp alias trong KB, tự suy luận an toàn để tránh BR-JM-01 bị 'unknown'.
+    const jdSpecs =
+      rawJdSpecs.length > 0
+        ? rawJdSpecs
+        : this.inferSpecializationsFromTitle([
+            typeof jobMetadata?.title === 'string' ? jobMetadata.title : '',
+            jdTitle ?? '',
+            jdText.split(/\r?\n/)[0]?.replace(/^Vị trí:\s*/i, '') ?? '',
+          ]);
+
+    const alignment = this.evaluateSpecializationLists(cvSpecs, jdSpecs);
 
     const requirements = this.mapUnitsToExtractionRequirements(units);
 
@@ -413,6 +507,9 @@ export class CvMatcherService {
     const verified = verifyQuoteInSource(cvText, llmItem.cv_quote);
     let reason =
       typeof llmItem.reason_vi === 'string' ? llmItem.reason_vi.trim() : '';
+    let cvSection: CvSection = verified
+      ? normalizeCvSection(llmItem.cv_section, 'other')
+      : 'other';
 
     // Bất biến BR-JM-04: mọi mức đáp ứng > 0 bắt buộc có trích dẫn nguyên văn tồn tại trong văn bản CV gốc.
     if (safeFulfillment > 0 && !verified) {
@@ -420,6 +517,21 @@ export class CvMatcherService {
       reason = reason
         ? `${reason} (Hệ thống hạ về 0% vì thiếu trích dẫn nguyên văn hợp lệ trong CV.)`
         : 'Chưa có trích dẫn nguyên văn hợp lệ từ CV để chứng minh mức đáp ứng > 0%.';
+    } else if (safeFulfillment === 0.25 && verified) {
+      // Hậu kiểm riêng cho mức 0.25: chặn dùng tên riêng ở header, lý do tự phủ nhận hoặc kỹ năng khác tên.
+      const invalid025Reason = this.detectUnrelated025Evidence(
+        req,
+        verified.quote,
+        cvSection,
+        reason,
+      );
+      if (invalid025Reason) {
+        safeFulfillment = 0;
+        cvSection = 'other';
+        reason = reason
+          ? `${reason} (Hệ thống hạ về 0% vì ${invalid025Reason}.)`
+          : `Chưa có bằng chứng hợp lệ trong CV (${invalid025Reason}).`;
+      }
     } else if (!reason) {
       reason =
         safeFulfillment > 0
@@ -427,9 +539,6 @@ export class CvMatcherService {
           : 'Chưa tìm thấy bằng chứng đáp ứng tiêu chí này trong CV.';
     }
 
-    const cvSection: CvSection = verified
-      ? normalizeCvSection(llmItem.cv_section, 'other')
-      : 'other';
     const primaryFeatureKey = req.conditions[0]?.featureKey ?? 'other';
     const evidenceType = this.resolveEvidenceType(
       llmItem.evidence_type,
@@ -502,6 +611,226 @@ export class CvMatcherService {
       assessmentExplanation: reason,
       conditionOutcomes,
     };
+  }
+
+  // Suy luận mã chuyên môn (job.specializations) từ tiêu đề JD bằng cách khớp alias chuẩn trong Knowledge Base.
+  // Dùng làm lớp dự phòng khi LLM không phát sinh fact SPEC_* dù tiêu đề nêu rõ vai trò (vd Data Analyst, Quản trị dữ liệu).
+  private inferSpecializationsFromTitle(
+    titleCandidates: readonly string[],
+  ): string[] {
+    const taxonomy = this.kbLoader.getTaxonomyForFeature('job.specializations');
+    if (taxonomy.size === 0) {
+      return [];
+    }
+
+    for (const rawTitle of titleCandidates) {
+      const normTitle = normalizeLookupText(rawTitle);
+      if (!normTitle) {
+        continue;
+      }
+
+      let bestLen = 0;
+      const bestMatches: string[] = [];
+
+      for (const [cid, entry] of taxonomy.entries()) {
+        if (cid === 'SPEC_NON_IT_OTHER') {
+          continue;
+        }
+        const terms = [entry.labelVi, entry.labelEn, ...entry.aliases];
+        let longestHitForEntry = 0;
+        for (const term of terms) {
+          const normTerm = normalizeLookupText(term);
+          if (normTerm.length < 2) {
+            continue;
+          }
+          if (this.containsBoundedTerm(normTitle, normTerm)) {
+            if (normTerm.length > longestHitForEntry) {
+              longestHitForEntry = normTerm.length;
+            }
+          }
+        }
+        if (longestHitForEntry > bestLen) {
+          bestLen = longestHitForEntry;
+          bestMatches.length = 0;
+          bestMatches.push(cid);
+        } else if (longestHitForEntry > 0 && longestHitForEntry === bestLen) {
+          if (!bestMatches.includes(cid)) {
+            bestMatches.push(cid);
+          }
+        }
+      }
+
+      if (bestMatches.length > 0) {
+        return bestMatches;
+      }
+    }
+
+    return [];
+  }
+
+  // Kiểm tra các trường hợp LLM chấm nhầm 0.25 với trích dẫn vô nghĩa (tên riêng ở header),
+  // lý do tự phủ nhận hoàn toàn bằng chứng, hoặc đánh đồng công nghệ/ngoại ngữ không có trong quote.
+  private detectUnrelated025Evidence(
+    req: MatchingRequirementDto,
+    quote: string,
+    cvSection: CvSection,
+    reason: string,
+  ): string | null {
+    const normQuote = normalizeLookupText(quote);
+    const normReason = normalizeLookupText(reason);
+
+    // 1. Chặn lấy tên ứng viên ở phần header làm bằng chứng cho kỹ năng hoặc ngoại ngữ.
+    if (cvSection === 'header' && /chỉ có tên ứng viên/.test(normReason)) {
+      return 'trích dẫn ở header chỉ là tên ứng viên, không phải bằng chứng kỹ năng/ngoại ngữ';
+    }
+
+    // 2. Chặn khi lý do tự khẳng định chưa nêu kỹ năng/bằng chứng nhưng vẫn ép điểm 0.25.
+    if (
+      /^(?:(?:cv|ứng viên|hồ sơ)\s+)?(?:hoàn toàn\s+)?không\s+(?:có bằng chứng|nêu(?:\s+(?:trình độ|rõ|thông tin))?|đề cập|nhắc đến)\b/i.test(
+        normReason,
+      ) &&
+      !/chỉ liệt kê|chỉ được liệt kê|được liệt kê|chỉ nhắc|chỉ nêu/i.test(normReason)
+    ) {
+      return 'lý do đánh giá tự xác nhận CV chưa có bằng chứng cho tiêu chí này';
+    }
+    if (
+      /không\s+(?:được\s+)?(?:nêu|liệt kê|xuất hiện)\s+trong\s+cv\s*[;,]\s*chỉ\s+có\b/i.test(
+        normReason,
+      )
+    ) {
+      return 'CV không nêu trực tiếp kỹ năng yêu cầu mà chỉ có kỹ năng khác';
+    }
+
+    // 3. Kiểm tra nhóm ngoại ngữ (languages.names / languages.usage): quote phải chứa tên ngoại ngữ hoặc chứng chỉ liên quan.
+    const allLanguageConds =
+      req.conditions.length > 0 &&
+      req.conditions.every(
+        (c) => c.featureKey === 'languages.names' || c.featureKey === 'languages.usage',
+      );
+    if (allLanguageConds) {
+      const langTerms = new Set<string>();
+      const combinedReqText = normalizeLookupText(
+        [
+          req.displayLabel,
+          ...req.conditions.map((c) => `${c.conditionLabel} ${c.targetValueText} ${c.canonicalCode ?? ''}`),
+        ].join(' '),
+      );
+
+      for (const grp of LANGUAGE_KEYWORD_GROUPS) {
+        if (grp.labelHints.some((hint) => combinedReqText.includes(hint))) {
+          for (const t of grp.quoteTerms) {
+            langTerms.add(t);
+          }
+        }
+      }
+
+      for (const cond of req.conditions) {
+        if (cond.canonicalCode) {
+          const entry = this.kbLoader
+            .getTaxonomyForFeature(cond.featureKey)
+            .get(cond.canonicalCode);
+          if (entry) {
+            for (const alias of [entry.labelEn, entry.labelVi, ...entry.aliases]) {
+              const normAlias = normalizeLookupText(alias);
+              if (normAlias.length >= 2) {
+                langTerms.add(normAlias);
+              }
+            }
+          }
+        }
+      }
+
+      if (langTerms.size > 0) {
+        const hasAnyLangHit = Array.from(langTerms).some((term) =>
+          this.containsBoundedTerm(normQuote, term),
+        );
+        if (!hasAnyLangHit) {
+          return 'trích dẫn CV không chứa tên ngoại ngữ hoặc chứng chỉ liên quan';
+        }
+      }
+      return null;
+    }
+
+    // 4. Kiểm tra nhóm kỹ năng/chứng chỉ thực thể chặt: quote 0.25 phải chứa đúng tên công nghệ/alias của ít nhất một nhánh.
+    const allStrictEntityConds =
+      req.conditions.length > 0 &&
+      req.conditions.every((c) => STRICT_ENTITY_025_FEATURES.has(c.featureKey));
+    if (allStrictEntityConds) {
+      let checkedAnyTerm = false;
+
+      for (const cond of req.conditions) {
+        if (
+          cond.canonicalCode === null &&
+          normalizeLookupText(cond.conditionLabel).split(/\s+/).length > 2
+        ) {
+          return null;
+        }
+
+        const candidateTerms = new Set<string>();
+        for (const rawSource of [cond.conditionLabel, cond.targetValueText]) {
+          if (!rawSource) {
+            continue;
+          }
+          const normFull = normalizeLookupText(rawSource);
+          if (normFull.length >= 2 && !GENERIC_LABEL_STOPWORDS.has(normFull)) {
+            candidateTerms.add(normFull);
+          }
+          for (const part of rawSource.split(/[,/()]/)) {
+            const normPart = normalizeLookupText(part);
+            if (normPart.length >= 2 && !GENERIC_LABEL_STOPWORDS.has(normPart)) {
+              candidateTerms.add(normPart);
+            }
+          }
+        }
+
+        if (cond.canonicalCode) {
+          const entry = this.kbLoader
+            .getTaxonomyForFeature(cond.featureKey)
+            .get(cond.canonicalCode);
+          if (entry) {
+            const normCondLabel = normalizeLookupText(cond.conditionLabel);
+            // Tránh mở rộng toàn bộ alias của nhóm gộp đa công cụ (vd "Prisma / Zod / Joi") khi yêu cầu chỉ nêu một công cụ cụ thể.
+            const isGroupedEntry = entry.labelEn.includes('/');
+            const useEntryAliases =
+              !isGroupedEntry ||
+              normCondLabel === normalizeLookupText(entry.labelEn) ||
+              normCondLabel === normalizeLookupText(entry.labelVi);
+            if (useEntryAliases) {
+              for (const alias of [entry.labelEn, entry.labelVi, ...entry.aliases]) {
+                const normAlias = normalizeLookupText(alias);
+                if (normAlias.length >= 2 && !GENERIC_LABEL_STOPWORDS.has(normAlias)) {
+                  candidateTerms.add(normAlias);
+                }
+              }
+            }
+          }
+        }
+
+        if (candidateTerms.size === 0) {
+          continue;
+        }
+        checkedAnyTerm = true;
+
+        // Loại cụm "React Native" khi đang kiểm tra React.js (FW_REACT) để không khớp nhầm.
+        const targetQuote =
+          cond.canonicalCode === 'FW_REACT'
+            ? normQuote.replace(/\breact\s+native\b/g, ' ')
+            : normQuote;
+
+        const matchedBranch = Array.from(candidateTerms).some((term) =>
+          this.containsBoundedTerm(targetQuote, term),
+        );
+        if (matchedBranch) {
+          return null;
+        }
+      }
+
+      if (checkedAnyTerm) {
+        return 'trích dẫn CV không nêu trực tiếp công nghệ/kỹ năng được yêu cầu';
+      }
+    }
+
+    return null;
   }
 
   // Kiểm tra chuỗi chuẩn hóa có chứa từ/thuật ngữ với ranh giới từ Unicode (tránh 'go' khớp nhầm 'good').

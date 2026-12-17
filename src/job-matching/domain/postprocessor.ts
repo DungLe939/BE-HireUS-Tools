@@ -285,6 +285,28 @@ function safeSingleCharLowercase(input: string): string {
   return out;
 }
 
+// Tập dấu câu cho phép bỏ khoảng trắng liền trước (do xuống dòng trong PDF, ví dụ "VXLAN\n, and").
+const PUNCT_NO_SPACE_BEFORE = /^[.,;:!?)\]/]$/;
+// Tập dấu câu cho phép bỏ khoảng trắng liền sau (do xuống dòng trong PDF, ví dụ "Fastlane\n/ GitHub").
+const PUNCT_NO_SPACE_AFTER = /^[([/]$/;
+
+// Trả về danh sách chỉ số ký tự được giữ lại sau khi lược bỏ khoảng trắng thừa liền kề dấu câu.
+// Tuyệt đối không xóa chữ cái hay chữ số để bảo toàn nguyên tắc chống bịa trích dẫn (BR-JM-04).
+function compactPunctuationIndices(norm: string): number[] {
+  const kept: number[] = [];
+  for (let k = 0; k < norm.length; k++) {
+    if (norm[k] === ' ') {
+      const nextCh = k + 1 < norm.length ? norm[k + 1] : '';
+      const prevCh = k - 1 >= 0 ? norm[k - 1] : '';
+      if (PUNCT_NO_SPACE_BEFORE.test(nextCh) || PUNCT_NO_SPACE_AFTER.test(prevCh)) {
+        continue;
+      }
+    }
+    kept.push(k);
+  }
+  return kept;
+}
+
 /**
  * Tìm vị trí `[start, end]` của `quote` trong `haystack` (chỉ số trên chuỗi gốc).
  *
@@ -294,6 +316,7 @@ function safeSingleCharLowercase(input: string): string {
  *    quy đổi dấu câu typographic 1-1 (`’`/`“`/`–` -> `'`/`"`/`-`), đồng thời lưu ánh xạ vị trí về chuỗi gốc.
  * 3. Nếu vẫn chưa khớp và `normQuote.length >= 20`, cho phép fallback không phân biệt hoa/thường
  *    với điều kiện giữ độ dài ký tự 1-1.
+ * 4. Fallback cuối: lược bỏ khoảng trắng liền kề dấu câu (`.,;:!?()[]/`) khi PDF ngắt dòng ngay cạnh dấu câu.
  */
 export function findQuoteSpan(haystack: string, quote: string): [number, number] | null {
   if (!quote || !haystack) {
@@ -343,12 +366,37 @@ export function findQuoteSpan(haystack: string, quote: string): [number, number]
     const lowerQuote = safeSingleCharLowercase(normQuote);
     pos = lowerHaystack.indexOf(lowerQuote);
   }
-  if (pos === -1) {
+  if (pos !== -1) {
+    const spanStart = origStarts[pos];
+    const spanEnd = origEnds[pos + normQuote.length - 1];
+    if (spanStart === undefined || spanEnd === undefined || spanEnd < spanStart) {
+      return null;
+    }
+    return [spanStart, spanEnd];
+  }
+
+  // Fallback xử lý trường hợp PDF xuống dòng khiến xuất hiện khoảng trắng ngay cạnh dấu phẩy, gạch chéo, ngoặc.
+  const hIdx = compactPunctuationIndices(normHaystack);
+  const qIdx = compactPunctuationIndices(normQuote);
+  if (qIdx.length === 0) {
+    return null;
+  }
+  const compactHaystack = hIdx.map((idx) => normHaystack[idx]).join('');
+  const compactQuote = qIdx.map((idx) => normQuote[idx]).join('');
+  let cPos = compactHaystack.indexOf(compactQuote);
+  if (cPos === -1 && compactQuote.length >= 20) {
+    const lowerCompactHaystack = safeSingleCharLowercase(compactHaystack);
+    const lowerCompactQuote = safeSingleCharLowercase(compactQuote);
+    cPos = lowerCompactHaystack.indexOf(lowerCompactQuote);
+  }
+  if (cPos === -1) {
     return null;
   }
 
-  const spanStart = origStarts[pos];
-  const spanEnd = origEnds[pos + normQuote.length - 1];
+  const origHStart = hIdx[cPos];
+  const origHEnd = hIdx[cPos + compactQuote.length - 1];
+  const spanStart = origStarts[origHStart];
+  const spanEnd = origEnds[origHEnd];
   if (spanStart === undefined || spanEnd === undefined || spanEnd < spanStart) {
     return null;
   }
@@ -401,6 +449,72 @@ export function formatFactSummary(value: unknown, featureKey: string): string {
       const scale = obj.scale ?? '?';
       return `GPA ${String(obj.score)}/${String(scale)}`;
     }
+    if (featureKey === 'languages.usage') {
+      const langDisplayMap: Record<string, string> = {
+        english: 'Tiếng Anh',
+        japanese: 'Tiếng Nhật',
+        korean: 'Tiếng Hàn',
+        chinese: 'Tiếng Trung',
+        vietnamese: 'Tiếng Việt',
+        french: 'Tiếng Pháp',
+        german: 'Tiếng Đức',
+      };
+      const rawLang = typeof obj.language === 'string' ? obj.language.trim() : '';
+      const langLabel = langDisplayMap[normalizeLookupText(rawLang)] ?? rawLang;
+      const skillsText = Array.isArray(obj.skills)
+        ? obj.skills.map((s) => String(s).trim()).filter(Boolean).join(', ')
+        : typeof obj.skills === 'string'
+          ? obj.skills.trim()
+          : '';
+      const levelRaw = typeof obj.level_raw === 'string' ? obj.level_raw.trim() : '';
+      const detailParts: string[] = [];
+      if (skillsText) {
+        detailParts.push(skillsText);
+      }
+      if (
+        levelRaw &&
+        normalizeLookupText(levelRaw) !== normalizeLookupText(skillsText)
+      ) {
+        detailParts.push(levelRaw);
+      }
+      const combined = detailParts.join(' - ');
+      if (langLabel && combined) {
+        return `${langLabel} (${combined})`;
+      }
+      if (langLabel || combined) {
+        return langLabel || combined;
+      }
+    }
+    if (featureKey === 'work.on_call_shift') {
+      const shiftType =
+        typeof obj.shift_type_raw === 'string' ? obj.shift_type_raw.trim() : '';
+      const frequency =
+        typeof obj.frequency_raw === 'string' ? obj.frequency_raw.trim() : '';
+      const required = obj.required;
+      const mainText =
+        shiftType &&
+        frequency &&
+        normalizeLookupText(frequency) !== normalizeLookupText(shiftType)
+          ? `${shiftType} (${frequency})`
+          : shiftType || frequency || 'Trực on-call / ngoài giờ';
+      return required === false ? `Không bắt buộc ${mainText}` : mainText;
+    }
+    if (featureKey === 'evidence.portfolio' || featureKey === 'evidence.links') {
+      const formatRaw =
+        typeof obj.format_raw === 'string' ? obj.format_raw.trim() : '';
+      const kind = typeof obj.kind === 'string' ? obj.kind.trim() : '';
+      const qty =
+        obj.quantity !== undefined && obj.quantity !== null && String(obj.quantity).trim() !== ''
+          ? String(obj.quantity).trim()
+          : '';
+      const baseText =
+        formatRaw && kind && !normalizeLookupText(formatRaw).includes(normalizeLookupText(kind))
+          ? `${kind} (${formatRaw})`
+          : formatRaw || kind;
+      if (baseText) {
+        return qty ? `${qty} ${baseText}` : baseText;
+      }
+    }
     if (
       featureKey === 'experience.duration' ||
       featureKey === 'experience.management_duration' ||
@@ -421,8 +535,23 @@ export function formatFactSummary(value: unknown, featureKey: string): string {
               : '';
         return `${prefix}${String(amt)} ${unit} ${raw}`.trim();
       }
+      if (raw.trim()) {
+        return raw.trim();
+      }
     }
-    for (const k of ['name', 'kind_raw', 'raw', 'label', 'equivalence_raw']) {
+    for (const k of [
+      'name',
+      'kind_raw',
+      'format_raw',
+      'kind',
+      'raw',
+      'label',
+      'scope_raw',
+      'condition_raw',
+      'equivalence_raw',
+      'summary',
+      'description',
+    ]) {
       const val = obj[k];
       if (val !== undefined && val !== null && String(val).trim() !== '') {
         const score = obj.score;
@@ -522,6 +651,121 @@ function extractRawNamesForResolution(value: unknown): string[] {
     }
   }
   return candidates;
+}
+
+// Nhận diện các cụm giá trị diễn đạt tương đương/chung chung cần giữ ở state='unresolved' thay vì bác bỏ enum.
+function isEquivalentPlaceholderValue(value: unknown): boolean {
+  const equivPattern =
+    /(^(or\s+)?equivalent(\s|$)|tương\s+đương|thay\s+thế\s+cho\s+bằng\s+cấp|^all\s+levels$)/i;
+  if (typeof value === 'string') {
+    return equivPattern.test(value.trim());
+  }
+  if (Array.isArray(value) && value.length > 0 && value.every((x) => typeof x === 'string')) {
+    return value.some((item) => equivPattern.test(String(item).trim()));
+  }
+  return false;
+}
+
+// Chuẩn hóa một số biến thể diễn đạt phổ biến từ LLM về đúng enum chuẩn trong Knowledge Base trước khi kiểm tra allowed_values.
+function normalizeExtractedEnumValue(featureKey: string, value: unknown): unknown {
+  const normalizeSingle = (raw: string): string => {
+    // Đưa về chữ thường, gộp khoảng trắng, quy đổi gạch dưới và bỏ dấu tiếng Việt để khớp cả chuỗi có dấu lẫn không dấu (vd "Cao đẳng/Đại học").
+    const cleaned = normalizeLookupText(translateTypographicText(raw))
+      .replace(/_/g, ' ')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd');
+    if (featureKey === 'education.qualification_level') {
+      if (
+        cleaned === "bachelor's degree" ||
+        cleaned === 'bachelor degree' ||
+        cleaned === 'bachelors degree' ||
+        cleaned === 'dai hoc' ||
+        cleaned === 'cu nhan' ||
+        cleaned === 'university degree'
+      ) {
+        return 'university';
+      }
+      if (
+        cleaned === "master's degree" ||
+        cleaned === 'master degree' ||
+        cleaned === 'phd' ||
+        cleaned === 'doctorate' ||
+        cleaned === 'thac si' ||
+        cleaned === 'tien si' ||
+        cleaned === 'sau dai hoc'
+      ) {
+        return 'postgraduate';
+      }
+      if (
+        cleaned === 'cao dang/dai hoc' ||
+        cleaned === 'cao dang / dai hoc' ||
+        cleaned === 'college or university' ||
+        cleaned === 'associate degree' ||
+        cleaned === 'cao dang'
+      ) {
+        return 'college';
+      }
+    }
+    if (featureKey === 'experience.accepted_contexts') {
+      if (
+        cleaned.includes('completed product') ||
+        cleaned.includes('san pham hoan chinh') ||
+        cleaned === 'personal project' ||
+        cleaned === 'side project' ||
+        cleaned === 'du an ca nhan'
+      ) {
+        return 'personal_project';
+      }
+    }
+    return raw;
+  };
+
+  if (typeof value === 'string') {
+    return normalizeSingle(value);
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => (typeof item === 'string' ? normalizeSingle(item) : item));
+  }
+  return value;
+}
+
+// Phân giải các mã trường đa cơ sở (INST_AMBIG_*) về mã cơ sở chính xác nếu văn bản nguồn nêu rõ TP.HCM / Hà Nội / Đà Nẵng.
+function disambiguateAmbiguousInstitution(
+  canonicalId: string | null,
+  contextText: string,
+  kbService: KbLoaderService,
+): string | null {
+  if (!canonicalId) {
+    return null;
+  }
+  let target: string | null = null;
+  if (canonicalId === 'INST_AMBIG_BACH_KHOA') {
+    if (/(tp\.?\s*hcm|hcmut|đhqg[\s-]*hcm|quốc gia tp\.?\s*hcm|bách khoa tp)/i.test(contextText)) {
+      target = 'INST_HCMUT';
+    } else if (/(hà nội|hust|bách khoa hà nội)/i.test(contextText)) {
+      target = 'INST_HUST';
+    } else if (/(đà nẵng|dut|đh đà nẵng|bách khoa đà nẵng)/i.test(contextText)) {
+      target = 'INST_DUT';
+    }
+  } else if (canonicalId === 'INST_AMBIG_CONG_NGHIEP') {
+    if (/(tp\.?\s*hcm|iuh|công nghiệp tp)/i.test(contextText)) {
+      target = 'INST_IUH';
+    } else if (/(hà nội|haui|công nghiệp hà nội)/i.test(contextText)) {
+      target = 'INST_HAUI';
+    }
+  } else if (canonicalId === 'INST_AMBIG_GTVT') {
+    if (/(tp\.?\s*hcm|uth|gtvt tp)/i.test(contextText)) {
+      target = 'INST_UTH';
+    } else if (/(hà nội|utc|gtvt hà nội)/i.test(contextText)) {
+      target = 'INST_UTC';
+    }
+  }
+
+  if (target && kbService.validateCanonicalIdForFeature('education.institutions', target)) {
+    return target;
+  }
+  return canonicalId;
 }
 
 // Kiểm tra giá trị `allowedValues` khi feature có tập enum cố định trong Knowledge Base.
@@ -1007,15 +1251,28 @@ export function postprocessJdExtraction(
 
     quote = matchedHaystack.slice(span[0], span[1]);
 
-    const val = rf.value;
-    if (!checkEnumValueValid(kbService, fkey, val)) {
-      rejectedHallucinations.push({
-        factId: fid,
-        reason: 'invalid_enum_value',
-        detail: `Giá trị ${JSON.stringify(val)} không hợp lệ với enum của '${fkey}'.`,
-        rawFact,
-      });
-      continue;
+    // Xác định state trước khi kiểm tra enum để không bác bỏ oan các fact 'unresolved'/'ambiguous' hoặc cụm 'equivalent'.
+    const rawState = String(rf.state || 'extracted');
+    let state: FactState =
+      rawState === 'extracted' || rawState === 'unresolved' || rawState === 'ambiguous'
+        ? rawState
+        : 'extracted';
+
+    let val = rf.value;
+    if (state === 'extracted' && isEquivalentPlaceholderValue(val)) {
+      state = 'unresolved';
+    }
+    if (state === 'extracted') {
+      val = normalizeExtractedEnumValue(fkey, val);
+      if (!checkEnumValueValid(kbService, fkey, val)) {
+        rejectedHallucinations.push({
+          factId: fid,
+          reason: 'invalid_enum_value',
+          detail: `Giá trị ${JSON.stringify(val)} không hợp lệ với enum của '${fkey}'.`,
+          rawFact,
+        });
+        continue;
+      }
     }
 
     // Chuẩn hóa canonicalId chỉ trong phạm vi đúng featureKey và khớp tên thực thể.
@@ -1058,6 +1315,11 @@ export function postprocessJdExtraction(
       }
     }
 
+    const combinedText = `${quote} ${typeof val === 'string' ? val : ''}`;
+    if (fkey === 'education.institutions') {
+      resolvedCid = disambiguateAmbiguousInstitution(resolvedCid, combinedText, kbService);
+    }
+
     const scoringRole = kbService.getScoringRole(fkey);
     let importanceStr = String(rf.importance || 'unspecified');
     if (!VALID_IMPORTANCE_VALUES.has(importanceStr)) {
@@ -1085,17 +1347,10 @@ export function postprocessJdExtraction(
       importance = 'unspecified';
     }
 
-    const rawState = String(rf.state || 'extracted');
-    let state: FactState =
-      rawState === 'extracted' || rawState === 'unresolved' || rawState === 'ambiguous'
-        ? rawState
-        : 'extracted';
-
     const qualifiers: Record<string, unknown> =
       rf.qualifiers !== null && typeof rf.qualifiers === 'object' && !Array.isArray(rf.qualifiers)
         ? { ...(rf.qualifiers as Record<string, unknown>) }
         : {};
-    const combinedText = `${quote} ${typeof val === 'string' ? val : ''}`;
 
     // Quy tắc cứng bảo toàn ngữ nghĩa: chặn tự suy diễn trường top / trường mơ hồ / quy đổi chứng chỉ.
     if (LEADING_UNI_RE.test(combinedText)) {
@@ -1474,10 +1729,20 @@ export function postprocessCvExtraction(
       const rawCid = obj.canonical_id ?? obj.canonicalId;
       const rawCidStr = rawCid ? String(rawCid) : null;
       const labelCandidate = String(obj.label_vi ?? obj.labelVi ?? '');
-      const cid =
+      const initialCid =
         rawCidStr && kbService.validateCanonicalIdForFeature(featureKey, rawCidStr)
           ? rawCidStr
-          : kbService.resolveCanonicalId(featureKey, labelCandidate);
+          : kbService.resolveCanonicalId(featureKey, labelCandidate) ??
+            kbService.resolveCanonicalId(featureKey, verified.quote);
+      // Nếu LLM gắn mã trường mơ hồ (vd INST_AMBIG_BACH_KHOA) dù tên/quote có địa danh TP.HCM/Hà Nội/Đà Nẵng, phân giải về cơ sở chính xác.
+      const cid =
+        featureKey === 'education.institutions'
+          ? disambiguateAmbiguousInstitution(
+              initialCid,
+              `${labelCandidate} ${verified.quote}`,
+              kbService,
+            )
+          : initialCid;
       const dedupKey = cid || normalizeLookupText(labelCandidate || verified.quote);
       if (seen.has(dedupKey)) {
         continue;

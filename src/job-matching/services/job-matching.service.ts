@@ -59,6 +59,13 @@ export interface UploadedCvItemDto {
   createdAt: string;
 }
 
+// Dữ liệu tệp CV PDF gốc trả về để trình duyệt xem trước trước khi gửi phân tích.
+export interface UploadedCvFileDto {
+  buffer: Buffer;
+  filename: string;
+  fileSizeBytes: number;
+}
+
 /**
  * Dịch vụ nghiệp vụ điều phối vòng đời CV PDF và phiên phân tích CV–JD:
  * - Tải lên và liệt kê tệp CV PDF (`uploadCv`, `listUploadedCvs`).
@@ -146,6 +153,34 @@ export class JobMatchingService {
         fileSha256: row.fileSha256,
         createdAt: row.createdAt,
       })),
+    };
+  }
+
+  /**
+   * Tải tệp CV PDF gốc từ kho lưu trữ riêng tư để trình duyệt hiển thị xem trước (`GET /job-matching/cvs/:id/file`).
+   */
+  async getUploadedCvFile(
+    userId: string,
+    cvId: string,
+  ): Promise<UploadedCvFileDto> {
+    const record = await this.repository.findUploadedCvByIdAndUser(
+      cvId,
+      userId,
+    );
+    if (!record) {
+      throw new NotFoundException(
+        'Không tìm thấy tệp CV PDF trong tài khoản của bạn.',
+      );
+    }
+
+    const buffer = await this.storageProvider.downloadFile(
+      'cv-uploads',
+      record.storagePath,
+    );
+    return {
+      buffer,
+      filename: record.filename,
+      fileSizeBytes: buffer.byteLength,
     };
   }
 

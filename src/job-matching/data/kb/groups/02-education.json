@@ -828,7 +828,9 @@
             "ĐH KHTN TP.HCM",
             "KHTN",
             "VNUHCM-US",
-            "ĐH KHTN"
+            "ĐH KHTN",
+            "Trường ĐH Khoa học Tự nhiên - ĐHQG TP.HCM",
+            "ĐH Khoa học Tự nhiên - ĐHQG TP.HCM"
           ],
           "related_ids": [
             "INST_UIT",
@@ -846,7 +848,9 @@
             "UIT",
             "ĐH CNTT TP.HCM",
             "VNUHCM-UIT",
-            "ĐH CNTT"
+            "ĐH CNTT",
+            "Trường ĐH Công nghệ Thông tin - ĐHQG TP.HCM",
+            "ĐH Công nghệ Thông tin - ĐHQG TP.HCM"
           ],
           "related_ids": [
             "INST_HCMUS",
@@ -863,7 +867,10 @@
             "Trường Đại học Bách khoa (HCMUT)",
             "HCMUT",
             "Bách khoa TP.HCM",
-            "ĐH Bách khoa TP.HCM"
+            "ĐH Bách khoa TP.HCM",
+            "Trường ĐH Bách khoa - ĐHQG TP.HCM",
+            "ĐH Bách khoa - ĐHQG TP.HCM",
+            "Đại học Bách khoa TP.HCM"
           ],
           "related_ids": [
             "INST_HCMUS",
@@ -940,7 +947,9 @@
           "aliases": [
             "ĐH Quốc tế - ĐHQG-HCM",
             "HCMIU",
-            "IU VNUHCM"
+            "IU VNUHCM",
+            "Trường ĐH Quốc tế - ĐHQG TP.HCM",
+            "ĐH Quốc tế - ĐHQG TP.HCM"
           ],
           "related_ids": [
             "INST_HCMUS",
@@ -1152,7 +1161,9 @@
           "aliases": [
             "ĐH Bách khoa Đà Nẵng",
             "DUT",
-            "BKĐN"
+            "BKĐN",
+            "Trường ĐH Bách khoa - ĐH Đà Nẵng",
+            "ĐH Bách khoa - ĐH Đà Nẵng"
           ],
           "related_ids": [
             "INST_VKU",

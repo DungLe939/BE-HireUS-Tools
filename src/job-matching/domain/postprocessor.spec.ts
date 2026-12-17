@@ -2,6 +2,7 @@ import { KbLoaderService } from '../services/kb-loader.service';
 import {
   buildRequirementUnits,
   findQuoteSpan,
+  formatFactSummary,
   mapEvidenceTypeToDb,
   mapFeatureKeyToCategory,
   mapGroupOperatorToDb,
@@ -85,6 +86,29 @@ describe('postprocessor (Hậu kiểm LLM & gom đơn vị yêu cầu)', () => {
 
       const span = findQuoteSpan(longHaystack, longLowerQuote);
       expect(span).toEqual([0, longHaystack.length]);
+    });
+
+    // Khớp trích dẫn khi PDF ngắt dòng cạnh dấu câu nhưng vẫn từ chối tuyệt đối trích dẫn bị chèn từ lạ (BR-JM-04).
+    it('khớp được trích dẫn ngắt dòng cạnh dấu câu nhưng vẫn chặn quote bị chèn chữ sai', () => {
+      const pdfWrapped =
+        'Kinh nghiệm VXLAN\n, and Spanning Tree; deploy qua Fastlane\n/ GitHub Actions. Tiếng Anh (Giao\ntiếp & đọc hiểu kỹ thuật).';
+
+      const commaSpan = findQuoteSpan(pdfWrapped, 'VXLAN, and Spanning Tree');
+      expect(commaSpan).not.toBeNull();
+      expect(pdfWrapped.slice(commaSpan![0], commaSpan![1])).toBe(
+        'VXLAN\n, and Spanning Tree',
+      );
+
+      const slashSpan = findQuoteSpan(pdfWrapped, 'Fastlane/ GitHub Actions');
+      expect(slashSpan).not.toBeNull();
+      expect(pdfWrapped.slice(slashSpan![0], slashSpan![1])).toBe(
+        'Fastlane\n/ GitHub Actions',
+      );
+
+      // Chèn thêm từ "comm" không có trong văn bản gốc -> bắt buộc trả về null.
+      expect(
+        findQuoteSpan(pdfWrapped, 'Giao\ncomm tiếp & đọc hiểu kỹ thuật'),
+      ).toBeNull();
     });
   });
 
@@ -366,6 +390,87 @@ describe('postprocessor (Hậu kiểm LLM & gom đơn vị yêu cầu)', () => {
       // Nhóm chỉ chứa fact không tồn tại bị loại bỏ hoàn toàn.
       expect(groupsById.has('g_broken_empty')).toBe(false);
     });
+
+    // Xác minh state='unresolved' được kiểm tra trước enum và các biến thể enum phổ biến được chuẩn hóa sạch.
+    it('giữ lại fact unresolved/tương đương và chuẩn hóa biến thể enum hợp lệ thay vì bác bỏ', () => {
+      const jdText =
+        'Tốt nghiệp Bachelor’s degree hoặc equivalent practical experience; chấp nhận Cao đẳng/Đại học và projects with a completed product.';
+      const llmJson = JSON.stringify({
+        facts: [
+          {
+            id: 'f_equiv',
+            feature_key: 'education.qualification_level',
+            value: 'equivalent practical experience',
+            state: 'unresolved',
+            importance: 'required',
+            source: { quote: 'equivalent practical experience', section: 'requirements' },
+          },
+          {
+            id: 'f_bachelor',
+            feature_key: 'education.qualification_level',
+            value: 'Bachelor’s degree',
+            state: 'extracted',
+            importance: 'required',
+            source: { quote: 'Bachelor’s degree', section: 'requirements' },
+          },
+          {
+            id: 'f_col_uni',
+            feature_key: 'education.qualification_level',
+            value: 'Cao đẳng/Đại học',
+            state: 'extracted',
+            importance: 'required',
+            source: { quote: 'Cao đẳng/Đại học', section: 'requirements' },
+          },
+          {
+            id: 'f_ctx',
+            feature_key: 'experience.accepted_contexts',
+            value: ['projects with a completed product'],
+            state: 'extracted',
+            importance: 'preferred',
+            source: { quote: 'projects with a completed product', section: 'requirements' },
+          },
+        ],
+        groups: [],
+      });
+
+      const res = postprocessJdExtraction(llmJson, jdText, kbService);
+      expect(res.rejectedHallucinations).toEqual([]);
+      const byId = new Map(res.facts.map((f) => [f.id, f]));
+      expect(byId.get('f_equiv')?.state).toBe('unresolved');
+      expect(byId.get('f_bachelor')?.value).toBe('university');
+      expect(byId.get('f_bachelor')?.canonicalId).toBe('QUAL_UNIVERSITY');
+      expect(byId.get('f_col_uni')?.value).toBe('college');
+      expect(byId.get('f_col_uni')?.canonicalId).toBe('QUAL_COLLEGE');
+      expect(byId.get('f_ctx')?.value).toEqual(['personal_project']);
+    });
+
+    // Định dạng displayLabel dễ đọc cho languages.usage, work.on_call_shift, evidence.portfolio và duration thiếu amount.
+    it('định dạng displayLabel thân thiện thay vì chuỗi JSON thô', () => {
+      expect(
+        formatFactSummary(
+          { language: 'English', skills: ['reading', 'writing'], level_raw: 'Fluent' },
+          'languages.usage',
+        ),
+      ).toBe('Tiếng Anh (reading, writing - Fluent)');
+      expect(
+        formatFactSummary(
+          { required: true, shift_type_raw: 'on-call rotation', frequency_raw: null },
+          'work.on_call_shift',
+        ),
+      ).toBe('on-call rotation');
+      expect(
+        formatFactSummary(
+          { kind: 'portfolio', quantity: null, format_raw: 'portfolio of shipped mobile products' },
+          'evidence.portfolio',
+        ),
+      ).toBe('portfolio of shipped mobile products');
+      expect(
+        formatFactSummary(
+          { amount: null, unit: null, requirement_mode: 'not_required', scope_raw: 'professional experience is not required' },
+          'experience.duration',
+        ),
+      ).toBe('professional experience is not required');
+    });
   });
 
   describe('Gom nhóm đơn vị yêu cầu buildRequirementUnits (BR-JM-02)', () => {
@@ -522,6 +627,37 @@ describe('postprocessor (Hậu kiểm LLM & gom đơn vị yêu cầu)', () => {
         ['NestJS', 'practical_contribution'],
         ['Docker', 'keyword_only'],
       ]);
+    });
+
+    // Tự phân giải mã trường đa cơ sở INST_AMBIG_BACH_KHOA về INST_HCMUT khi quote có ĐHQG TP.HCM.
+    it('phân giải INST_AMBIG_BACH_KHOA về INST_HCMUT khi tên trường nêu rõ ĐHQG TP.HCM', () => {
+      const cvText = 'Trường ĐH Bách khoa - ĐHQG TP.HCM (2020 - 2024)';
+      const cvJson = JSON.stringify({
+        specializations: [],
+        education: {
+          institutions: [
+            {
+              canonical_id: 'INST_AMBIG_BACH_KHOA',
+              label_vi: 'Trường ĐH Bách khoa - ĐHQG TP.HCM',
+              quote: 'Trường ĐH Bách khoa - ĐHQG TP.HCM',
+            },
+          ],
+          majors: [],
+          degree_types: [],
+          study_statuses: [],
+          gpa: null,
+        },
+        languages: { certs: [] },
+        skills: [],
+        soft_skills: [],
+        experience_months_estimate: 0,
+        achievement_and_cert_list: [],
+      });
+
+      const profile = postprocessCvExtraction(cvJson, cvText, kbService);
+      expect(profile).not.toBeNull();
+      expect(profile!.institutions).toHaveLength(1);
+      expect(profile!.institutions[0].canonicalId).toBe('INST_HCMUT');
     });
   });
 

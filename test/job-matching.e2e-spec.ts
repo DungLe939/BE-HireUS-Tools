@@ -544,6 +544,29 @@ describe('JobMatching E2E (/job-matching/*)', () => {
     uploadedCvId = String(res.body.id);
   });
 
+  // 2b. Trả tệp CV PDF gốc dạng inline cho đúng chủ sở hữu và chặn người dùng khác / UUID sai.
+  it('GET /job-matching/cvs/:id/file trả PDF inline cho chủ sở hữu, chặn 404 với tài khoản khác và 400 với UUID lỗi', async () => {
+    const res = await request(app.getHttpServer())
+      .get(`/job-matching/cvs/${uploadedCvId}/file`)
+      .set('Authorization', `Bearer ${tokenA}`)
+      .expect(200);
+
+    expect(res.headers['content-type']).toContain('application/pdf');
+    expect(res.headers['content-disposition']).toMatch(/^inline;/);
+    expect(Buffer.isBuffer(res.body)).toBe(true);
+    expect(res.body.subarray(0, 5).toString('utf8')).toBe('%PDF-');
+
+    await request(app.getHttpServer())
+      .get(`/job-matching/cvs/${uploadedCvId}/file`)
+      .set('Authorization', `Bearer ${tokenB}`)
+      .expect(404);
+
+    await request(app.getHttpServer())
+      .get('/job-matching/cvs/not-a-uuid/file')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .expect(400);
+  });
+
   // 3. Khởi tạo phiên đối chiếu khi cùng chuyên môn -> chạy thẳng bóc tách + chấm điểm BigInt và kích trần 79% (BR-JM-05).
   it('POST /job-matching/analyses cùng chuyên môn trả thẳng 201 matched và áp trần 79%', async () => {
     const res = await request(app.getHttpServer())

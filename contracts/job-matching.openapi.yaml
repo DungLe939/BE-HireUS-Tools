@@ -81,6 +81,33 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
 
+  /job-matching/cvs/{id}/file:
+    get:
+      tags: [UploadedCVs]
+      summary: Trả tệp CV PDF gốc dạng inline để hiển thị xem trước (chỉ chủ sở hữu)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Mã định danh tệp CV đã tải lên (uploaded_cvs.id)
+      responses:
+        '200':
+          description: Nội dung tệp PDF gốc với Content-Disposition inline
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
   # ==========================================================================
   # 2. VÒNG ĐỜI PHIÊN PHÂN TÍCH CV-JD (UC-JM-01, UC-JM-04)
   # ==========================================================================
