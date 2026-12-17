@@ -7,10 +7,11 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import type {
   CreateAnalysisDto,
   ListAnalysesQueryDto,
+  PersistenceMode,
 } from '../dto';
 import { sanitizeLlmErrorMessage } from '../providers/llm.provider';
 import {
@@ -21,7 +22,9 @@ import {
 import {
   type AnalysisDetailDto,
   type AnalysisSummaryDto,
+  type ExtractionRequirementInput,
   JobMatchingRepository,
+  type MatchingRequirementDto,
 } from '../repositories/job-matching.repository';
 import { CvMatcherService } from './cv-matcher.service';
 import { KbLoaderService } from './kb-loader.service';
@@ -29,6 +32,8 @@ import { PdfReaderService, type PdfExtractionOutput } from './pdf-reader.service
 
 // Độ dài đoạn xem trước văn bản CV trích xuất trả về cho client khi upload PDF thành công.
 const CV_TEXT_PREVIEW_MAX_CHARS = 500;
+// Ngưỡng tối đa cho phép một phiên giữ trạng thái 'extracting' / 'matching' trước khi tự khôi phục sang lỗi (3 phút).
+const STALE_PROCESSING_TIMEOUT_MS = 3 * 60 * 1000;
 
 // Kiểu dữ liệu tối thiểu của tệp tải lên qua Multer (tương thích Express.Multer.File và tsconfig types giới hạn).
 export interface UploadedMulterFile {
@@ -280,12 +285,36 @@ export class JobMatchingService {
       .update(jdRawText, 'utf-8')
       .digest('hex');
 
-    // 2. Tải các tệp PDF hợp lệ lên Storage và ghi DB kèm cơ chế dọn dẹp mọi đối tượng Storage đã tạo nếu có lỗi phát sinh.
+    const persistenceMode: PersistenceMode = dto.persistenceMode ?? 'full';
+    const jobMeta: Record<string, unknown> = {};
+    if (dto.title) {
+      jobMeta.title = dto.title;
+    }
+    if (dto.company) {
+      jobMeta.company = dto.company;
+    }
+    const normalizedJobMeta =
+      Object.keys(jobMeta).length > 0 ? jobMeta : undefined;
+
+    // Chế độ riêng tư hoàn toàn ('none'): chạy trong RAM và trả kết quả ngay, không upload Storage hay ghi DB.
+    if (persistenceMode === 'none') {
+      return this.runEphemeralAnalysis({
+        cvTitle,
+        cvRawText,
+        jdSourceType,
+        jdRawText,
+        fallbackJdTitle: dto.title ?? null,
+        fallbackJdCompany: dto.company ?? null,
+        jobMeta: normalizedJobMeta,
+      });
+    }
+
+    // 2. Chỉ tải PDF lên Storage khi ở chế độ 'full'; chế độ 'result_only' bỏ qua bước upload chậm để lưu thẳng vào DB.
     const uploadedStorageObjects: Array<{
       bucket: StorageBucket;
       storagePath: string;
     }> = [];
-    let resolvedUploadedCvId: string;
+    let resolvedUploadedCvId: string | null = existingCvId;
     let resolvedUploadedJdId: string | null = null;
     let created: Awaited<
       ReturnType<JobMatchingRepository['createAnalysisWithInputs']>
@@ -293,58 +322,88 @@ export class JobMatchingService {
 
     try {
       let cvStoragePath: string | null = null;
-      if (cvFile && extractedDirectCv) {
-        const uploadedCvObj = await this.storageProvider.uploadPdf(
-          'cv-uploads',
-          userId,
-          cvFile.buffer,
-        );
-        uploadedStorageObjects.push({
-          bucket: 'cv-uploads',
-          storagePath: uploadedCvObj.storagePath,
-        });
-        cvStoragePath = uploadedCvObj.storagePath;
-      }
-
       let jdStoragePath: string | null = null;
-      if (jdFile && extractedDirectJd) {
-        const uploadedJdObj = await this.storageProvider.uploadPdf(
-          'jd-uploads',
-          userId,
-          jdFile.buffer,
-        );
-        uploadedStorageObjects.push({
-          bucket: 'jd-uploads',
-          storagePath: uploadedJdObj.storagePath,
-        });
-        jdStoragePath = uploadedJdObj.storagePath;
-      }
 
-      if (existingCvId) {
-        resolvedUploadedCvId = existingCvId;
-      } else {
-        const insertedCv = await this.repository.insertUploadedCv({
-          userId,
-          filename: extractedDirectCv!.filename,
-          storagePath: cvStoragePath!,
-          fileSizeBytes: extractedDirectCv!.fileSizeBytes,
-          fileSha256: extractedDirectCv!.fileSha256,
-        });
-        resolvedUploadedCvId = insertedCv.id;
-        cvTitle = insertedCv.filename;
-      }
+      if (persistenceMode === 'full') {
+        const uploadJobs: Array<{
+          kind: 'cv' | 'jd';
+          bucket: StorageBucket;
+          promise: Promise<{ storagePath: string }>;
+        }> = [];
+        if (cvFile && extractedDirectCv) {
+          uploadJobs.push({
+            kind: 'cv',
+            bucket: 'cv-uploads',
+            promise: this.storageProvider.uploadPdf(
+              'cv-uploads',
+              userId,
+              cvFile.buffer,
+            ),
+          });
+        }
+        if (jdFile && extractedDirectJd) {
+          uploadJobs.push({
+            kind: 'jd',
+            bucket: 'jd-uploads',
+            promise: this.storageProvider.uploadPdf(
+              'jd-uploads',
+              userId,
+              jdFile.buffer,
+            ),
+          });
+        }
 
-      if (jdFile && extractedDirectJd && jdStoragePath) {
-        const insertedJd = await this.repository.insertUploadedJd({
-          userId,
-          fileType: 'pdf',
-          mimeType: jdFile.mimetype || 'application/pdf',
-          filename: extractedDirectJd.filename,
-          storagePath: jdStoragePath,
-          fileSizeBytes: extractedDirectJd.fileSizeBytes,
-          fileSha256: extractedDirectJd.fileSha256,
-        });
-        resolvedUploadedJdId = insertedJd.id;
+        if (uploadJobs.length > 0) {
+          const settled = await Promise.allSettled(
+            uploadJobs.map((job) => job.promise),
+          );
+          let firstFailure: unknown = null;
+          for (let i = 0; i < settled.length; i++) {
+            const outcome = settled[i];
+            const job = uploadJobs[i];
+            if (outcome.status === 'fulfilled') {
+              uploadedStorageObjects.push({
+                bucket: job.bucket,
+                storagePath: outcome.value.storagePath,
+              });
+              if (job.kind === 'cv') {
+                cvStoragePath = outcome.value.storagePath;
+              } else {
+                jdStoragePath = outcome.value.storagePath;
+              }
+            } else if (firstFailure === null) {
+              firstFailure = outcome.reason;
+            }
+          }
+          if (firstFailure !== null) {
+            throw firstFailure;
+          }
+        }
+
+        if (!existingCvId && cvFile && extractedDirectCv && cvStoragePath) {
+          const insertedCv = await this.repository.insertUploadedCv({
+            userId,
+            filename: extractedDirectCv.filename,
+            storagePath: cvStoragePath,
+            fileSizeBytes: extractedDirectCv.fileSizeBytes,
+            fileSha256: extractedDirectCv.fileSha256,
+          });
+          resolvedUploadedCvId = insertedCv.id;
+          cvTitle = insertedCv.filename;
+        }
+
+        if (jdFile && extractedDirectJd && jdStoragePath) {
+          const insertedJd = await this.repository.insertUploadedJd({
+            userId,
+            fileType: 'pdf',
+            mimeType: jdFile.mimetype || 'application/pdf',
+            filename: extractedDirectJd.filename,
+            storagePath: jdStoragePath,
+            fileSizeBytes: extractedDirectJd.fileSizeBytes,
+            fileSha256: extractedDirectJd.fileSha256,
+          });
+          resolvedUploadedJdId = insertedJd.id;
+        }
       }
 
       // 3. Tạo bản chụp bất biến và bản ghi matching_analyses ở trạng thái ban đầu 'extracting'.
@@ -373,14 +432,6 @@ export class JobMatchingService {
     }
 
     // 4. Chạy bóc tách song song JD & CV; kiểm tra BR-JM-01 và chấm điểm thẳng nếu tương thích.
-    const jobMeta: Record<string, unknown> = {};
-    if (dto.title) {
-      jobMeta.title = dto.title;
-    }
-    if (dto.company) {
-      jobMeta.company = dto.company;
-    }
-
     return this.runExtractionAndScore({
       userId,
       analysisId: created.analysisId,
@@ -388,7 +439,7 @@ export class JobMatchingService {
       jdRawText,
       fallbackJdTitle: dto.title ?? null,
       fallbackJdCompany: dto.company ?? null,
-      jobMeta: Object.keys(jobMeta).length > 0 ? jobMeta : undefined,
+      jobMeta: normalizedJobMeta,
       mode: 'create',
     });
   }
@@ -543,6 +594,7 @@ export class JobMatchingService {
     userId: string,
     analysisId: string,
   ): Promise<AnalysisDetailDto> {
+    await this.recoverStaleForUser(userId);
     const existing = await this.repository.getAnalysisDetailByUser(
       analysisId,
       userId,
@@ -612,6 +664,7 @@ export class JobMatchingService {
     limit: number;
     offset: number;
   }> {
+    await this.recoverStaleForUser(userId);
     return this.repository.listAnalysesByUser(
       userId,
       query.limit,
@@ -626,6 +679,7 @@ export class JobMatchingService {
     userId: string,
     analysisId: string,
   ): Promise<AnalysisDetailDto> {
+    await this.recoverStaleForUser(userId);
     const internal = await this.repository.getAnalysisDetailByUser(
       analysisId,
       userId,
@@ -708,6 +762,238 @@ export class JobMatchingService {
         `Lỗi dịch vụ AI khi đối chiếu CV-JD: ${safeErr}`,
       );
     }
+  }
+
+  // Giải phóng các phiên xử lý bị treo quá ngưỡng timeout trên máy chủ trước khi đọc hoặc thử lại.
+  private async recoverStaleForUser(userId: string): Promise<void> {
+    const cutoffIso = new Date(
+      Date.now() - STALE_PROCESSING_TIMEOUT_MS,
+    ).toISOString();
+    await this.repository.recoverStaleProcessingAnalyses(cutoffIso, userId);
+  }
+
+  // Thực thi trọn luồng bóc tách & chấm điểm hoàn toàn trong bộ nhớ (persistenceMode='none'), không lưu Storage hay DB.
+  private async runEphemeralAnalysis(params: {
+    cvTitle: string;
+    cvRawText: string;
+    jdSourceType: 'text' | 'pdf' | 'image';
+    jdRawText: string;
+    fallbackJdTitle: string | null;
+    fallbackJdCompany: string | null;
+    jobMeta?: Record<string, unknown>;
+  }): Promise<AnalysisDetailDto> {
+    const analysisId = randomUUID();
+    const nowIso = new Date().toISOString();
+    const kbVersion = this.kbLoader.getKbVersion();
+
+    const buildBaseDto = (overrides: {
+      status: AnalysisDetailDto['status'];
+      alignmentStatus: AnalysisDetailDto['alignmentStatus'];
+      alignmentExplanation: string | null;
+      cvSpecialization?: string | null;
+      jdTitle?: string | null;
+      jdCompany?: string | null;
+      jdSpecialization?: string | null;
+      confirmedRevision?: number | null;
+      confirmedAt?: string | null;
+      requirements?: MatchingRequirementDto[];
+      result?: AnalysisDetailDto['result'];
+    }): AnalysisDetailDto => ({
+      id: analysisId,
+      persisted: false,
+      status: overrides.status,
+      alignmentStatus: overrides.alignmentStatus,
+      alignmentExplanation: overrides.alignmentExplanation,
+      extractionRevision: 1,
+      confirmedRevision: overrides.confirmedRevision ?? null,
+      confirmedAt: overrides.confirmedAt ?? null,
+      kbVersion,
+      cvSnapshot: {
+        id: randomUUID(),
+        sourceType: 'uploaded_pdf',
+        title: params.cvTitle,
+        specialization: overrides.cvSpecialization ?? null,
+        createdAt: nowIso,
+      },
+      jobDescription: {
+        id: randomUUID(),
+        sourceType: params.jdSourceType,
+        title: overrides.jdTitle ?? params.fallbackJdTitle,
+        company: overrides.jdCompany ?? params.fallbackJdCompany,
+        specialization: overrides.jdSpecialization ?? null,
+        rawText: params.jdRawText,
+        createdAt: nowIso,
+      },
+      result: overrides.result ?? null,
+      requirements: overrides.requirements ?? [],
+      recommendations: [],
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    });
+
+    let extraction: Awaited<
+      ReturnType<CvMatcherService['extractInputsInParallel']>
+    >;
+    try {
+      extraction = await this.cvMatcher.extractInputsInParallel(
+        params.cvRawText,
+        params.jdRawText,
+        params.jobMeta,
+      );
+    } catch (error) {
+      const safeErr = sanitizeLlmErrorMessage(
+        error instanceof Error ? error.message : String(error),
+      );
+      this.logger.warn(`Bóc tách chế độ riêng tư thất bại: ${safeErr}`);
+      return buildBaseDto({
+        status: 'extraction_failed',
+        alignmentStatus: 'unknown',
+        alignmentExplanation: `Bóc tách thất bại do lỗi dịch vụ AI: ${safeErr}`,
+      });
+    }
+
+    if (!extraction.ok || extraction.requirements.length === 0) {
+      return buildBaseDto({
+        status: 'extraction_failed',
+        alignmentStatus: extraction.alignment.alignmentStatus,
+        alignmentExplanation:
+          extraction.errorMessage ?? extraction.alignment.alignmentExplanation,
+        cvSpecialization: extraction.cvSpecialization,
+        jdTitle: params.fallbackJdTitle ?? extraction.jdTitle,
+        jdCompany: params.fallbackJdCompany ?? extraction.jdCompany,
+        jdSpecialization: extraction.jdSpecialization,
+      });
+    }
+
+    const initialReqs = this.buildEphemeralRequirements(extraction.requirements);
+
+    if (extraction.alignment.alignmentStatus === 'different') {
+      return buildBaseDto({
+        status: 'incompatible_domain',
+        alignmentStatus: extraction.alignment.alignmentStatus,
+        alignmentExplanation: extraction.alignment.alignmentExplanation,
+        cvSpecialization: extraction.cvSpecialization,
+        jdTitle: params.fallbackJdTitle ?? extraction.jdTitle,
+        jdCompany: params.fallbackJdCompany ?? extraction.jdCompany,
+        jdSpecialization: extraction.jdSpecialization,
+        requirements: initialReqs,
+      });
+    }
+
+    try {
+      const matchOutcome = await this.cvMatcher.matchAndScore(
+        initialReqs,
+        extraction.cvProfile,
+        params.cvRawText,
+        analysisId,
+        1,
+      );
+
+      const outcomeById = new Map(
+        matchOutcome.requirementOutcomes.map((item) => [
+          item.requirementId,
+          item,
+        ]),
+      );
+      const scoredReqs: MatchingRequirementDto[] = initialReqs.map((req) => {
+        const outcome = outcomeById.get(req.id);
+        if (!outcome) return req;
+        const condOutcomeById = new Map(
+          outcome.conditionOutcomes.map((co) => [co.conditionId, co]),
+        );
+        return {
+          ...req,
+          fulfillment: outcome.fulfillment,
+          assessmentExplanation: outcome.assessmentExplanation,
+          conditions: req.conditions.map((cond) => {
+            const condOut = condOutcomeById.get(cond.id);
+            if (!condOut) return cond;
+            return {
+              ...cond,
+              fulfillment: condOut.fulfillment,
+              evidences: condOut.evidences.map((ev) => ({
+                id: randomUUID(),
+                cvSection: ev.cvSection,
+                evidenceType: ev.evidenceType,
+                cvQuote: ev.cvQuote,
+                spanStart: ev.spanStart,
+                spanEnd: ev.spanEnd,
+              })),
+            };
+          }),
+        };
+      });
+
+      return buildBaseDto({
+        status: 'matched',
+        alignmentStatus: extraction.alignment.alignmentStatus,
+        alignmentExplanation: extraction.alignment.alignmentExplanation,
+        cvSpecialization: extraction.cvSpecialization,
+        jdTitle: params.fallbackJdTitle ?? extraction.jdTitle,
+        jdCompany: params.fallbackJdCompany ?? extraction.jdCompany,
+        jdSpecialization: extraction.jdSpecialization,
+        confirmedRevision: 1,
+        confirmedAt: nowIso,
+        requirements: scoredReqs,
+        result: {
+          rawScore: matchOutcome.scoreResult.rawScorePercent,
+          finalScore: matchOutcome.scoreResult.finalScorePercent,
+          hasRequiredGap: matchOutcome.scoreResult.hasRequiredGap,
+          classification: matchOutcome.scoreResult.classification,
+          overallExplanation: matchOutcome.overallExplanation,
+          scoringVersion: matchOutcome.scoringVersion,
+          scoredAt: nowIso,
+        },
+      });
+    } catch (error) {
+      const safeErr = sanitizeLlmErrorMessage(
+        error instanceof Error ? error.message : String(error),
+      );
+      this.logger.warn(`Chấm điểm chế độ riêng tư thất bại: ${safeErr}`);
+      return buildBaseDto({
+        status: 'matching_failed',
+        alignmentStatus: extraction.alignment.alignmentStatus,
+        alignmentExplanation: `Lỗi dịch vụ AI khi đối chiếu CV-JD: ${safeErr}`,
+        cvSpecialization: extraction.cvSpecialization,
+        jdTitle: params.fallbackJdTitle ?? extraction.jdTitle,
+        jdCompany: params.fallbackJdCompany ?? extraction.jdCompany,
+        jdSpecialization: extraction.jdSpecialization,
+        confirmedRevision: 1,
+        confirmedAt: nowIso,
+        requirements: initialReqs,
+      });
+    }
+  }
+
+  // Chuyển danh sách ExtractionRequirementInput sang MatchingRequirementDto gắn UUID tạm để chạy matchAndScore trong bộ nhớ.
+  private buildEphemeralRequirements(
+    items: readonly ExtractionRequirementInput[],
+  ): MatchingRequirementDto[] {
+    return items.map((req) => ({
+      id: randomUUID(),
+      category: req.category,
+      displayLabel: req.displayLabel,
+      logicOperator: req.logicOperator,
+      importance: req.importance,
+      jdSection: req.jdSection,
+      jdQuote: req.jdQuote,
+      jdSpanStart: req.jdSpanStart,
+      jdSpanEnd: req.jdSpanEnd,
+      userEdited: Boolean(req.userEdited),
+      fulfillment: null,
+      assessmentExplanation: null,
+      sortOrder: req.sortOrder,
+      conditions: req.conditions.map((cond) => ({
+        id: randomUUID(),
+        featureKey: cond.featureKey,
+        canonicalCode: cond.canonicalCode,
+        conditionLabel: cond.conditionLabel,
+        targetValueText: cond.targetValueText,
+        fulfillment: null,
+        sortOrder: cond.sortOrder,
+        evidences: [],
+      })),
+    }));
   }
 
   // Kiểm tra sơ bộ MIME type hoặc đuôi .pdf trước khi đưa vào PdfReaderService kiểm tra chữ ký %PDF-.

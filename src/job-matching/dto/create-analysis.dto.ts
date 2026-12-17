@@ -1,11 +1,16 @@
 import { Transform } from 'class-transformer';
 import {
+  IsIn,
   IsOptional,
   IsString,
   IsUUID,
   Matches,
   MaxLength,
 } from 'class-validator';
+
+// Các chế độ lưu trữ tệp PDF và lịch sử phiên khi chạy đối chiếu CV–JD.
+export const PERSISTENCE_MODES = ['full', 'result_only', 'none'] as const;
+export type PersistenceMode = (typeof PERSISTENCE_MODES)[number];
 
 // Chuẩn hóa chuỗi rỗng hoặc chỉ chứa khoảng trắng từ multipart/form-data về undefined để các decorator @IsOptional hoạt động đúng.
 function emptyStringToUndefined(
@@ -56,4 +61,13 @@ export class CreateAnalysisDto {
   @IsString({ message: 'company phải là chuỗi ký tự hợp lệ.' })
   @MaxLength(255, { message: 'company không được vượt quá 255 ký tự.' })
   company?: string;
+
+  // Chế độ lưu trữ & quyền riêng tư: 'full' (mặc định), 'result_only' (không lưu tệp PDF lên Storage), 'none' (không lưu DB & Storage).
+  @Transform(({ value }) => emptyStringToUndefined(value))
+  @IsOptional()
+  @IsIn(PERSISTENCE_MODES, {
+    message:
+      "persistenceMode phải là một trong 'full', 'result_only' hoặc 'none'.",
+  })
+  persistenceMode?: PersistenceMode;
 }

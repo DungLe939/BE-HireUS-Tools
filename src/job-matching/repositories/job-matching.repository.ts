@@ -350,6 +350,8 @@ export interface AnalysisSummaryDto {
 
 export interface AnalysisDetailDto {
   id: string;
+  // Đánh dấu false khi phiên chạy ở chế độ riêng tư ('none'), không được ghi vào DB.
+  persisted?: boolean;
   status: AnalysisStatus;
   alignmentStatus: AlignmentStatus;
   alignmentExplanation: string | null;
@@ -989,6 +991,31 @@ export class JobMatchingRepository {
         'Không tìm thấy phiên phân tích thuộc tài khoản hiện tại.',
       );
     }
+  }
+
+  // Tự động chuyển các phiên bị treo ở 'extracting' / 'matching' quá ngưỡng cutoffIso sang trạng thái lỗi để cho phép Thử lại.
+  async recoverStaleProcessingAnalyses(
+    cutoffIso: string,
+    userId?: string,
+  ): Promise<number> {
+    const res = await this.databaseService.query(
+      `UPDATE public.matching_analyses
+       SET status = CASE
+             WHEN status = 'extracting' THEN 'extraction_failed'
+             WHEN status = 'matching' THEN 'matching_failed'
+             ELSE status
+           END,
+           alignment_explanation = COALESCE(
+             alignment_explanation,
+             'Phiên xử lý bị gián đoạn hoặc quá thời gian chờ trên máy chủ. Bạn có thể bấm Thử lại mà không cần tải lại tệp.'
+           ),
+           updated_at = now()
+       WHERE status IN ('extracting', 'matching')
+         AND updated_at < $1::timestamptz
+         AND ($2::uuid IS NULL OR user_id = $2::uuid)`,
+      [cutoffIso, userId ?? null],
+    );
+    return res.rowCount ?? 0;
   }
 
   // Lưu kết quả chấm điểm chính thức vào `matching_results`, cập nhật fulfillment và thay thế `cv_evidences` đã xác minh span.

@@ -750,4 +750,124 @@ describe('JobMatching E2E (/job-matching/*)', () => {
     expect(retryRes.body.result).not.toBeNull();
     expect(retryRes.body.result.finalScore).toBe(79);
   });
+
+  // 9. Chế độ 'result_only': lưu kết quả vào DB nhưng không đẩy tệp PDF lên Storage hay bảng uploaded_cvs.
+  it('POST /job-matching/analyses với persistenceMode=result_only bỏ qua upload Storage và lưu snapshot không gắn uploaded_cv_id', async () => {
+    const cvCountBefore = await dbService.query<{ count: string }>(
+      'SELECT count(*)::text AS count FROM public.uploaded_cvs WHERE user_id = $1',
+      [userAId],
+    );
+    const cvBuffer = buildMinimalPdfBuffer(sampleCvText);
+
+    const res = await request(app.getHttpServer())
+      .post('/job-matching/analyses')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .field('jdText', sampleJdText)
+      .field('title', 'Backend Developer Result Only')
+      .field('company', 'HireUS Tech')
+      .field('persistenceMode', 'result_only')
+      .attach('cvFile', cvBuffer, {
+        filename: 'cv-result-only.pdf',
+        contentType: 'application/pdf',
+      })
+      .expect(201);
+
+    expect(res.body.status).toBe('matched');
+    expect(res.body.persisted).not.toBe(false);
+
+    const cvCountAfter = await dbService.query<{ count: string }>(
+      'SELECT count(*)::text AS count FROM public.uploaded_cvs WHERE user_id = $1',
+      [userAId],
+    );
+    expect(Number(cvCountAfter.rows[0].count)).toBe(
+      Number(cvCountBefore.rows[0].count),
+    );
+
+    const snapRes = await dbService.query<{ uploaded_cv_id: string | null }>(
+      `SELECT cs.uploaded_cv_id
+       FROM public.matching_analyses ma
+       JOIN public.cv_snapshots cs ON cs.id = ma.cv_snapshot_id
+       WHERE ma.id = $1`,
+      [String(res.body.id)],
+    );
+    expect(snapRes.rows[0]?.uploaded_cv_id).toBeNull();
+
+    await request(app.getHttpServer())
+      .get(`/job-matching/analyses/${String(res.body.id)}`)
+      .set('Authorization', `Bearer ${tokenA}`)
+      .expect(200);
+  });
+
+  // 10. Chế độ 'none': xử lý hoàn toàn trong bộ nhớ, trả persisted=false và không lưu DB hay Storage.
+  it('POST /job-matching/analyses với persistenceMode=none trả persisted=false và không ghi DB', async () => {
+    const cvBefore = await dbService.query<{ count: string }>(
+      'SELECT count(*)::text AS count FROM public.uploaded_cvs WHERE user_id = $1',
+      [userAId],
+    );
+    const analysesBefore = await dbService.query<{ count: string }>(
+      'SELECT count(*)::text AS count FROM public.matching_analyses WHERE user_id = $1',
+      [userAId],
+    );
+    const cvBuffer = buildMinimalPdfBuffer(sampleCvText);
+
+    const res = await request(app.getHttpServer())
+      .post('/job-matching/analyses')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .field('jdText', sampleJdText)
+      .field('title', 'Backend Developer Ephemeral')
+      .field('company', 'HireUS Tech')
+      .field('persistenceMode', 'none')
+      .attach('cvFile', cvBuffer, {
+        filename: 'cv-ephemeral.pdf',
+        contentType: 'application/pdf',
+      })
+      .expect(201);
+
+    expect(res.body.persisted).toBe(false);
+    expect(res.body.status).toBe('matched');
+    expect(res.body.result?.finalScore).toBe(79);
+
+    const cvAfter = await dbService.query<{ count: string }>(
+      'SELECT count(*)::text AS count FROM public.uploaded_cvs WHERE user_id = $1',
+      [userAId],
+    );
+    const analysesAfter = await dbService.query<{ count: string }>(
+      'SELECT count(*)::text AS count FROM public.matching_analyses WHERE user_id = $1',
+      [userAId],
+    );
+    expect(Number(cvAfter.rows[0].count)).toBe(Number(cvBefore.rows[0].count));
+    expect(Number(analysesAfter.rows[0].count)).toBe(
+      Number(analysesBefore.rows[0].count),
+    );
+
+    await request(app.getHttpServer())
+      .get(`/job-matching/analyses/${String(res.body.id)}`)
+      .set('Authorization', `Bearer ${tokenA}`)
+      .expect(404);
+  });
+
+  // 11. Phiên bị treo ở 'extracting' quá 3 phút phải tự động phục hồi sang 'extraction_failed' khi truy vấn.
+  it('tự động chuyển phiên extracting bị treo quá 3 phút sang extraction_failed khi GET chi tiết', async () => {
+    // Dùng INSERT mới để không bị trigger BEFORE UPDATE ghi đè lại updated_at thành now().
+    const insertedRes = await dbService.query<{ id: string }>(
+      `INSERT INTO public.matching_analyses (
+         user_id, cv_snapshot_id, jd_id, alignment_status, status, kb_version, created_at, updated_at
+       )
+       SELECT user_id, cv_snapshot_id, jd_id, 'unknown', 'extracting', kb_version,
+              now() - interval '5 minutes', now() - interval '5 minutes'
+       FROM public.matching_analyses
+       WHERE id = $1 AND user_id = $2
+       RETURNING id`,
+      [createdAnalysisId, userAId],
+    );
+    const staleId = String(insertedRes.rows[0].id);
+
+    const detailRes = await request(app.getHttpServer())
+      .get(`/job-matching/analyses/${staleId}`)
+      .set('Authorization', `Bearer ${tokenA}`)
+      .expect(200);
+
+    expect(detailRes.body.status).toBe('extraction_failed');
+    expect(detailRes.body.alignmentExplanation).toContain('gián đoạn');
+  });
 });

@@ -153,6 +153,14 @@ paths:
                   type: string
                   maxLength: 255
                   description: Tên doanh nghiệp tuyển dụng (tùy chọn)
+                persistenceMode:
+                  type: string
+                  enum: [full, result_only, none]
+                  default: full
+                  description: >-
+                    Chế độ lưu trữ & quyền riêng tư: full (lưu tệp PDF và lịch sử),
+                    result_only (không lưu tệp PDF lên Storage để nhanh hơn),
+                    none (xử lý tạm trong bộ nhớ, không lưu Storage và DB).
       responses:
         '201':
           description: Tạo phiên, kiểm tra chuyên môn và chấm điểm (hoặc trả incompatible_domain / *_failed) thành công
@@ -414,6 +422,10 @@ components:
         id:
           type: string
           format: uuid
+        persisted:
+          type: boolean
+          default: true
+          description: Đặt là false khi phiên chạy ở chế độ riêng tư (persistenceMode='none') và không ghi vào DB
         status:
           $ref: '#/components/schemas/AnalysisStatus'
         alignmentStatus:
@@ -457,6 +469,10 @@ components:
         id:
           type: string
           format: uuid
+        persisted:
+          type: boolean
+          default: true
+          description: Đặt là false khi phiên chạy ở chế độ riêng tư (persistenceMode='none') và không ghi vào DB
         status:
           $ref: '#/components/schemas/AnalysisStatus'
         alignmentStatus:
