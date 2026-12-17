@@ -5,7 +5,12 @@ import {
   OnModuleInit,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Pool, type QueryResult, type QueryResultRow } from 'pg';
+import {
+  Pool,
+  type PoolClient,
+  type QueryResult,
+  type QueryResultRow,
+} from 'pg';
 
 /**
  * Dịch vụ quản lý kết nối PostgreSQL dùng chung cho toàn bộ Backend (NestJS).
@@ -85,6 +90,28 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
     params?: unknown[],
   ): Promise<QueryResult<T>> {
     return this.pool.query<T>(text, params);
+  }
+
+  // Thực thi nhiều câu lệnh SQL trong cùng một transaction nguyên tử trên 1 kết nối cố định.
+  // Nếu bất kỳ bước nào ném lỗi, toàn bộ thay đổi sẽ tự động ROLLBACK để tránh dữ liệu dở dang.
+  async transaction<T>(
+    callback: (client: PoolClient) => Promise<T>,
+  ): Promise<T> {
+    // Mượn riêng 1 kết nối từ hồ (Pool) để mọi câu lệnh trong callback chạy cùng phiên giao dịch.
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const result = await callback(client);
+      await client.query('COMMIT');
+      return result;
+    } catch (error) {
+      // Hoàn tác toàn bộ thay đổi trong transaction trước khi ném tiếp lỗi ra ngoài.
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      // Bắt buộc trả kết nối về lại Pool trong mọi tình huống để không bị cạn connection.
+      client.release();
+    }
   }
 
   // Đóng toàn bộ kết nối trong `pool` khi server dừng để tránh rò rỉ kết nối.
