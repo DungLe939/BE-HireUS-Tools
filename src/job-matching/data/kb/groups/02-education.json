@@ -1,0 +1,1378 @@
+{
+  "group_number": 2,
+  "group_key": "education",
+  "title_vi": "Học vấn",
+  "title_en": "Education",
+  "purpose_vi": "Chuẩn hóa 8 chiều thông tin học vấn trong JD: trình độ đào tạo, loại bằng, tình trạng học tập/tốt nghiệp, năm đang học, chuyên ngành, trường cụ thể, nhóm trường và ngưỡng GPA. Tách rạch ròi từng chiều để không suy diễn sai giữa loại trường, loại bằng, chuyên ngành và tên trường.",
+  "scoring_role": "requirement",
+  "features": [
+    {
+      "key": "education.qualification_level",
+      "label_vi": "Trình độ đào tạo tối thiểu",
+      "label_en": "Minimum Qualification Level",
+      "value_type": "enum",
+      "allowed_values": [
+        "lower_secondary",
+        "upper_secondary",
+        "elementary_vocational",
+        "intermediate_vocational",
+        "college",
+        "university",
+        "postgraduate",
+        "other"
+      ],
+      "value_fields": null,
+      "definition_vi": "Bậc đào tạo hoặc loại cơ sở đào tạo tối thiểu mà nhà tuyển dụng yêu cầu hoặc chấp nhận.",
+      "taxonomy": [
+        {
+          "canonical_id": "QUAL_LOWER_SECONDARY",
+          "category": "general_education",
+          "label_vi": "Trung học cơ sở (Cấp 2)",
+          "label_en": "lower_secondary",
+          "aliases": [
+            "THCS",
+            "Cấp 2",
+            "Trung học cơ sở"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "QUAL_UPPER_SECONDARY",
+          "category": "general_education",
+          "label_vi": "Trung học phổ thông (Cấp 3)",
+          "label_en": "upper_secondary",
+          "aliases": [
+            "THPT",
+            "Cấp 3",
+            "Trung học phổ thông",
+            "Tốt nghiệp THPT"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "QUAL_ELEM_VOCATIONAL",
+          "category": "vocational",
+          "label_vi": "Sơ cấp nghề",
+          "label_en": "elementary_vocational",
+          "aliases": [
+            "Sơ cấp",
+            "Sơ cấp nghề"
+          ],
+          "related_ids": [
+            "QUAL_INTERM_VOCATIONAL"
+          ]
+        },
+        {
+          "canonical_id": "QUAL_INTERM_VOCATIONAL",
+          "category": "vocational",
+          "label_vi": "Trung cấp",
+          "label_en": "intermediate_vocational",
+          "aliases": [
+            "Trung cấp",
+            "Trung cấp chuyên nghiệp",
+            "Trung cấp nghề"
+          ],
+          "related_ids": [
+            "QUAL_ELEM_VOCATIONAL",
+            "QUAL_COLLEGE"
+          ]
+        },
+        {
+          "canonical_id": "QUAL_COLLEGE",
+          "category": "higher_education",
+          "label_vi": "Cao đẳng",
+          "label_en": "college",
+          "aliases": [
+            "Cao đẳng",
+            "CĐ",
+            "College",
+            "Associate degree"
+          ],
+          "related_ids": [
+            "QUAL_UNIVERSITY"
+          ]
+        },
+        {
+          "canonical_id": "QUAL_UNIVERSITY",
+          "category": "higher_education",
+          "label_vi": "Đại học",
+          "label_en": "university",
+          "aliases": [
+            "Đại học",
+            "ĐH",
+            "University",
+            "Undergraduate"
+          ],
+          "related_ids": [
+            "QUAL_COLLEGE",
+            "QUAL_POSTGRADUATE"
+          ]
+        },
+        {
+          "canonical_id": "QUAL_POSTGRADUATE",
+          "category": "higher_education",
+          "label_vi": "Sau đại học / Cao học",
+          "label_en": "postgraduate",
+          "aliases": [
+            "Cao học",
+            "Sau đại học",
+            "Postgraduate",
+            "Graduate school"
+          ],
+          "related_ids": [
+            "QUAL_UNIVERSITY"
+          ]
+        },
+        {
+          "canonical_id": "QUAL_OTHER",
+          "category": "other",
+          "label_vi": "Trình độ khác",
+          "label_en": "other",
+          "aliases": [
+            "Tương đương",
+            "Khác"
+          ],
+          "related_ids": []
+        }
+      ]
+    },
+    {
+      "key": "education.degree_type",
+      "label_vi": "Loại bằng",
+      "label_en": "Degree Type",
+      "value_type": "enum",
+      "allowed_values": [
+        "bachelor",
+        "engineer_degree",
+        "master",
+        "doctorate",
+        "other"
+      ],
+      "value_fields": null,
+      "definition_vi": "Tên loại văn bằng học thuật cụ thể được nêu rõ trong tin tuyển dụng.",
+      "taxonomy": [
+        {
+          "canonical_id": "DEG_BACHELOR",
+          "category": "undergraduate_degree",
+          "label_vi": "Bằng Cử nhân",
+          "label_en": "bachelor",
+          "aliases": [
+            "Cử nhân",
+            "Bằng cử nhân",
+            "Bachelor",
+            "Bachelor's degree",
+            "BSc",
+            "BS",
+            "BA"
+          ],
+          "related_ids": [
+            "DEG_ENGINEER"
+          ]
+        },
+        {
+          "canonical_id": "DEG_ENGINEER",
+          "category": "undergraduate_degree",
+          "label_vi": "Bằng Kỹ sư",
+          "label_en": "engineer_degree",
+          "aliases": [
+            "Kỹ sư",
+            "Bằng kỹ sư",
+            "BEng",
+            "Engineer degree"
+          ],
+          "related_ids": [
+            "DEG_BACHELOR"
+          ]
+        },
+        {
+          "canonical_id": "DEG_MASTER",
+          "category": "postgraduate_degree",
+          "label_vi": "Bằng Thạc sĩ",
+          "label_en": "master",
+          "aliases": [
+            "Thạc sĩ",
+            "Bằng thạc sĩ",
+            "Master",
+            "Master's degree",
+            "MSc",
+            "MEng",
+            "MBA"
+          ],
+          "related_ids": [
+            "DEG_DOCTORATE"
+          ]
+        },
+        {
+          "canonical_id": "DEG_DOCTORATE",
+          "category": "postgraduate_degree",
+          "label_vi": "Bằng Tiến sĩ",
+          "label_en": "doctorate",
+          "aliases": [
+            "Tiến sĩ",
+            "Bằng tiến sĩ",
+            "PhD",
+            "Doctorate"
+          ],
+          "related_ids": [
+            "DEG_MASTER"
+          ]
+        },
+        {
+          "canonical_id": "DEG_OTHER",
+          "category": "other",
+          "label_vi": "Văn bằng khác",
+          "label_en": "other",
+          "aliases": [
+            "Bằng cao đẳng",
+            "Bằng trung cấp",
+            "Associate diploma"
+          ],
+          "related_ids": []
+        }
+      ]
+    },
+    {
+      "key": "education.study_status",
+      "label_vi": "Tình trạng học tập/tốt nghiệp",
+      "label_en": "Study / Graduation Status",
+      "value_type": "enum[]",
+      "allowed_values": [
+        "studying",
+        "final_year",
+        "awaiting_degree",
+        "fresh_graduate",
+        "graduated",
+        "other"
+      ],
+      "value_fields": null,
+      "definition_vi": "Trạng thái học tập hoặc tốt nghiệp của ứng viên tại thời điểm ứng tuyển.",
+      "taxonomy": [
+        {
+          "canonical_id": "STAT_STUDYING",
+          "category": "in_school",
+          "label_vi": "Đang theo học",
+          "label_en": "studying",
+          "aliases": [
+            "Đang học",
+            "Sinh viên",
+            "Sinh viên các trường Đại học",
+            "Currently enrolled"
+          ],
+          "related_ids": [
+            "STAT_FINAL_YEAR"
+          ]
+        },
+        {
+          "canonical_id": "STAT_FINAL_YEAR",
+          "category": "in_school",
+          "label_vi": "Sinh viên năm cuối",
+          "label_en": "final_year",
+          "aliases": [
+            "Sinh viên năm cuối",
+            "Năm cuối",
+            "Final-year students",
+            "Final year"
+          ],
+          "related_ids": [
+            "STAT_STUDYING",
+            "STAT_AWAITING_DEGREE"
+          ]
+        },
+        {
+          "canonical_id": "STAT_AWAITING_DEGREE",
+          "category": "transition",
+          "label_vi": "Đang chờ bằng",
+          "label_en": "awaiting_degree",
+          "aliases": [
+            "Đang chờ bằng",
+            "Chờ nhận bằng",
+            "Sắp tốt nghiệp",
+            "Đợi bằng"
+          ],
+          "related_ids": [
+            "STAT_FINAL_YEAR",
+            "STAT_FRESH_GRAD"
+          ]
+        },
+        {
+          "canonical_id": "STAT_FRESH_GRAD",
+          "category": "graduated",
+          "label_vi": "Mới tốt nghiệp",
+          "label_en": "fresh_graduate",
+          "aliases": [
+            "Mới tốt nghiệp",
+            "Mới ra trường",
+            "Fresh graduate",
+            "Fresh graduates",
+            "Recent graduate"
+          ],
+          "related_ids": [
+            "STAT_AWAITING_DEGREE",
+            "STAT_GRADUATED"
+          ]
+        },
+        {
+          "canonical_id": "STAT_GRADUATED",
+          "category": "graduated",
+          "label_vi": "Đã tốt nghiệp",
+          "label_en": "graduated",
+          "aliases": [
+            "Đã tốt nghiệp",
+            "Tốt nghiệp",
+            "Có bằng",
+            "Graduated"
+          ],
+          "related_ids": [
+            "STAT_FRESH_GRAD"
+          ]
+        },
+        {
+          "canonical_id": "STAT_OTHER",
+          "category": "other",
+          "label_vi": "Trạng thái khác",
+          "label_en": "other",
+          "aliases": [
+            "Đã hoàn thành chương trình học"
+          ],
+          "related_ids": []
+        }
+      ]
+    },
+    {
+      "key": "education.study_year",
+      "label_vi": "Năm đang học",
+      "label_en": "Current Study Year",
+      "value_type": "number",
+      "allowed_values": null,
+      "value_fields": null,
+      "definition_vi": "Số thứ tự năm học hiện tại của sinh viên (thường gặp năm 3, năm 4) khi JD nêu rõ theo con số.",
+      "taxonomy": []
+    },
+    {
+      "key": "education.majors",
+      "label_vi": "Chuyên ngành được chấp nhận",
+      "label_en": "Accepted Majors",
+      "value_type": "string[]",
+      "allowed_values": null,
+      "value_fields": null,
+      "definition_vi": "Danh sách các ngành/chuyên ngành đào tạo hoặc khối ngành mà JD chấp nhận hoặc ưu tiên.",
+      "taxonomy": [
+        {
+          "canonical_id": "MAJ_IT",
+          "category": "core_it",
+          "label_vi": "Công nghệ thông tin",
+          "label_en": "Information Technology",
+          "aliases": [
+            "Công nghệ thông tin",
+            "CNTT",
+            "IT",
+            "Information Technology",
+            "Tin học"
+          ],
+          "related_ids": [
+            "MAJ_CS",
+            "MAJ_SE",
+            "MAJ_IS",
+            "MAJ_CE",
+            "MAJ_NET",
+            "MAJ_SEC"
+          ]
+        },
+        {
+          "canonical_id": "MAJ_CS",
+          "category": "core_it",
+          "label_vi": "Khoa học máy tính",
+          "label_en": "Computer Science",
+          "aliases": [
+            "Khoa học máy tính",
+            "KHMT",
+            "Computer Science",
+            "CS"
+          ],
+          "related_ids": [
+            "MAJ_IT",
+            "MAJ_SE",
+            "MAJ_AI",
+            "MAJ_DS",
+            "MAJ_MATH_CS"
+          ]
+        },
+        {
+          "canonical_id": "MAJ_SE",
+          "category": "core_it",
+          "label_vi": "Kỹ thuật phần mềm",
+          "label_en": "Software Engineering",
+          "aliases": [
+            "Kỹ thuật phần mềm",
+            "Công nghệ phần mềm",
+            "KTPM",
+            "Kỹ sư phần mềm",
+            "Phần mềm",
+            "Software Engineering",
+            "Software Development"
+          ],
+          "related_ids": [
+            "MAJ_IT",
+            "MAJ_CS",
+            "MAJ_IS"
+          ]
+        },
+        {
+          "canonical_id": "MAJ_IS",
+          "category": "core_it",
+          "label_vi": "Hệ thống thông tin",
+          "label_en": "Information Systems",
+          "aliases": [
+            "Hệ thống thông tin",
+            "HTTT",
+            "Information Systems",
+            "IS",
+            "Business Information Systems"
+          ],
+          "related_ids": [
+            "MAJ_IT",
+            "MAJ_MIS",
+            "MAJ_SE",
+            "MAJ_DS"
+          ]
+        },
+        {
+          "canonical_id": "MAJ_MIS",
+          "category": "core_it",
+          "label_vi": "Hệ thống thông tin quản lý",
+          "label_en": "Management Information Systems",
+          "aliases": [
+            "Hệ thống thông tin quản lý",
+            "Management Information Systems",
+            "MIS",
+            "Quản trị hệ thống thông tin"
+          ],
+          "related_ids": [
+            "MAJ_IS",
+            "MAJ_IT",
+            "MAJ_BA",
+            "MAJ_ECOM"
+          ]
+        },
+        {
+          "canonical_id": "MAJ_CE",
+          "category": "core_it",
+          "label_vi": "Kỹ thuật máy tính",
+          "label_en": "Computer Engineering",
+          "aliases": [
+            "Kỹ thuật máy tính",
+            "KTMT",
+            "Computer Engineering",
+            "Embedded Systems",
+            "Hệ thống nhúng"
+          ],
+          "related_ids": [
+            "MAJ_IT",
+            "MAJ_CS",
+            "MAJ_EE_TELECOM",
+            "MAJ_AUTO_MECH"
+          ]
+        },
+        {
+          "canonical_id": "MAJ_NET",
+          "category": "core_it",
+          "label_vi": "Mạng máy tính và Truyền thông dữ liệu",
+          "label_en": "Computer Networks & Data Communications",
+          "aliases": [
+            "Mạng máy tính",
+            "Mạng máy tính và truyền thông dữ liệu",
+            "Computer Networks",
+            "MMT",
+            "Quản trị mạng",
+            "Computer Networking"
+          ],
+          "related_ids": [
+            "MAJ_IT",
+            "MAJ_SEC",
+            "MAJ_EE_TELECOM"
+          ]
+        },
+        {
+          "canonical_id": "MAJ_SEC",
+          "category": "core_it",
+          "label_vi": "An toàn thông tin / An ninh mạng",
+          "label_en": "Information Security / Cybersecurity",
+          "aliases": [
+            "An toàn thông tin",
+            "An ninh mạng",
+            "ATTT",
+            "Cybersecurity",
+            "Information Security",
+            "ATBM",
+            "An ninh thông tin",
+            "Security Engineering"
+          ],
+          "related_ids": [
+            "MAJ_IT",
+            "MAJ_NET",
+            "MAJ_CS"
+          ]
+        },
+        {
+          "canonical_id": "MAJ_DS",
+          "category": "core_it",
+          "label_vi": "Khoa học dữ liệu",
+          "label_en": "Data Science",
+          "aliases": [
+            "Khoa học dữ liệu",
+            "KHDL",
+            "Data Science",
+            "Data Analytics",
+            "Data",
+            "Phân tích dữ liệu"
+          ],
+          "related_ids": [
+            "MAJ_AI",
+            "MAJ_CS",
+            "MAJ_IS",
+            "MAJ_MATH_CS"
+          ]
+        },
+        {
+          "canonical_id": "MAJ_AI",
+          "category": "core_it",
+          "label_vi": "Trí tuệ nhân tạo",
+          "label_en": "Artificial Intelligence",
+          "aliases": [
+            "Trí tuệ nhân tạo",
+            "TTNT",
+            "Artificial Intelligence",
+            "Machine Learning",
+            "AI"
+          ],
+          "related_ids": [
+            "MAJ_CS",
+            "MAJ_DS",
+            "MAJ_MATH_CS"
+          ]
+        },
+        {
+          "canonical_id": "MAJ_ECOM",
+          "category": "core_it",
+          "label_vi": "Thương mại điện tử",
+          "label_en": "E-Commerce",
+          "aliases": [
+            "Thương mại điện tử",
+            "TMĐT",
+            "E-Commerce",
+            "Ecommerce"
+          ],
+          "related_ids": [
+            "MAJ_IT",
+            "MAJ_MIS",
+            "MAJ_MKT",
+            "MAJ_BA"
+          ]
+        },
+        {
+          "canonical_id": "MAJ_MATH_CS",
+          "category": "adjacent_stem",
+          "label_vi": "Toán – Tin / Toán ứng dụng",
+          "label_en": "Mathematics & Informatics / Applied Mathematics",
+          "aliases": [
+            "Toán - Tin",
+            "Toán - Tin học",
+            "Toán tin",
+            "Toán ứng dụng",
+            "Toán học",
+            "Applied Mathematics",
+            "Statistics",
+            "Mathematics",
+            "Mathematics & Computer Science"
+          ],
+          "related_ids": [
+            "MAJ_CS",
+            "MAJ_DS",
+            "MAJ_AI"
+          ]
+        },
+        {
+          "canonical_id": "MAJ_EE_TELECOM",
+          "category": "adjacent_stem",
+          "label_vi": "Điện tử – Viễn thông",
+          "label_en": "Electronics & Telecommunications",
+          "aliases": [
+            "Điện tử viễn thông",
+            "Điện tử - Viễn thông",
+            "ĐTVT",
+            "Điện - Điện tử",
+            "Viễn thông",
+            "Telecommunications",
+            "Electronics",
+            "Electronic Engineering",
+            "Electronics Engineering",
+            "Electrical",
+            "Kỹ thuật điện",
+            "Điện tự động",
+            "Telco",
+            "Điện – Điện tử"
+          ],
+          "related_ids": [
+            "MAJ_CE",
+            "MAJ_NET",
+            "MAJ_AUTO_MECH",
+            "MAJ_IT"
+          ]
+        },
+        {
+          "canonical_id": "MAJ_AUTO_MECH",
+          "category": "adjacent_stem",
+          "label_vi": "Tự động hóa / Cơ điện tử",
+          "label_en": "Automation & Mechatronics",
+          "aliases": [
+            "Tự động hóa",
+            "Cơ điện tử",
+            "Kỹ thuật điều khiển và Tự động hóa",
+            "Mechatronics",
+            "Automation",
+            "Cơ khí chế tạo máy",
+            "Cơ khí"
+          ],
+          "related_ids": [
+            "MAJ_EE_TELECOM",
+            "MAJ_CE",
+            "MAJ_IT"
+          ]
+        },
+        {
+          "canonical_id": "MAJ_PHYSICS",
+          "category": "adjacent_stem",
+          "label_vi": "Vật lý / Vật lý kỹ thuật",
+          "label_en": "Physics / Engineering Physics",
+          "aliases": [
+            "Vật lý",
+            "Vật lý kỹ thuật",
+            "Vật lý tin học",
+            "Physics"
+          ],
+          "related_ids": [
+            "MAJ_MATH_CS",
+            "MAJ_EE_TELECOM",
+            "MAJ_DS"
+          ]
+        },
+        {
+          "canonical_id": "MAJ_GRAPHIC_DESIGN",
+          "category": "design_multimedia",
+          "label_vi": "Thiết kế đồ họa / Mỹ thuật",
+          "label_en": "Graphic Design / Fine Arts",
+          "aliases": [
+            "Thiết kế đồ họa",
+            "Graphic Design",
+            "Đồ họa",
+            "Mỹ thuật",
+            "Mỹ thuật công nghiệp",
+            "Đồ hoạ",
+            "Graphics",
+            "3D Design",
+            "Thiết kế",
+            "Mỹ thuật ứng dụng"
+          ],
+          "related_ids": [
+            "MAJ_MULTIMEDIA",
+            "MAJ_ARCH_INTERIOR"
+          ]
+        },
+        {
+          "canonical_id": "MAJ_MULTIMEDIA",
+          "category": "design_multimedia",
+          "label_vi": "Truyền thông / Mỹ thuật đa phương tiện",
+          "label_en": "Multimedia / Digital Media",
+          "aliases": [
+            "Truyền thông đa phương tiện",
+            "Mỹ thuật đa phương tiện",
+            "Thiết kế đa phương tiện",
+            "Multimedia",
+            "Thiết kế truyền thông",
+            "Visual Communication"
+          ],
+          "related_ids": [
+            "MAJ_GRAPHIC_DESIGN",
+            "MAJ_MKT",
+            "MAJ_IT"
+          ]
+        },
+        {
+          "canonical_id": "MAJ_ARCH_INTERIOR",
+          "category": "design_multimedia",
+          "label_vi": "Kiến trúc / Thiết kế nội thất",
+          "label_en": "Architecture / Interior Design",
+          "aliases": [
+            "Kiến trúc",
+            "Thiết kế nội thất",
+            "Architecture",
+            "Interior Design"
+          ],
+          "related_ids": [
+            "MAJ_GRAPHIC_DESIGN"
+          ]
+        },
+        {
+          "canonical_id": "MAJ_BA",
+          "category": "business_other",
+          "label_vi": "Quản trị kinh doanh",
+          "label_en": "Business Administration",
+          "aliases": [
+            "Quản trị kinh doanh",
+            "QTKD",
+            "Business Administration"
+          ],
+          "related_ids": [
+            "MAJ_ECON",
+            "MAJ_MKT",
+            "MAJ_MIS"
+          ]
+        },
+        {
+          "canonical_id": "MAJ_ECON",
+          "category": "business_other",
+          "label_vi": "Kinh tế / Ngoại thương / Kinh doanh quốc tế",
+          "label_en": "Economics / International Business",
+          "aliases": [
+            "Kinh tế",
+            "Thương mại",
+            "Ngoại thương",
+            "Kinh doanh quốc tế",
+            "Economics",
+            "International Business",
+            "Commerce",
+            "Business"
+          ],
+          "related_ids": [
+            "MAJ_BA",
+            "MAJ_FIN_BANK",
+            "MAJ_ECOM"
+          ]
+        },
+        {
+          "canonical_id": "MAJ_MKT",
+          "category": "business_other",
+          "label_vi": "Marketing / Truyền thông",
+          "label_en": "Marketing & Communications",
+          "aliases": [
+            "Marketing",
+            "Digital Marketing",
+            "Truyền thông"
+          ],
+          "related_ids": [
+            "MAJ_BA",
+            "MAJ_ECOM",
+            "MAJ_MULTIMEDIA"
+          ]
+        },
+        {
+          "canonical_id": "MAJ_FIN_BANK",
+          "category": "business_other",
+          "label_vi": "Tài chính – Ngân hàng – Kế toán",
+          "label_en": "Finance / Banking / Accounting",
+          "aliases": [
+            "Tài chính",
+            "Ngân hàng",
+            "Tài chính - Ngân hàng",
+            "Kế toán",
+            "Kiểm toán",
+            "Fintech",
+            "TC-NH",
+            "TC- NH",
+            "Finance and Banking",
+            "Finance/Banking",
+            "Finance",
+            "Banking",
+            "Accounting"
+          ],
+          "related_ids": [
+            "MAJ_ECON",
+            "MAJ_BA",
+            "MAJ_MIS"
+          ]
+        },
+        {
+          "canonical_id": "MAJ_LAW",
+          "category": "business_other",
+          "label_vi": "Luật",
+          "label_en": "Law",
+          "aliases": [
+            "Luật",
+            "Luật kinh tế",
+            "Law"
+          ],
+          "related_ids": [
+            "MAJ_BA",
+            "MAJ_ECON"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "education.institutions",
+      "label_vi": "Trường cụ thể",
+      "label_en": "Specific Educational Institutions",
+      "value_type": "string[]",
+      "allowed_values": null,
+      "value_fields": null,
+      "definition_vi": "Danh sách tên cơ sở giáo dục cụ thể (Đại học, Học viện, Cao đẳng) được JD nêu đích danh làm điều kiện bắt buộc hoặc ưu tiên.",
+      "taxonomy": [
+        {
+          "canonical_id": "INST_HCMUS",
+          "category": "vnu_hcm_member",
+          "label_vi": "Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM",
+          "label_en": "VNUHCM - University of Science",
+          "aliases": [
+            "Trường Đại học Khoa học Tự nhiên (HCMUS)",
+            "HCMUS",
+            "ĐH KHTN TP.HCM",
+            "KHTN",
+            "VNUHCM-US",
+            "ĐH KHTN"
+          ],
+          "related_ids": [
+            "INST_UIT",
+            "INST_HCMUT",
+            "INST_IU_VNU"
+          ]
+        },
+        {
+          "canonical_id": "INST_UIT",
+          "category": "vnu_hcm_member",
+          "label_vi": "Trường Đại học Công nghệ Thông tin, ĐHQG-HCM",
+          "label_en": "VNUHCM - University of Information Technology",
+          "aliases": [
+            "Trường Đại học Công nghệ Thông tin (UIT)",
+            "UIT",
+            "ĐH CNTT TP.HCM",
+            "VNUHCM-UIT",
+            "ĐH CNTT"
+          ],
+          "related_ids": [
+            "INST_HCMUS",
+            "INST_HCMUT",
+            "INST_IU_VNU"
+          ]
+        },
+        {
+          "canonical_id": "INST_HCMUT",
+          "category": "vnu_hcm_member",
+          "label_vi": "Trường Đại học Bách khoa, ĐHQG-HCM",
+          "label_en": "VNUHCM - Ho Chi Minh City University of Technology",
+          "aliases": [
+            "Trường Đại học Bách khoa (HCMUT)",
+            "HCMUT",
+            "Bách khoa TP.HCM",
+            "ĐH Bách khoa TP.HCM"
+          ],
+          "related_ids": [
+            "INST_HCMUS",
+            "INST_UIT",
+            "INST_HUST",
+            "INST_DUT"
+          ]
+        },
+        {
+          "canonical_id": "INST_MTA",
+          "category": "public_technical_academy",
+          "label_vi": "Học viện Kỹ thuật Quân sự",
+          "label_en": "Le Quy Don Technical University (MTA)",
+          "aliases": [
+            "Học viện Kỹ thuật Quân sự",
+            "HVKTQS",
+            "MTA"
+          ],
+          "related_ids": [
+            "INST_HUST",
+            "INST_PTIT"
+          ]
+        },
+        {
+          "canonical_id": "INST_AMBIG_BACH_KHOA",
+          "category": "ambiguous_short_name",
+          "label_vi": "Đại học Bách khoa (chưa rõ cơ sở)",
+          "label_en": "University of Technology (Unspecified Campus)",
+          "aliases": [
+            "Đại học Bách Khoa",
+            "ĐH Bách Khoa",
+            "ĐH BK",
+            "BK"
+          ],
+          "related_ids": [
+            "INST_HCMUT",
+            "INST_HUST",
+            "INST_DUT"
+          ]
+        },
+        {
+          "canonical_id": "INST_AMBIG_CONG_NGHIEP",
+          "category": "ambiguous_short_name",
+          "label_vi": "Đại học Công nghiệp (chưa rõ cơ sở)",
+          "label_en": "University of Industry (Unspecified Campus)",
+          "aliases": [
+            "Đại học Công nghiệp",
+            "ĐH Công nghiệp"
+          ],
+          "related_ids": [
+            "INST_IUH",
+            "INST_HAUI"
+          ]
+        },
+        {
+          "canonical_id": "INST_AMBIG_GTVT",
+          "category": "ambiguous_short_name",
+          "label_vi": "Đại học Giao thông Vận tải (chưa rõ cơ sở)",
+          "label_en": "University of Transport and Communications (Unspecified Campus)",
+          "aliases": [
+            "Đại học Giao thông Vận tải",
+            "ĐH GTVT"
+          ],
+          "related_ids": [
+            "INST_UTC",
+            "INST_UTH"
+          ]
+        },
+        {
+          "canonical_id": "INST_IU_VNU",
+          "category": "vnu_hcm_member",
+          "label_vi": "Trường Đại học Quốc tế, ĐHQG-HCM",
+          "label_en": "VNUHCM - International University",
+          "aliases": [
+            "ĐH Quốc tế - ĐHQG-HCM",
+            "HCMIU",
+            "IU VNUHCM"
+          ],
+          "related_ids": [
+            "INST_HCMUS",
+            "INST_UIT",
+            "INST_HCMUT"
+          ]
+        },
+        {
+          "canonical_id": "INST_HUST",
+          "category": "public_technical_university",
+          "label_vi": "Đại học Bách khoa Hà Nội",
+          "label_en": "Hanoi University of Science and Technology",
+          "aliases": [
+            "Đại học Bách khoa Hà Nội",
+            "ĐHBK Hà Nội",
+            "HUST",
+            "Bách khoa Hà Nội"
+          ],
+          "related_ids": [
+            "INST_UET",
+            "INST_HCMUT",
+            "INST_PTIT"
+          ]
+        },
+        {
+          "canonical_id": "INST_UET",
+          "category": "vnu_hn_member",
+          "label_vi": "Trường Đại học Công nghệ, ĐHQGHN",
+          "label_en": "VNU - University of Engineering and Technology",
+          "aliases": [
+            "Đại học Công nghệ - ĐHQGHN",
+            "UET",
+            "VNU-UET"
+          ],
+          "related_ids": [
+            "INST_HUS",
+            "INST_HUST"
+          ]
+        },
+        {
+          "canonical_id": "INST_HUS",
+          "category": "vnu_hn_member",
+          "label_vi": "Trường Đại học Khoa học Tự nhiên, ĐHQGHN",
+          "label_en": "VNU - University of Science",
+          "aliases": [
+            "ĐH KHTN Hà Nội",
+            "HUS",
+            "VNU-HUS"
+          ],
+          "related_ids": [
+            "INST_UET",
+            "INST_HCMUS"
+          ]
+        },
+        {
+          "canonical_id": "INST_HCMUTE",
+          "category": "public_technical_university",
+          "label_vi": "Trường Đại học Sư phạm Kỹ thuật TP.HCM",
+          "label_en": "Ho Chi Minh City University of Technology and Education",
+          "aliases": [
+            "ĐH Sư phạm Kỹ thuật TP.HCM",
+            "HCMUTE",
+            "SPKT TP.HCM"
+          ],
+          "related_ids": [
+            "INST_HCMUT",
+            "INST_UIT"
+          ]
+        },
+        {
+          "canonical_id": "INST_PTIT",
+          "category": "public_technical_academy",
+          "label_vi": "Học viện Công nghệ Bưu chính Viễn thông",
+          "label_en": "Posts and Telecommunications Institute of Technology",
+          "aliases": [
+            "Học viện Công nghệ Bưu chính Viễn thông",
+            "PTIT",
+            "HV CNBCVT"
+          ],
+          "related_ids": [
+            "INST_HUST",
+            "INST_UIT",
+            "INST_KMA"
+          ]
+        },
+        {
+          "canonical_id": "INST_KMA",
+          "category": "public_technical_academy",
+          "label_vi": "Học viện Kỹ thuật Mật mã",
+          "label_en": "Academy of Cryptography Techniques",
+          "aliases": [
+            "Học viện Kỹ thuật Mật mã",
+            "ACTVN",
+            "KMA",
+            "HV KTMM"
+          ],
+          "related_ids": [
+            "INST_PTIT",
+            "INST_UIT"
+          ]
+        },
+        {
+          "canonical_id": "INST_FPTU",
+          "category": "private_university",
+          "label_vi": "Trường Đại học FPT",
+          "label_en": "FPT University",
+          "aliases": [
+            "Đại học FPT",
+            "FPT University",
+            "FPTU"
+          ],
+          "related_ids": [
+            "INST_RMIT",
+            "INST_HUTECH"
+          ]
+        },
+        {
+          "canonical_id": "INST_RMIT",
+          "category": "international_university",
+          "label_vi": "Đại học RMIT Việt Nam",
+          "label_en": "RMIT University Vietnam",
+          "aliases": [
+            "RMIT",
+            "Đại học RMIT",
+            "RMIT Vietnam"
+          ],
+          "related_ids": [
+            "INST_FPTU",
+            "INST_IU_VNU"
+          ]
+        },
+        {
+          "canonical_id": "INST_TDTU",
+          "category": "public_university",
+          "label_vi": "Trường Đại học Tôn Đức Thắng",
+          "label_en": "Ton Duc Thang University",
+          "aliases": [
+            "Đại học Tôn Đức Thắng",
+            "TDTU"
+          ],
+          "related_ids": [
+            "INST_SGU",
+            "INST_HCMUS"
+          ]
+        },
+        {
+          "canonical_id": "INST_SGU",
+          "category": "public_university",
+          "label_vi": "Trường Đại học Sài Gòn",
+          "label_en": "Saigon University",
+          "aliases": [
+            "Đại học Sài Gòn",
+            "SGU"
+          ],
+          "related_ids": [
+            "INST_TDTU",
+            "INST_HCMUS"
+          ]
+        },
+        {
+          "canonical_id": "INST_UEH",
+          "category": "public_economics_university",
+          "label_vi": "Đại học Kinh tế TP.HCM",
+          "label_en": "University of Economics Ho Chi Minh City",
+          "aliases": [
+            "ĐH Kinh tế TP.HCM",
+            "UEH"
+          ],
+          "related_ids": [
+            "INST_NEU",
+            "INST_FTU"
+          ]
+        },
+        {
+          "canonical_id": "INST_NEU",
+          "category": "public_economics_university",
+          "label_vi": "Đại học Kinh tế Quốc dân",
+          "label_en": "National Economics University",
+          "aliases": [
+            "Đại học Kinh tế Quốc dân",
+            "NEU"
+          ],
+          "related_ids": [
+            "INST_UEH",
+            "INST_FTU"
+          ]
+        },
+        {
+          "canonical_id": "INST_FTU",
+          "category": "public_economics_university",
+          "label_vi": "Trường Đại học Ngoại thương",
+          "label_en": "Foreign Trade University",
+          "aliases": [
+            "Đại học Ngoại thương",
+            "ĐH Ngoại thương",
+            "FTU",
+            "trường Ngoại thương"
+          ],
+          "related_ids": [
+            "INST_NEU",
+            "INST_UEH"
+          ]
+        },
+        {
+          "canonical_id": "INST_DUT",
+          "category": "public_technical_university",
+          "label_vi": "Trường Đại học Bách khoa, ĐH Đà Nẵng",
+          "label_en": "University of Science and Technology - The University of Danang",
+          "aliases": [
+            "ĐH Bách khoa Đà Nẵng",
+            "DUT",
+            "BKĐN"
+          ],
+          "related_ids": [
+            "INST_VKU",
+            "INST_HCMUT",
+            "INST_HUST"
+          ]
+        },
+        {
+          "canonical_id": "INST_VKU",
+          "category": "public_technical_university",
+          "label_vi": "Trường Đại học CNTT và Truyền thông Việt - Hàn",
+          "label_en": "Vietnam - Korea University of Information and Communication Technology",
+          "aliases": [
+            "VKU",
+            "ĐH Việt Hàn"
+          ],
+          "related_ids": [
+            "INST_DUT",
+            "INST_UIT"
+          ]
+        },
+        {
+          "canonical_id": "INST_CTU",
+          "category": "public_university",
+          "label_vi": "Đại học Cần Thơ",
+          "label_en": "Can Tho University",
+          "aliases": [
+            "Đại học Cần Thơ",
+            "CTU"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "INST_IUH",
+          "category": "public_tech_university",
+          "label_vi": "Trường Đại học Công nghiệp TP.HCM",
+          "label_en": "Industrial University of Ho Chi Minh City",
+          "aliases": [
+            "Đại học Công nghiệp TP.HCM",
+            "ĐH Công nghiệp TP.HCM",
+            "IUH"
+          ],
+          "related_ids": [
+            "INST_AMBIG_CONG_NGHIEP"
+          ]
+        },
+        {
+          "canonical_id": "INST_HAUI",
+          "category": "public_tech_university",
+          "label_vi": "Trường Đại học Công nghiệp Hà Nội",
+          "label_en": "Hanoi University of Industry",
+          "aliases": [
+            "Đại học Công nghiệp Hà Nội",
+            "ĐH Công nghiệp Hà Nội",
+            "HaUI"
+          ],
+          "related_ids": [
+            "INST_AMBIG_CONG_NGHIEP"
+          ]
+        },
+        {
+          "canonical_id": "INST_UTC",
+          "category": "public_tech_university",
+          "label_vi": "Trường Đại học Giao thông Vận tải (Hà Nội)",
+          "label_en": "University of Transport and Communications",
+          "aliases": [
+            "Đại học Giao thông Vận tải Hà Nội",
+            "UTC"
+          ],
+          "related_ids": [
+            "INST_UTH",
+            "INST_AMBIG_GTVT"
+          ]
+        },
+        {
+          "canonical_id": "INST_UTH",
+          "category": "public_tech_university",
+          "label_vi": "Trường Đại học Giao thông Vận tải TP.HCM",
+          "label_en": "Ho Chi Minh City University of Transport",
+          "aliases": [
+            "Đại học Giao thông Vận tải TP.HCM",
+            "UTH"
+          ],
+          "related_ids": [
+            "INST_UTC",
+            "INST_AMBIG_GTVT"
+          ]
+        },
+        {
+          "canonical_id": "INST_HUTECH",
+          "category": "private_university",
+          "label_vi": "Trường Đại học Công nghệ TP.HCM",
+          "label_en": "Ho Chi Minh City University of Technology (HUTECH)",
+          "aliases": [
+            "Đại học Công nghệ TP.HCM",
+            "HUTECH"
+          ],
+          "related_ids": [
+            "INST_FPTU",
+            "INST_VLU"
+          ]
+        },
+        {
+          "canonical_id": "INST_VLU",
+          "category": "private_university",
+          "label_vi": "Trường Đại học Văn Lang",
+          "label_en": "Van Lang University",
+          "aliases": [
+            "Đại học Văn Lang",
+            "Van Lang University",
+            "VLU"
+          ],
+          "related_ids": [
+            "INST_HUTECH",
+            "INST_FPTU"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "education.institution_group",
+      "label_vi": "Nhóm trường/tiêu chí trường",
+      "label_en": "Institution Group / Criteria",
+      "value_type": "string",
+      "allowed_values": null,
+      "value_fields": null,
+      "definition_vi": "Nhóm trường hoặc tiêu chí phân loại cơ sở đào tạo theo phát biểu của JD (ví dụ nhóm trường hàng đầu, hệ thống ĐHQG, khối trường kỹ thuật).",
+      "taxonomy": [
+        {
+          "canonical_id": "INST_GRP_PRESTIGE",
+          "category": "prestige_unresolved",
+          "label_vi": "Nhóm trường hàng đầu / top",
+          "label_en": "Leading / Top Universities",
+          "aliases": [
+            "leading universities",
+            "top universities",
+            "các trường Đại học hàng đầu",
+            "trường top",
+            "đại học top"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "INST_GRP_VNU_HCM",
+          "category": "university_system",
+          "label_vi": "Đại học Quốc gia TP.HCM (ĐHQG-HCM)",
+          "label_en": "VNU-HCM Member Universities",
+          "aliases": [
+            "Đại học Quốc gia Thành phố Hồ Chí Minh",
+            "ĐHQG-HCM",
+            "VNU-HCM",
+            "VNUHCM"
+          ],
+          "related_ids": [
+            "INST_HCMUS",
+            "INST_UIT",
+            "INST_HCMUT",
+            "INST_IU_VNU"
+          ]
+        },
+        {
+          "canonical_id": "INST_GRP_VNU_HN",
+          "category": "university_system",
+          "label_vi": "Đại học Quốc gia Hà Nội (ĐHQGHN)",
+          "label_en": "VNU Hanoi Member Universities",
+          "aliases": [
+            "Đại học Quốc gia Hà Nội",
+            "ĐHQGHN",
+            "VNU Hanoi",
+            "VNU"
+          ],
+          "related_ids": [
+            "INST_UET",
+            "INST_HUS"
+          ]
+        },
+        {
+          "canonical_id": "INST_GRP_TECH",
+          "category": "domain_cluster",
+          "label_vi": "Khối trường kỹ thuật / công nghệ",
+          "label_en": "Technical / Engineering Universities",
+          "aliases": [
+            "các trường kỹ thuật",
+            "trường kỹ thuật tương đương",
+            "khối trường kỹ thuật công nghệ"
+          ],
+          "related_ids": [
+            "INST_HCMUT",
+            "INST_HUST",
+            "INST_MTA",
+            "INST_HCMUTE"
+          ]
+        },
+        {
+          "canonical_id": "INST_GRP_PUBLIC_INTL",
+          "category": "governance_type",
+          "label_vi": "Trường công lập / Quốc tế / Chính quy",
+          "label_en": "Public / International / Full-time Regular Program",
+          "aliases": [
+            "trường công lập",
+            "trường quốc tế",
+            "đại học chính quy"
+          ],
+          "related_ids": []
+        }
+      ]
+    },
+    {
+      "key": "education.gpa",
+      "label_vi": "Ngưỡng GPA và thang điểm",
+      "label_en": "GPA Threshold & Scale",
+      "value_type": "object",
+      "allowed_values": null,
+      "value_fields": {
+        "score": "number",
+        "scale": "number hoặc null",
+        "scale_policy_ref": "string hoặc null"
+      },
+      "definition_vi": "Yêu cầu điểm trung bình tích lũy (GPA/CPA) kèm thang điểm gốc và toán tử so sánh.",
+      "taxonomy": []
+    }
+  ]
+}

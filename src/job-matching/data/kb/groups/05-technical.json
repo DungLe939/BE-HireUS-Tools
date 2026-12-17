@@ -1,0 +1,3318 @@
+{
+  "group_number": 5,
+  "group_key": "technical",
+  "title_vi": "Kỹ thuật",
+  "title_en": "Technical Skills",
+  "purpose_vi": "Phân loại chi tiết 8 nhóm năng lực kỹ thuật (ngôn ngữ lập trình, framework/thư viện, cơ sở dữ liệu, cloud, công cụ, kiến thức nền tảng, kiến thức chuyên môn và ràng buộc phiên bản). Bảo đảm tách đúng biến thể đồng nghĩa, không gộp nhầm khái niệm khác nhau, và giữ cấu trúc logic AND/OR/EXAMPLE.",
+  "scoring_role": "requirement",
+  "features": [
+    {
+      "key": "skills.programming_languages",
+      "label_vi": "Ngôn ngữ lập trình",
+      "label_en": "Programming Languages",
+      "value_type": "object[]",
+      "allowed_values": null,
+      "value_fields": {
+        "name": "string",
+        "proficiency_raw": "string hoặc null",
+        "version_raw": "string hoặc null",
+        "experience_raw": "string hoặc null"
+      },
+      "definition_vi": "Các ngôn ngữ lập trình và truy vấn/đánh dấu được JD yêu cầu hoặc ưu tiên.",
+      "taxonomy": [
+        {
+          "canonical_id": "PL_PYTHON",
+          "category": "general_backend_ai",
+          "label_vi": "Python",
+          "label_en": "Python",
+          "aliases": [
+            "Python",
+            "Python 3"
+          ],
+          "related_ids": [
+            "FW_PYTORCH",
+            "FW_FASTAPI",
+            "FW_DJANGO",
+            "FW_LANGCHAIN"
+          ]
+        },
+        {
+          "canonical_id": "PL_JAVA",
+          "category": "backend_enterprise",
+          "label_vi": "Java",
+          "label_en": "Java",
+          "aliases": [
+            "Java",
+            "Java Core",
+            "JDK"
+          ],
+          "related_ids": [
+            "FW_SPRING_BOOT"
+          ]
+        },
+        {
+          "canonical_id": "PL_CSHARP",
+          "category": "backend_enterprise",
+          "label_vi": "C#",
+          "label_en": "C#",
+          "aliases": [
+            "C#",
+            "CSharp",
+            "C Sharp"
+          ],
+          "related_ids": [
+            "FW_DOTNET"
+          ]
+        },
+        {
+          "canonical_id": "PL_JAVASCRIPT",
+          "category": "web_fullstack",
+          "label_vi": "JavaScript",
+          "label_en": "JavaScript",
+          "aliases": [
+            "JavaScript",
+            "JS",
+            "ECMAScript",
+            "ES6+"
+          ],
+          "related_ids": [
+            "PL_TYPESCRIPT",
+            "FW_REACT",
+            "FW_NODEJS"
+          ]
+        },
+        {
+          "canonical_id": "PL_TYPESCRIPT",
+          "category": "web_fullstack",
+          "label_vi": "TypeScript",
+          "label_en": "TypeScript",
+          "aliases": [
+            "TypeScript",
+            "TS"
+          ],
+          "related_ids": [
+            "PL_JAVASCRIPT",
+            "FW_NEXTJS",
+            "FW_NESTJS",
+            "FW_ANGULAR"
+          ]
+        },
+        {
+          "canonical_id": "PL_CPP",
+          "category": "systems_embedded",
+          "label_vi": "C++",
+          "label_en": "C++",
+          "aliases": [
+            "C++",
+            "CPP"
+          ],
+          "related_ids": [
+            "PL_C"
+          ]
+        },
+        {
+          "canonical_id": "PL_C",
+          "category": "systems_embedded",
+          "label_vi": "C",
+          "label_en": "C",
+          "aliases": [
+            "C",
+            "Ngôn ngữ C"
+          ],
+          "related_ids": [
+            "PL_CPP"
+          ]
+        },
+        {
+          "canonical_id": "PL_PHP",
+          "category": "web_backend",
+          "label_vi": "PHP",
+          "label_en": "PHP",
+          "aliases": [
+            "PHP"
+          ],
+          "related_ids": [
+            "FW_LARAVEL"
+          ]
+        },
+        {
+          "canonical_id": "PL_GO",
+          "category": "backend_cloud",
+          "label_vi": "Go (Golang)",
+          "label_en": "Go",
+          "aliases": [
+            "Go",
+            "Golang"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "PL_KOTLIN",
+          "category": "mobile_backend",
+          "label_vi": "Kotlin",
+          "label_en": "Kotlin",
+          "aliases": [
+            "Kotlin"
+          ],
+          "related_ids": [
+            "PL_JAVA"
+          ]
+        },
+        {
+          "canonical_id": "PL_SWIFT",
+          "category": "mobile",
+          "label_vi": "Swift",
+          "label_en": "Swift",
+          "aliases": [
+            "Swift"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "PL_SQL",
+          "category": "query_language",
+          "label_vi": "SQL",
+          "label_en": "SQL",
+          "aliases": [
+            "SQL",
+            "T-SQL",
+            "PL/SQL",
+            "PL/pgSQL"
+          ],
+          "related_ids": [
+            "DB_POSTGRES",
+            "DB_MYSQL",
+            "DB_SQLSERVER",
+            "DB_ORACLE"
+          ]
+        },
+        {
+          "canonical_id": "PL_HTML_CSS",
+          "category": "web_markup",
+          "label_vi": "HTML / CSS",
+          "label_en": "HTML / CSS",
+          "aliases": [
+            "HTML",
+            "CSS",
+            "HTML5",
+            "CSS3",
+            "HTML/CSS",
+            "SCSS"
+          ],
+          "related_ids": [
+            "PL_JAVASCRIPT",
+            "FW_REACT"
+          ]
+        },
+        {
+          "canonical_id": "PL_BASH",
+          "category": "scripting",
+          "label_vi": "Bash / Shell Script",
+          "label_en": "Bash / Shell",
+          "aliases": [
+            "Bash",
+            "Shell",
+            "Shell Script"
+          ],
+          "related_ids": [
+            "TOOL_LINUX",
+            "PL_POWERSHELL"
+          ]
+        },
+        {
+          "canonical_id": "PL_POWERSHELL",
+          "category": "scripting",
+          "label_vi": "PowerShell",
+          "label_en": "PowerShell",
+          "aliases": [
+            "PowerShell",
+            "PowerShell Core"
+          ],
+          "related_ids": [
+            "PL_BASH",
+            "DOMK_PENTEST_SOC"
+          ]
+        },
+        {
+          "canonical_id": "PL_VBNET",
+          "category": "backend_enterprise",
+          "label_vi": "VB.NET",
+          "label_en": "VB.NET",
+          "aliases": [
+            "VB.NET",
+            "VB .Net",
+            "Visual Basic .NET"
+          ],
+          "related_ids": [
+            "PL_CSHARP",
+            "FW_DOTNET"
+          ]
+        },
+        {
+          "canonical_id": "PL_DART",
+          "category": "mobile",
+          "label_vi": "Dart",
+          "label_en": "Dart",
+          "aliases": [
+            "Dart"
+          ],
+          "related_ids": [
+            "FW_FLUTTER"
+          ]
+        },
+        {
+          "canonical_id": "PL_RUST",
+          "category": "systems",
+          "label_vi": "Rust",
+          "label_en": "Rust",
+          "aliases": [
+            "Rust"
+          ],
+          "related_ids": [
+            "PL_CPP"
+          ]
+        },
+        {
+          "canonical_id": "PL_RUBY",
+          "category": "web_backend",
+          "label_vi": "Ruby",
+          "label_en": "Ruby",
+          "aliases": [
+            "Ruby"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "PL_SCALA",
+          "category": "language",
+          "label_vi": "Scala",
+          "label_en": "Scala",
+          "aliases": [
+            "Scala"
+          ],
+          "related_ids": [
+            "FW_SPARK",
+            "PL_JAVA"
+          ]
+        },
+        {
+          "canonical_id": "PL_OBJECTIVE_C",
+          "category": "language",
+          "label_vi": "Objective-C",
+          "label_en": "Objective-C",
+          "aliases": [
+            "Objective-C",
+            "Objective C"
+          ],
+          "related_ids": [
+            "PL_SWIFT",
+            "FW_IOS_NATIVE"
+          ]
+        },
+        {
+          "canonical_id": "PL_ABAP",
+          "category": "language",
+          "label_vi": "ABAP (SAP)",
+          "label_en": "ABAP",
+          "aliases": [
+            "ABAP",
+            "SAP ABAP"
+          ],
+          "related_ids": [
+            "DOMK_ERP_CRM"
+          ]
+        },
+        {
+          "canonical_id": "PL_COBOL",
+          "category": "language",
+          "label_vi": "COBOL / CL (Mainframe)",
+          "label_en": "COBOL / CL",
+          "aliases": [
+            "COBOL",
+            "CL/CLLE",
+            "CLLE",
+            "RPG"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "PL_VBA",
+          "category": "language",
+          "label_vi": "VBA",
+          "label_en": "VBA",
+          "aliases": [
+            "VBA",
+            "Visual Basic for Applications"
+          ],
+          "related_ids": [
+            "TOOL_OFFICE_BI",
+            "PL_VBNET"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "skills.frameworks",
+      "label_vi": "Framework/thư viện",
+      "label_en": "Frameworks & Libraries",
+      "value_type": "object[]",
+      "allowed_values": null,
+      "value_fields": {
+        "name": "string",
+        "proficiency_raw": "string hoặc null",
+        "version_raw": "string hoặc null",
+        "experience_raw": "string hoặc null"
+      },
+      "definition_vi": "Các framework, thư viện lập trình web, mobile, backend, AI/ML và kiểm thử tự động.",
+      "taxonomy": [
+        {
+          "canonical_id": "FW_REACT",
+          "category": "frontend_web",
+          "label_vi": "React",
+          "label_en": "React",
+          "aliases": [
+            "React",
+            "ReactJS",
+            "React.js",
+            "Redux",
+            "Zustand",
+            "React Query",
+            "TanStack Query",
+            "SWR"
+          ],
+          "related_ids": [
+            "FW_NEXTJS",
+            "PL_JAVASCRIPT",
+            "PL_TYPESCRIPT"
+          ]
+        },
+        {
+          "canonical_id": "FW_NEXTJS",
+          "category": "frontend_web",
+          "label_vi": "Next.js",
+          "label_en": "Next.js",
+          "aliases": [
+            "Next.js",
+            "NextJS"
+          ],
+          "related_ids": [
+            "FW_REACT",
+            "PL_TYPESCRIPT"
+          ]
+        },
+        {
+          "canonical_id": "FW_ANGULAR",
+          "category": "frontend_web",
+          "label_vi": "Angular",
+          "label_en": "Angular",
+          "aliases": [
+            "Angular",
+            "AngularJS",
+            "RxJS"
+          ],
+          "related_ids": [
+            "PL_TYPESCRIPT"
+          ]
+        },
+        {
+          "canonical_id": "FW_VUE",
+          "category": "frontend_web",
+          "label_vi": "Vue.js",
+          "label_en": "Vue.js",
+          "aliases": [
+            "Vue",
+            "Vue.js",
+            "VueJS",
+            "Nuxt"
+          ],
+          "related_ids": [
+            "PL_JAVASCRIPT"
+          ]
+        },
+        {
+          "canonical_id": "FW_NODEJS",
+          "category": "backend_js",
+          "label_vi": "Node.js",
+          "label_en": "Node.js",
+          "aliases": [
+            "Node.js",
+            "NodeJS"
+          ],
+          "related_ids": [
+            "FW_NESTJS",
+            "FW_EXPRESS",
+            "PL_JAVASCRIPT",
+            "PL_TYPESCRIPT"
+          ]
+        },
+        {
+          "canonical_id": "FW_NESTJS",
+          "category": "backend_js",
+          "label_vi": "NestJS",
+          "label_en": "NestJS",
+          "aliases": [
+            "NestJS",
+            "Nest.js"
+          ],
+          "related_ids": [
+            "FW_NODEJS",
+            "PL_TYPESCRIPT"
+          ]
+        },
+        {
+          "canonical_id": "FW_EXPRESS",
+          "category": "backend_js",
+          "label_vi": "Express.js",
+          "label_en": "Express",
+          "aliases": [
+            "Express",
+            "Express.js",
+            "ExpressJS"
+          ],
+          "related_ids": [
+            "FW_NODEJS"
+          ]
+        },
+        {
+          "canonical_id": "FW_SPRING_BOOT",
+          "category": "backend_java",
+          "label_vi": "Spring / Spring Boot",
+          "label_en": "Spring / Spring Boot",
+          "aliases": [
+            "Spring",
+            "Spring Boot",
+            "Spring MVC",
+            "Spring Security"
+          ],
+          "related_ids": [
+            "PL_JAVA"
+          ]
+        },
+        {
+          "canonical_id": "FW_DOTNET",
+          "category": "backend_dotnet",
+          "label_vi": ".NET / ASP.NET Core",
+          "label_en": ".NET / ASP.NET Core",
+          "aliases": [
+            ".NET",
+            ".NET+",
+            "ASP.NET",
+            "ASP.NET Core",
+            ".NET Core",
+            ".NET 7/8"
+          ],
+          "related_ids": [
+            "PL_CSHARP"
+          ]
+        },
+        {
+          "canonical_id": "FW_FASTAPI",
+          "category": "backend_python",
+          "label_vi": "FastAPI",
+          "label_en": "FastAPI",
+          "aliases": [
+            "FastAPI"
+          ],
+          "related_ids": [
+            "PL_PYTHON"
+          ]
+        },
+        {
+          "canonical_id": "FW_DJANGO",
+          "category": "backend_python",
+          "label_vi": "Django",
+          "label_en": "Django",
+          "aliases": [
+            "Django",
+            "Django REST Framework",
+            "DRF"
+          ],
+          "related_ids": [
+            "PL_PYTHON",
+            "FW_FASTAPI",
+            "FW_FLASK"
+          ]
+        },
+        {
+          "canonical_id": "FW_FLASK",
+          "category": "backend_python",
+          "label_vi": "Flask",
+          "label_en": "Flask",
+          "aliases": [
+            "Flask"
+          ],
+          "related_ids": [
+            "PL_PYTHON",
+            "FW_DJANGO",
+            "FW_FASTAPI"
+          ]
+        },
+        {
+          "canonical_id": "FW_LARAVEL",
+          "category": "backend_php",
+          "label_vi": "Laravel",
+          "label_en": "Laravel",
+          "aliases": [
+            "Laravel"
+          ],
+          "related_ids": [
+            "PL_PHP"
+          ]
+        },
+        {
+          "canonical_id": "FW_FLUTTER",
+          "category": "mobile",
+          "label_vi": "Flutter",
+          "label_en": "Flutter",
+          "aliases": [
+            "Flutter"
+          ],
+          "related_ids": [
+            "PL_DART"
+          ]
+        },
+        {
+          "canonical_id": "FW_REACT_NATIVE",
+          "category": "mobile",
+          "label_vi": "React Native",
+          "label_en": "React Native",
+          "aliases": [
+            "React Native"
+          ],
+          "related_ids": [
+            "FW_REACT",
+            "PL_JAVASCRIPT"
+          ]
+        },
+        {
+          "canonical_id": "FW_UNITY",
+          "category": "game_engine",
+          "label_vi": "Unity",
+          "label_en": "Unity",
+          "aliases": [
+            "Unity",
+            "Unity3D"
+          ],
+          "related_ids": [
+            "PL_CSHARP"
+          ]
+        },
+        {
+          "canonical_id": "FW_PYTORCH",
+          "category": "ai_ml",
+          "label_vi": "PyTorch",
+          "label_en": "PyTorch",
+          "aliases": [
+            "PyTorch"
+          ],
+          "related_ids": [
+            "PL_PYTHON",
+            "FW_HF_TRANSFORMERS"
+          ]
+        },
+        {
+          "canonical_id": "FW_HF_TRANSFORMERS",
+          "category": "ai_ml",
+          "label_vi": "Hugging Face Transformers",
+          "label_en": "Hugging Face Transformers",
+          "aliases": [
+            "Hugging Face Transformers",
+            "HF Transformers"
+          ],
+          "related_ids": [
+            "FW_PYTORCH",
+            "FOUND_NLP_CORE"
+          ]
+        },
+        {
+          "canonical_id": "FW_LANGCHAIN",
+          "category": "llm_agent",
+          "label_vi": "LangChain",
+          "label_en": "LangChain",
+          "aliases": [
+            "LangChain"
+          ],
+          "related_ids": [
+            "FW_LANGGRAPH",
+            "FW_LLAMAINDEX",
+            "DOMK_RAG",
+            "PL_PYTHON"
+          ]
+        },
+        {
+          "canonical_id": "FW_LANGGRAPH",
+          "category": "llm_agent",
+          "label_vi": "LangGraph",
+          "label_en": "LangGraph",
+          "aliases": [
+            "LangGraph"
+          ],
+          "related_ids": [
+            "FW_LANGCHAIN",
+            "DOMK_AI_AGENT",
+            "DOMK_RAG",
+            "PL_PYTHON"
+          ]
+        },
+        {
+          "canonical_id": "FW_LLAMAINDEX",
+          "category": "llm_agent",
+          "label_vi": "LlamaIndex",
+          "label_en": "LlamaIndex",
+          "aliases": [
+            "LlamaIndex"
+          ],
+          "related_ids": [
+            "FW_LANGCHAIN",
+            "DOMK_RAG",
+            "PL_PYTHON"
+          ]
+        },
+        {
+          "canonical_id": "FW_TENSORFLOW",
+          "category": "ai_ml",
+          "label_vi": "TensorFlow",
+          "label_en": "TensorFlow",
+          "aliases": [
+            "TensorFlow",
+            "Keras"
+          ],
+          "related_ids": [
+            "FW_PYTORCH",
+            "PL_PYTHON"
+          ]
+        },
+        {
+          "canonical_id": "FW_JEST",
+          "category": "testing_fw",
+          "label_vi": "Jest / Vitest / Supertest",
+          "label_en": "Jest / Vitest / Supertest",
+          "aliases": [
+            "Jest",
+            "Vitest",
+            "Supertest"
+          ],
+          "related_ids": [
+            "PL_JAVASCRIPT",
+            "PL_TYPESCRIPT",
+            "DOMK_QA_AUTOMATION"
+          ]
+        },
+        {
+          "canonical_id": "FW_JUNIT",
+          "category": "testing_fw",
+          "label_vi": "JUnit / Mockito",
+          "label_en": "JUnit / Mockito",
+          "aliases": [
+            "JUnit",
+            "Mockito"
+          ],
+          "related_ids": [
+            "PL_JAVA",
+            "FW_SPRING_BOOT",
+            "DOMK_QA_AUTOMATION"
+          ]
+        },
+        {
+          "canonical_id": "FW_SELENIUM",
+          "category": "testing_fw",
+          "label_vi": "Selenium",
+          "label_en": "Selenium",
+          "aliases": [
+            "Selenium"
+          ],
+          "related_ids": [
+            "FW_PLAYWRIGHT",
+            "DOMK_QA_AUTOMATION"
+          ]
+        },
+        {
+          "canonical_id": "FW_PLAYWRIGHT",
+          "category": "testing_fw",
+          "label_vi": "Playwright / Cypress",
+          "label_en": "Playwright / Cypress",
+          "aliases": [
+            "Playwright",
+            "Cypress"
+          ],
+          "related_ids": [
+            "FW_SELENIUM",
+            "DOMK_QA_AUTOMATION"
+          ]
+        },
+        {
+          "canonical_id": "FW_APPIUM",
+          "category": "testing_fw",
+          "label_vi": "Appium",
+          "label_en": "Appium",
+          "aliases": [
+            "Appium"
+          ],
+          "related_ids": [
+            "DOMK_QA_AUTOMATION"
+          ]
+        },
+        {
+          "canonical_id": "FW_K6_LOCUST",
+          "category": "testing_fw",
+          "label_vi": "k6 / Locust (Performance Testing)",
+          "label_en": "k6 / Locust",
+          "aliases": [
+            "k6",
+            "Locust"
+          ],
+          "related_ids": [
+            "DOMK_QA_AUTOMATION"
+          ]
+        },
+        {
+          "canonical_id": "FW_PRISMA",
+          "category": "data_access",
+          "label_vi": "Prisma / Validation TS (Zod/Joi)",
+          "label_en": "Prisma / Zod / Joi",
+          "aliases": [
+            "Prisma",
+            "Zod",
+            "Joi",
+            "class-validator"
+          ],
+          "related_ids": [
+            "FW_NESTJS",
+            "FW_TYPEORM"
+          ]
+        },
+        {
+          "canonical_id": "FW_TYPEORM",
+          "category": "data_access",
+          "label_vi": "TypeORM / Knex",
+          "label_en": "TypeORM / Knex",
+          "aliases": [
+            "TypeORM",
+            "Knex"
+          ],
+          "related_ids": [
+            "FW_NESTJS",
+            "FW_PRISMA"
+          ]
+        },
+        {
+          "canonical_id": "FW_JPA_HIBERNATE",
+          "category": "data_access",
+          "label_vi": "JPA / Hibernate / jOOQ",
+          "label_en": "JPA / Hibernate / jOOQ",
+          "aliases": [
+            "JPA",
+            "Hibernate",
+            "jOOQ"
+          ],
+          "related_ids": [
+            "FW_SPRING_BOOT",
+            "PL_JAVA"
+          ]
+        },
+        {
+          "canonical_id": "FW_AIRFLOW",
+          "category": "data_orchestration",
+          "label_vi": "Apache Airflow / Dagster / Prefect",
+          "label_en": "Apache Airflow",
+          "aliases": [
+            "Airflow",
+            "Apache Airflow",
+            "Dagster",
+            "Prefect"
+          ],
+          "related_ids": [
+            "PL_PYTHON",
+            "DOMK_DATA_ENG_ETL"
+          ]
+        },
+        {
+          "canonical_id": "FW_SPARK",
+          "category": "data_processing",
+          "label_vi": "Apache Spark / PySpark / pandas / NumPy",
+          "label_en": "Apache Spark & Python Data Libraries",
+          "aliases": [
+            "Spark",
+            "Apache Spark",
+            "PySpark",
+            "pandas",
+            "NumPy",
+            "Scikit-learn",
+            "Apache Flink",
+            "Flink",
+            "XGBoost"
+          ],
+          "related_ids": [
+            "PL_PYTHON",
+            "DB_DATABRICKS",
+            "DOMK_DATA_ENG_ETL"
+          ]
+        },
+        {
+          "canonical_id": "FW_DBT",
+          "category": "data_transformation",
+          "label_vi": "dbt (Data Build Tool)",
+          "label_en": "dbt",
+          "aliases": [
+            "dbt",
+            "dbt Core",
+            "dbt Cloud"
+          ],
+          "related_ids": [
+            "PL_SQL",
+            "DB_SNOWFLAKE",
+            "DB_BIGQUERY",
+            "DOMK_DATA_ENG_ETL"
+          ]
+        },
+        {
+          "canonical_id": "FW_JMETER",
+          "category": "qa_performance",
+          "label_vi": "JMeter / Gatling",
+          "label_en": "Apache JMeter",
+          "aliases": [
+            "JMeter",
+            "Apache JMeter",
+            "Gatling"
+          ],
+          "related_ids": [
+            "FW_K6_LOCUST",
+            "DOMK_QA_AUTOMATION"
+          ]
+        },
+        {
+          "canonical_id": "FW_REST_ASSURED",
+          "category": "qa_api_automation",
+          "label_vi": "REST Assured / Karate",
+          "label_en": "REST Assured / Karate",
+          "aliases": [
+            "REST Assured",
+            "RestAssured",
+            "Karate",
+            "Robot Framework"
+          ],
+          "related_ids": [
+            "FW_SELENIUM",
+            "FW_JUNIT",
+            "DOMK_QA_AUTOMATION"
+          ]
+        },
+        {
+          "canonical_id": "FW_ENTITY_FRAMEWORK",
+          "category": "dotnet_ecosystem",
+          "label_vi": "Entity Framework / WPF (.NET)",
+          "label_en": "Entity Framework & WPF",
+          "aliases": [
+            "Entity Framework",
+            "EF Core",
+            "WPF",
+            "WinForms",
+            "Entity Framework Core",
+            "LINQ"
+          ],
+          "related_ids": [
+            "FW_DOTNET",
+            "PL_CSHARP"
+          ]
+        },
+        {
+          "canonical_id": "FW_RAILS",
+          "category": "backend_web",
+          "label_vi": "Ruby on Rails",
+          "label_en": "Ruby on Rails",
+          "aliases": [
+            "Ruby on Rails",
+            "Rails",
+            "RoR",
+            "RSpec",
+            "Capybara"
+          ],
+          "related_ids": [
+            "PL_RUBY"
+          ]
+        },
+        {
+          "canonical_id": "FW_TAILWIND",
+          "category": "frontend_ui",
+          "label_vi": "Tailwind CSS / UI Component Kits",
+          "label_en": "Tailwind CSS / MUI / Ant Design",
+          "aliases": [
+            "Tailwind CSS",
+            "TailwindCSS",
+            "Material UI",
+            "MUI",
+            "Ant Design",
+            "Bootstrap"
+          ],
+          "related_ids": [
+            "FW_REACT",
+            "FW_VUE",
+            "PL_HTML_CSS"
+          ]
+        },
+        {
+          "canonical_id": "FW_ANDROID_SDK",
+          "category": "mobile_native",
+          "label_vi": "Android SDK / Jetpack Compose",
+          "label_en": "Android SDK / Jetpack Compose",
+          "aliases": [
+            "Android SDK",
+            "Jetpack Compose",
+            "Android Native",
+            "Native App: Android",
+            "Native Android",
+            "Espresso",
+            "Retrofit",
+            "Retrofit2",
+            "OkHttp",
+            "OkHttp3",
+            "RxJava",
+            "Kotlin Multiplatform",
+            "KMM"
+          ],
+          "related_ids": [
+            "PL_KOTLIN",
+            "PL_JAVA",
+            "SPEC_MOBILE"
+          ]
+        },
+        {
+          "canonical_id": "FW_IOS_NATIVE",
+          "category": "mobile_native",
+          "label_vi": "SwiftUI / UIKit / iOS SDK",
+          "label_en": "SwiftUI / UIKit / iOS SDK",
+          "aliases": [
+            "SwiftUI",
+            "UIKit",
+            "iOS SDK",
+            "iOS Native",
+            "Native App: iOS",
+            "Native iOS",
+            "Swift UI"
+          ],
+          "related_ids": [
+            "PL_SWIFT",
+            "SPEC_MOBILE"
+          ]
+        },
+        {
+          "canonical_id": "FW_BLAZOR",
+          "category": "frontend_fullstack",
+          "label_vi": "Blazor (.NET)",
+          "label_en": "Blazor",
+          "aliases": [
+            "Blazor",
+            "Blazor Server",
+            "Blazor WebAssembly"
+          ],
+          "related_ids": [
+            "FW_DOTNET",
+            "PL_CSHARP"
+          ]
+        },
+        {
+          "canonical_id": "FW_JQUERY",
+          "category": "frontend",
+          "label_vi": "jQuery",
+          "label_en": "jQuery",
+          "aliases": [
+            "jQuery"
+          ],
+          "related_ids": [
+            "PL_JAVASCRIPT",
+            "PL_HTML_CSS"
+          ]
+        },
+        {
+          "canonical_id": "FW_AGENT_ORCHESTRATION",
+          "category": "ai_ml",
+          "label_vi": "CrewAI / AutoGen (Agent Orchestration)",
+          "label_en": "CrewAI / AutoGen",
+          "aliases": [
+            "CrewAI",
+            "AutoGen",
+            "Semantic Kernel",
+            "OpenAI Agents SDK"
+          ],
+          "related_ids": [
+            "FW_LANGGRAPH",
+            "DOMK_AI_AGENT"
+          ]
+        },
+        {
+          "canonical_id": "FW_LLM_SERVING",
+          "category": "ai_ml",
+          "label_vi": "vLLM / Ollama / TGI (LLM Inference)",
+          "label_en": "vLLM / Ollama / TGI",
+          "aliases": [
+            "vLLM",
+            "Ollama",
+            "SGLang",
+            "TGI",
+            "TensorRT-LLM"
+          ],
+          "related_ids": [
+            "DOMK_MLOPS_LLMOPS",
+            "FW_PYTORCH"
+          ]
+        },
+        {
+          "canonical_id": "FW_JAVA_LEGACY",
+          "category": "backend",
+          "label_vi": "Struts / JSP / J2EE / Seasar2",
+          "label_en": "Struts / JSP / J2EE / Seasar2",
+          "aliases": [
+            "Struts",
+            "JSP",
+            "J2EE",
+            "Jakarta EE",
+            "Seasar2",
+            "Grails"
+          ],
+          "related_ids": [
+            "PL_JAVA",
+            "FW_SPRING_BOOT"
+          ]
+        },
+        {
+          "canonical_id": "FW_WORDPRESS",
+          "category": "web_cms",
+          "label_vi": "WordPress / CMS",
+          "label_en": "WordPress / CMS",
+          "aliases": [
+            "WordPress",
+            "WooCommerce",
+            "Drupal",
+            "Shopify"
+          ],
+          "related_ids": [
+            "PL_PHP",
+            "PL_HTML_CSS"
+          ]
+        },
+        {
+          "canonical_id": "FW_PYTEST",
+          "category": "testing",
+          "label_vi": "PyTest (Python Testing)",
+          "label_en": "PyTest",
+          "aliases": [
+            "PyTest"
+          ],
+          "related_ids": [
+            "PL_PYTHON",
+            "DOMK_QA_AUTOMATION"
+          ]
+        },
+        {
+          "canonical_id": "FW_PHPUNIT_SYMFONY",
+          "category": "backend_testing",
+          "label_vi": "Symfony / PHPUnit (PHP)",
+          "label_en": "Symfony / PHPUnit",
+          "aliases": [
+            "Symfony",
+            "PHPUnit",
+            "CodeIgniter"
+          ],
+          "related_ids": [
+            "PL_PHP",
+            "FW_LARAVEL"
+          ]
+        },
+        {
+          "canonical_id": "FW_REMIX_HONO",
+          "category": "frontend_fullstack",
+          "label_vi": "Remix / Hono / Svelte",
+          "label_en": "Remix / Hono / Svelte",
+          "aliases": [
+            "Remix",
+            "Hono",
+            "HonoJS",
+            "Svelte",
+            "Astro"
+          ],
+          "related_ids": [
+            "FW_NEXTJS",
+            "PL_TYPESCRIPT"
+          ]
+        },
+        {
+          "canonical_id": "FW_SOCKETIO",
+          "category": "realtime",
+          "label_vi": "Socket.IO / SignalR (Realtime)",
+          "label_en": "Socket.IO / SignalR",
+          "aliases": [
+            "Socket.IO",
+            "SocketIO",
+            "SignalR"
+          ],
+          "related_ids": [
+            "FOUND_REST_API",
+            "FW_NODEJS"
+          ]
+        },
+        {
+          "canonical_id": "FW_COCOS",
+          "category": "game",
+          "label_vi": "Cocos2d-x / Cocos Creator",
+          "label_en": "Cocos2d-x / Cocos Creator",
+          "aliases": [
+            "Cocos2d-x",
+            "Cocos Creator",
+            "Cocos"
+          ],
+          "related_ids": [
+            "FW_UNITY",
+            "SPEC_GAME"
+          ]
+        },
+        {
+          "canonical_id": "FW_OPENCV",
+          "category": "ai_cv",
+          "label_vi": "OpenCV",
+          "label_en": "OpenCV",
+          "aliases": [
+            "OpenCV"
+          ],
+          "related_ids": [
+            "DOMK_CV_OCR",
+            "PL_PYTHON"
+          ]
+        },
+        {
+          "canonical_id": "FW_TOKIO_RUST",
+          "category": "backend",
+          "label_vi": "Tokio / Actix (Rust Async)",
+          "label_en": "Tokio / Actix",
+          "aliases": [
+            "Tokio",
+            "Actix",
+            "Axum"
+          ],
+          "related_ids": [
+            "PL_RUST"
+          ]
+        },
+        {
+          "canonical_id": "FW_SCRAPY_BS4",
+          "category": "data_scraping",
+          "label_vi": "Scrapy / BeautifulSoup",
+          "label_en": "Scrapy / BeautifulSoup",
+          "aliases": [
+            "Scrapy",
+            "BeautifulSoup",
+            "BeautifulSoup4"
+          ],
+          "related_ids": [
+            "PL_PYTHON",
+            "FW_PLAYWRIGHT"
+          ]
+        },
+        {
+          "canonical_id": "FW_DATA_VIZ_JS",
+          "category": "frontend_viz",
+          "label_vi": "D3.js / ECharts (JS Visualization)",
+          "label_en": "D3.js / ECharts",
+          "aliases": [
+            "D3.js",
+            "D3",
+            "ECharts",
+            "Chart.js",
+            "Cytoscape.js"
+          ],
+          "related_ids": [
+            "FW_REACT",
+            "PL_JAVASCRIPT"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "skills.databases",
+      "label_vi": "Cơ sở dữ liệu/công nghệ dữ liệu",
+      "label_en": "Databases & Data Technologies",
+      "value_type": "object[]",
+      "allowed_values": null,
+      "value_fields": {
+        "name": "string",
+        "proficiency_raw": "string hoặc null",
+        "version_raw": "string hoặc null",
+        "experience_raw": "string hoặc null"
+      },
+      "definition_vi": "Các hệ quản trị cơ sở dữ liệu quan hệ, NoSQL, cache, message queue/streaming và vector database.",
+      "taxonomy": [
+        {
+          "canonical_id": "DB_POSTGRES",
+          "category": "rdbms",
+          "label_vi": "PostgreSQL",
+          "label_en": "PostgreSQL",
+          "aliases": [
+            "PostgreSQL",
+            "Postgres"
+          ],
+          "related_ids": [
+            "PL_SQL",
+            "DB_MYSQL",
+            "DB_SQLSERVER"
+          ]
+        },
+        {
+          "canonical_id": "DB_MYSQL",
+          "category": "rdbms",
+          "label_vi": "MySQL / MariaDB",
+          "label_en": "MySQL / MariaDB",
+          "aliases": [
+            "MySQL",
+            "MariaDB",
+            "Amazon Aurora",
+            "Aurora",
+            "RDS"
+          ],
+          "related_ids": [
+            "PL_SQL",
+            "DB_POSTGRES"
+          ]
+        },
+        {
+          "canonical_id": "DB_SQLSERVER",
+          "category": "rdbms",
+          "label_vi": "Microsoft SQL Server",
+          "label_en": "SQL Server",
+          "aliases": [
+            "SQL Server",
+            "MSSQL",
+            "MS SQL Server",
+            "Microsoft SQL-Server",
+            "SQL-Server"
+          ],
+          "related_ids": [
+            "PL_SQL",
+            "FW_DOTNET"
+          ]
+        },
+        {
+          "canonical_id": "DB_ORACLE",
+          "category": "rdbms",
+          "label_vi": "Oracle Database",
+          "label_en": "Oracle",
+          "aliases": [
+            "Oracle",
+            "Oracle DB"
+          ],
+          "related_ids": [
+            "PL_SQL"
+          ]
+        },
+        {
+          "canonical_id": "DB_MONGODB",
+          "category": "nosql",
+          "label_vi": "MongoDB",
+          "label_en": "MongoDB",
+          "aliases": [
+            "MongoDB",
+            "Mongo"
+          ],
+          "related_ids": [
+            "DB_REDIS"
+          ]
+        },
+        {
+          "canonical_id": "DB_REDIS",
+          "category": "cache_nosql",
+          "label_vi": "Redis",
+          "label_en": "Redis",
+          "aliases": [
+            "Redis"
+          ],
+          "related_ids": [
+            "DB_MONGODB",
+            "DB_KAFKA"
+          ]
+        },
+        {
+          "canonical_id": "DB_ELASTICSEARCH",
+          "category": "search_engine",
+          "label_vi": "Elasticsearch",
+          "label_en": "Elasticsearch",
+          "aliases": [
+            "Elasticsearch",
+            "OpenSearch"
+          ],
+          "related_ids": [
+            "DB_REDIS"
+          ]
+        },
+        {
+          "canonical_id": "DB_KAFKA",
+          "category": "streaming_queue",
+          "label_vi": "Apache Kafka",
+          "label_en": "Kafka",
+          "aliases": [
+            "Kafka",
+            "Apache Kafka",
+            "Redpanda"
+          ],
+          "related_ids": [
+            "DB_RABBITMQ"
+          ]
+        },
+        {
+          "canonical_id": "DB_RABBITMQ",
+          "category": "streaming_queue",
+          "label_vi": "RabbitMQ",
+          "label_en": "RabbitMQ",
+          "aliases": [
+            "RabbitMQ",
+            "Message Queue",
+            "NATS",
+            "BullMQ",
+            "ActiveMQ"
+          ],
+          "related_ids": [
+            "DB_KAFKA"
+          ]
+        },
+        {
+          "canonical_id": "DB_FAISS",
+          "category": "vector_db",
+          "label_vi": "FAISS",
+          "label_en": "FAISS",
+          "aliases": [
+            "FAISS"
+          ],
+          "related_ids": [
+            "DOMK_RAG",
+            "DB_MILVUS",
+            "DB_QDRANT"
+          ]
+        },
+        {
+          "canonical_id": "DB_MILVUS",
+          "category": "vector_db",
+          "label_vi": "Milvus",
+          "label_en": "Milvus",
+          "aliases": [
+            "Milvus"
+          ],
+          "related_ids": [
+            "DOMK_RAG",
+            "DB_FAISS",
+            "DB_QDRANT"
+          ]
+        },
+        {
+          "canonical_id": "DB_QDRANT",
+          "category": "vector_db",
+          "label_vi": "Qdrant",
+          "label_en": "Qdrant",
+          "aliases": [
+            "Qdrant"
+          ],
+          "related_ids": [
+            "DOMK_RAG",
+            "DB_FAISS",
+            "DB_MILVUS"
+          ]
+        },
+        {
+          "canonical_id": "DB_CHROMA",
+          "category": "vector_db",
+          "label_vi": "Chroma",
+          "label_en": "Chroma",
+          "aliases": [
+            "Chroma",
+            "ChromaDB"
+          ],
+          "related_ids": [
+            "DOMK_RAG"
+          ]
+        },
+        {
+          "canonical_id": "DB_PGVECTOR",
+          "category": "vector_db",
+          "label_vi": "pgvector (PostgreSQL)",
+          "label_en": "pgvector",
+          "aliases": [
+            "pgvector"
+          ],
+          "related_ids": [
+            "DB_POSTGRES",
+            "DOMK_RAG"
+          ]
+        },
+        {
+          "canonical_id": "DB_SQLITE",
+          "category": "embedded_rdbms",
+          "label_vi": "SQLite",
+          "label_en": "SQLite",
+          "aliases": [
+            "SQLite"
+          ],
+          "related_ids": [
+            "DB_POSTGRES"
+          ]
+        },
+        {
+          "canonical_id": "DB_DATABRICKS",
+          "category": "cloud_data_platform",
+          "label_vi": "Databricks",
+          "label_en": "Databricks",
+          "aliases": [
+            "Databricks"
+          ],
+          "related_ids": [
+            "FW_SPARK",
+            "DB_DATA_WAREHOUSE",
+            "DOMK_DATA_ENG_ETL"
+          ]
+        },
+        {
+          "canonical_id": "DB_SNOWFLAKE",
+          "category": "cloud_data_warehouse",
+          "label_vi": "Snowflake",
+          "label_en": "Snowflake",
+          "aliases": [
+            "Snowflake"
+          ],
+          "related_ids": [
+            "DB_DATA_WAREHOUSE",
+            "FW_DBT",
+            "DOMK_DATA_ENG_ETL"
+          ]
+        },
+        {
+          "canonical_id": "DB_BIGQUERY",
+          "category": "cloud_data_warehouse",
+          "label_vi": "Google BigQuery",
+          "label_en": "BigQuery",
+          "aliases": [
+            "BigQuery",
+            "Google BigQuery"
+          ],
+          "related_ids": [
+            "CLD_GCP",
+            "DB_DATA_WAREHOUSE",
+            "FW_DBT"
+          ]
+        },
+        {
+          "canonical_id": "DB_DATA_WAREHOUSE",
+          "category": "analytical_storage",
+          "label_vi": "Data Warehouse / Redshift / ClickHouse",
+          "label_en": "Data Warehouse / Lakehouse / Redshift / ClickHouse",
+          "aliases": [
+            "Data Warehouse",
+            "Data Lake",
+            "Data Lakehouse",
+            "Amazon Redshift",
+            "Redshift",
+            "ClickHouse",
+            "Azure Synapse",
+            "Data Warehousing",
+            "Kho dữ liệu",
+            "Datalakehouse",
+            "Lakehouse",
+            "Lakehouse architecture",
+            "Delta Lake",
+            "Apache Iceberg",
+            "Apache Druid",
+            "Druid"
+          ],
+          "related_ids": [
+            "DB_DATABRICKS",
+            "DB_SNOWFLAKE",
+            "DB_BIGQUERY",
+            "DOMK_DATA_ENG_ETL"
+          ]
+        },
+        {
+          "canonical_id": "DB_DYNAMODB",
+          "category": "nosql",
+          "label_vi": "Amazon DynamoDB",
+          "label_en": "Amazon DynamoDB",
+          "aliases": [
+            "DynamoDB",
+            "Amazon DynamoDB",
+            "AWS DynamoDB"
+          ],
+          "related_ids": [
+            "CLD_AWS"
+          ]
+        },
+        {
+          "canonical_id": "DB_CASSANDRA",
+          "category": "nosql",
+          "label_vi": "Apache Cassandra / ScyllaDB",
+          "label_en": "Apache Cassandra / ScyllaDB",
+          "aliases": [
+            "Cassandra",
+            "Apache Cassandra",
+            "ScyllaDB",
+            "Google Bigtable"
+          ],
+          "related_ids": [
+            "DB_MONGODB"
+          ]
+        },
+        {
+          "canonical_id": "DB_TIMESERIES",
+          "category": "timeseries",
+          "label_vi": "Time-Series DB (TimescaleDB / InfluxDB)",
+          "label_en": "TimescaleDB / InfluxDB",
+          "aliases": [
+            "TimescaleDB",
+            "InfluxDB"
+          ],
+          "related_ids": [
+            "DB_POSTGRES",
+            "TOOL_PROMETHEUS"
+          ]
+        },
+        {
+          "canonical_id": "DB_PINECONE",
+          "category": "vector_db",
+          "label_vi": "Pinecone (Vector DB)",
+          "label_en": "Pinecone",
+          "aliases": [
+            "Pinecone"
+          ],
+          "related_ids": [
+            "DB_MILVUS",
+            "DB_QDRANT",
+            "DOMK_RAG"
+          ]
+        },
+        {
+          "canonical_id": "DB_REALM",
+          "category": "mobile_embedded",
+          "label_vi": "Realm / Room (Mobile DB)",
+          "label_en": "Realm / Room",
+          "aliases": [
+            "Realm",
+            "Room",
+            "Room DB"
+          ],
+          "related_ids": [
+            "DB_SQLITE",
+            "FW_ANDROID_SDK",
+            "FW_IOS_NATIVE"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "skills.cloud_platforms",
+      "label_vi": "Nền tảng cloud",
+      "label_en": "Cloud Platforms",
+      "value_type": "object[]",
+      "allowed_values": null,
+      "value_fields": {
+        "name": "string",
+        "proficiency_raw": "string hoặc null",
+        "version_raw": "string hoặc null",
+        "experience_raw": "string hoặc null"
+      },
+      "definition_vi": "Các nhà cung cấp hạ tầng đám mây và dịch vụ cloud/BaaS được nhắc trong JD.",
+      "taxonomy": [
+        {
+          "canonical_id": "CLD_AWS",
+          "category": "public_cloud",
+          "label_vi": "AWS (Amazon Web Services)",
+          "label_en": "AWS",
+          "aliases": [
+            "AWS",
+            "Amazon Web Services",
+            "Amazon Bedrock",
+            "AWS Bedrock",
+            "AWS Lambda",
+            "AWS S3",
+            "Amazon S3",
+            "EC2",
+            "AWS CloudWatch",
+            "AWS SQS",
+            "AWS WAF",
+            "CloudFront"
+          ],
+          "related_ids": [
+            "CLD_AZURE",
+            "CLD_GCP"
+          ]
+        },
+        {
+          "canonical_id": "CLD_AZURE",
+          "category": "public_cloud",
+          "label_vi": "Microsoft Azure",
+          "label_en": "Azure",
+          "aliases": [
+            "Azure",
+            "Microsoft Azure",
+            "Azure OpenAI",
+            "Azure App Service",
+            "Azure Key Vault",
+            "Azure Functions"
+          ],
+          "related_ids": [
+            "CLD_AWS",
+            "CLD_GCP"
+          ]
+        },
+        {
+          "canonical_id": "CLD_GCP",
+          "category": "public_cloud",
+          "label_vi": "Google Cloud Platform (GCP)",
+          "label_en": "GCP",
+          "aliases": [
+            "GCP",
+            "Google Cloud",
+            "Google Cloud Platform",
+            "GCP Vertex AI",
+            "Vertex AI",
+            "GKE"
+          ],
+          "related_ids": [
+            "CLD_AWS",
+            "CLD_AZURE"
+          ]
+        },
+        {
+          "canonical_id": "CLD_FPT",
+          "category": "local_cloud",
+          "label_vi": "FPT Cloud",
+          "label_en": "FPT Cloud",
+          "aliases": [
+            "FPT Cloud"
+          ],
+          "related_ids": [
+            "CLD_AWS"
+          ]
+        },
+        {
+          "canonical_id": "CLD_BAAS",
+          "category": "baas_paas",
+          "label_vi": "Supabase / Firebase / Vercel",
+          "label_en": "Supabase / Firebase / Vercel",
+          "aliases": [
+            "Supabase",
+            "Firebase",
+            "Vercel",
+            "Cloudflare"
+          ],
+          "related_ids": [
+            "DB_POSTGRES"
+          ]
+        },
+        {
+          "canonical_id": "CLD_OPENSTACK",
+          "category": "private_cloud",
+          "label_vi": "OpenStack / Private Cloud",
+          "label_en": "OpenStack / Private Cloud",
+          "aliases": [
+            "OpenStack",
+            "Private Cloud"
+          ],
+          "related_ids": [
+            "TOOL_VIRTUALIZATION",
+            "DOMK_SYS_NETWORK"
+          ]
+        },
+        {
+          "canonical_id": "CLD_OCI",
+          "category": "public_cloud",
+          "label_vi": "Oracle Cloud Infrastructure (OCI)",
+          "label_en": "Oracle Cloud Infrastructure (OCI)",
+          "aliases": [
+            "OCI",
+            "Oracle Cloud",
+            "Oracle Cloud Infrastructure"
+          ],
+          "related_ids": [
+            "DB_ORACLE"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "skills.tools",
+      "label_vi": "Công cụ phát triển/làm việc",
+      "label_en": "Development & Work Tools",
+      "value_type": "object[]",
+      "allowed_values": null,
+      "value_fields": {
+        "name": "string",
+        "proficiency_raw": "string hoặc null",
+        "version_raw": "string hoặc null",
+        "experience_raw": "string hoặc null"
+      },
+      "definition_vi": "Phần mềm, công cụ quản lý mã nguồn, container, CI/CD, kiểm thử API, quản lý dự án, AI coding tools, hệ điều hành và phần mềm văn phòng/thiết kế.",
+      "taxonomy": [
+        {
+          "canonical_id": "TOOL_GIT",
+          "category": "vcs",
+          "label_vi": "Git",
+          "label_en": "Git",
+          "aliases": [
+            "Git"
+          ],
+          "related_ids": [
+            "TOOL_GITHUB_ACTIONS",
+            "TOOL_GITLAB_CI",
+            "TOOL_GITHUB",
+            "TOOL_GITLAB"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_GITHUB_ACTIONS",
+          "category": "cicd",
+          "label_vi": "GitHub Actions",
+          "label_en": "GitHub Actions",
+          "aliases": [
+            "GitHub Actions"
+          ],
+          "related_ids": [
+            "TOOL_GITHUB",
+            "TOOL_DOCKER",
+            "DOMK_CICD_DEVOPS"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_GITLAB_CI",
+          "category": "cicd",
+          "label_vi": "GitLab CI",
+          "label_en": "GitLab CI",
+          "aliases": [
+            "GitLab CI",
+            "GitLab CI/CD"
+          ],
+          "related_ids": [
+            "TOOL_GITLAB",
+            "TOOL_DOCKER",
+            "DOMK_CICD_DEVOPS"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_AZURE_DEVOPS",
+          "category": "cicd",
+          "label_vi": "Azure DevOps",
+          "label_en": "Azure DevOps",
+          "aliases": [
+            "Azure DevOps"
+          ],
+          "related_ids": [
+            "DOMK_CICD_DEVOPS"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_JENKINS",
+          "category": "cicd",
+          "label_vi": "Jenkins",
+          "label_en": "Jenkins",
+          "aliases": [
+            "Jenkins"
+          ],
+          "related_ids": [
+            "DOMK_CICD_DEVOPS",
+            "TOOL_DOCKER"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_GITHUB",
+          "category": "vcs",
+          "label_vi": "GitHub (Nền tảng lưu trữ mã nguồn)",
+          "label_en": "GitHub",
+          "aliases": [
+            "GitHub"
+          ],
+          "related_ids": [
+            "TOOL_GIT",
+            "TOOL_GITHUB_ACTIONS",
+            "LINK_GITHUB"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_GITLAB",
+          "category": "vcs",
+          "label_vi": "GitLab (Nền tảng lưu trữ mã nguồn)",
+          "label_en": "GitLab",
+          "aliases": [
+            "GitLab"
+          ],
+          "related_ids": [
+            "TOOL_GIT",
+            "TOOL_GITLAB_CI"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_DOCKER",
+          "category": "container",
+          "label_vi": "Docker",
+          "label_en": "Docker",
+          "aliases": [
+            "Docker",
+            "Docker Compose"
+          ],
+          "related_ids": [
+            "TOOL_K8S",
+            "TOOL_LINUX"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_K8S",
+          "category": "orchestration",
+          "label_vi": "Kubernetes (k8s)",
+          "label_en": "Kubernetes",
+          "aliases": [
+            "Kubernetes",
+            "k8s"
+          ],
+          "related_ids": [
+            "TOOL_DOCKER"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_LINUX",
+          "category": "os_infra",
+          "label_vi": "Linux",
+          "label_en": "Linux",
+          "aliases": [
+            "Linux",
+            "Ubuntu",
+            "CentOS",
+            "Red Hat",
+            "Redhat",
+            "RHEL",
+            "Unix"
+          ],
+          "related_ids": [
+            "PL_BASH",
+            "TOOL_DOCKER"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_POSTMAN",
+          "category": "api_testing",
+          "label_vi": "Postman",
+          "label_en": "Postman",
+          "aliases": [
+            "Postman",
+            "Swagger",
+            "Insomnia"
+          ],
+          "related_ids": [
+            "FOUND_REST_API"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_JIRA",
+          "category": "pm_tracking",
+          "label_vi": "Jira / Trello",
+          "label_en": "Jira / Trello",
+          "aliases": [
+            "Jira",
+            "Trello",
+            "ServiceNow",
+            "Linear",
+            "Backlog"
+          ],
+          "related_ids": [
+            "TOOL_CONFLUENCE",
+            "FOUND_AGILE_SCRUM"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_CONFLUENCE",
+          "category": "pm_tracking",
+          "label_vi": "Confluence",
+          "label_en": "Confluence",
+          "aliases": [
+            "Confluence",
+            "Notion"
+          ],
+          "related_ids": [
+            "TOOL_JIRA",
+            "FOUND_AGILE_SCRUM"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_TESTRAIL",
+          "category": "qa_tracking",
+          "label_vi": "TestRail / Bugzilla / Mantis / Zephyr",
+          "label_en": "TestRail / Test Management",
+          "aliases": [
+            "TestRail",
+            "Bugzilla",
+            "Mantis",
+            "Zephyr"
+          ],
+          "related_ids": [
+            "DOMK_QA_AUTOMATION",
+            "TOOL_JIRA"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_AI_CODING",
+          "category": "ai_assistant",
+          "label_vi": "Công cụ AI hỗ trợ lập trình",
+          "label_en": "AI Coding Tools",
+          "aliases": [
+            "GitHub Copilot",
+            "Copilot",
+            "Cursor",
+            "Claude Code",
+            "ChatGPT",
+            "Claude",
+            "Windsurf",
+            "AI tools",
+            "công cụ AI",
+            "Gemini",
+            "OpenAI",
+            "Anthropic",
+            "AI coding assistants",
+            "coding assistants",
+            "AI-assisted development tools",
+            "Langfuse",
+            "LangSmith"
+          ],
+          "related_ids": [
+            "DOMK_AI_AGENT"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_FIGMA",
+          "category": "design_tool",
+          "label_vi": "Figma",
+          "label_en": "Figma",
+          "aliases": [
+            "Figma"
+          ],
+          "related_ids": [
+            "TOOL_ADOBE"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_ADOBE",
+          "category": "design_tool",
+          "label_vi": "Bộ công cụ Adobe (Photoshop / Illustrator / Premiere)",
+          "label_en": "Adobe Creative Suite",
+          "aliases": [
+            "Photoshop",
+            "Adobe Photoshop",
+            "Illustrator",
+            "Adobe Illustrator",
+            "InDesign",
+            "Premiere",
+            "After Effects",
+            "Adobe Premiere",
+            "After Effect",
+            "Adobe After Effects",
+            "Adobe Suite",
+            "Adobe Creative Cloud",
+            "Adobe CC",
+            "Ps",
+            "PTS",
+            "Adobe InDesign",
+            "Adobe Premiere Pro"
+          ],
+          "related_ids": [
+            "TOOL_FIGMA",
+            "TOOL_VIDEO_EDIT",
+            "SPEC_GRAPHIC_MEDIA",
+            "TOOL_CANVA"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_CANVA",
+          "category": "design_tools",
+          "label_vi": "Canva",
+          "label_en": "Canva",
+          "aliases": [
+            "Canva"
+          ],
+          "related_ids": [
+            "TOOL_ADOBE",
+            "TOOL_FIGMA",
+            "SPEC_GRAPHIC_MEDIA"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_3D_CAD",
+          "category": "design_3d_cad",
+          "label_vi": "Công cụ Thiết kế 3D & CAD (Maya / Blender / AutoCAD)",
+          "label_en": "3D & CAD Tools",
+          "aliases": [
+            "Maya",
+            "Blender",
+            "3Ds Max",
+            "ZBrush",
+            "Substance Painter",
+            "Substance Designer",
+            "AutoCAD",
+            "AutoCAD Electrical",
+            "EPLAN",
+            "3D Max",
+            "3dsMax",
+            "3D Rhino",
+            "Rhino",
+            "3D Matrix",
+            "Visio",
+            "CorelDRAW"
+          ],
+          "related_ids": [
+            "TOOL_ADOBE",
+            "SPEC_GRAPHIC_MEDIA",
+            "SPEC_GAME"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_VIDEO_EDIT",
+          "category": "media_video",
+          "label_vi": "Công cụ Dựng Video (CapCut)",
+          "label_en": "Video Editing Tools",
+          "aliases": [
+            "CapCut"
+          ],
+          "related_ids": [
+            "TOOL_ADOBE",
+            "SPEC_GRAPHIC_MEDIA"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_OFFICE_BI",
+          "category": "office_bi",
+          "label_vi": "Tin học văn phòng & BI",
+          "label_en": "Office Suite & BI Tools",
+          "aliases": [
+            "Excel",
+            "Word",
+            "PowerPoint",
+            "Google Sheets",
+            "Power BI",
+            "Tableau",
+            "Looker",
+            "Looker Studio",
+            "Metabase",
+            "Superset",
+            "phần mềm văn phòng",
+            "tin học văn phòng",
+            "Microsoft Office",
+            "MS Office",
+            "Microsoft 365",
+            "Office 365",
+            "Google Workspace",
+            "công cụ văn phòng",
+            "các công cụ văn phòng",
+            "PPT",
+            "vi tính văn phòng",
+            "SharePoint",
+            "Power Platform",
+            "Power Apps"
+          ],
+          "related_ids": [
+            "PL_SQL"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_IDE",
+          "category": "ide",
+          "label_vi": "IDE (Visual Studio / IntelliJ IDEA / VS Code)",
+          "label_en": "IDEs",
+          "aliases": [
+            "Visual Studio",
+            "IntelliJ IDEA",
+            "VS Code"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "TOOL_TERRAFORM",
+          "category": "iac_provisioning",
+          "label_vi": "Terraform / Pulumi",
+          "label_en": "Terraform",
+          "aliases": [
+            "Terraform",
+            "Pulumi",
+            "CloudFormation",
+            "AWS CDK",
+            "CDK"
+          ],
+          "related_ids": [
+            "CLD_AWS",
+            "CLD_GCP",
+            "TOOL_ANSIBLE",
+            "DOMK_CICD_DEVOPS"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_ANSIBLE",
+          "category": "iac_config",
+          "label_vi": "Ansible",
+          "label_en": "Ansible",
+          "aliases": [
+            "Ansible"
+          ],
+          "related_ids": [
+            "TOOL_TERRAFORM",
+            "TOOL_LINUX",
+            "DOMK_CICD_DEVOPS"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_HELM",
+          "category": "container_tooling",
+          "label_vi": "Helm",
+          "label_en": "Helm",
+          "aliases": [
+            "Helm",
+            "Helm Charts"
+          ],
+          "related_ids": [
+            "TOOL_K8S",
+            "TOOL_ARGOCD"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_ARGOCD",
+          "category": "gitops_cd",
+          "label_vi": "ArgoCD / Flux (GitOps)",
+          "label_en": "ArgoCD",
+          "aliases": [
+            "ArgoCD",
+            "Argo CD",
+            "FluxCD"
+          ],
+          "related_ids": [
+            "TOOL_K8S",
+            "TOOL_HELM",
+            "DOMK_CICD_DEVOPS"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_PROMETHEUS",
+          "category": "observability",
+          "label_vi": "Prometheus",
+          "label_en": "Prometheus",
+          "aliases": [
+            "Prometheus"
+          ],
+          "related_ids": [
+            "TOOL_GRAFANA",
+            "TOOL_K8S",
+            "DOMK_CICD_DEVOPS"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_GRAFANA",
+          "category": "observability",
+          "label_vi": "Grafana",
+          "label_en": "Grafana",
+          "aliases": [
+            "Grafana"
+          ],
+          "related_ids": [
+            "TOOL_PROMETHEUS",
+            "TOOL_ELK_STACK"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_DATADOG",
+          "category": "observability",
+          "label_vi": "Datadog / New Relic / Sentry",
+          "label_en": "Datadog / New Relic / Sentry",
+          "aliases": [
+            "Datadog",
+            "New Relic",
+            "Sentry",
+            "Dynatrace"
+          ],
+          "related_ids": [
+            "TOOL_PROMETHEUS",
+            "TOOL_OPENTELEMETRY"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_OPENTELEMETRY",
+          "category": "observability",
+          "label_vi": "OpenTelemetry / Jaeger",
+          "label_en": "OpenTelemetry",
+          "aliases": [
+            "OpenTelemetry",
+            "OTel",
+            "Jaeger"
+          ],
+          "related_ids": [
+            "TOOL_PROMETHEUS",
+            "TOOL_DATADOG"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_ELK_STACK",
+          "category": "observability",
+          "label_vi": "ELK Stack (Logstash / Kibana)",
+          "label_en": "ELK Stack / Kibana / Logstash",
+          "aliases": [
+            "ELK",
+            "ELK Stack",
+            "Kibana",
+            "Logstash",
+            "Fluentd"
+          ],
+          "related_ids": [
+            "DB_ELASTICSEARCH",
+            "TOOL_GRAFANA"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_NGINX_PROXY",
+          "category": "web_server_proxy",
+          "label_vi": "Nginx / HAProxy / Traefik",
+          "label_en": "Nginx / Reverse Proxy",
+          "aliases": [
+            "Nginx",
+            "HAProxy",
+            "Traefik",
+            "Apache HTTP Server"
+          ],
+          "related_ids": [
+            "TOOL_LINUX",
+            "TOOL_DOCKER"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_WINDOWS_SERVER",
+          "category": "sysadmin_os",
+          "label_vi": "Windows Server / Active Directory Tools",
+          "label_en": "Windows Server",
+          "aliases": [
+            "Windows Server",
+            "Windows",
+            "Window servers",
+            "server Win",
+            "Active Directory"
+          ],
+          "related_ids": [
+            "TOOL_LINUX",
+            "DOMK_SYS_NETWORK"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_NETWORK_APPLIANCE",
+          "category": "network_security_hw",
+          "label_vi": "Thiết bị Mạng & Firewall (Cisco / Fortinet / Palo Alto)",
+          "label_en": "Cisco / Fortinet / Palo Alto / Firewall",
+          "aliases": [
+            "Cisco",
+            "Fortinet",
+            "FortiGate",
+            "Palo Alto",
+            "Aruba",
+            "Firewall",
+            "Router",
+            "Switch",
+            "Wireshark",
+            "Zyxel",
+            "UniFi"
+          ],
+          "related_ids": [
+            "FOUND_NETWORKING",
+            "DOMK_SYS_NETWORK"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_VIRTUALIZATION",
+          "category": "infrastructure",
+          "label_vi": "Ảo hóa & Hạ tầng Máy chủ (VMware / Hyper-V / Proxmox)",
+          "label_en": "VMware / Hyper-V / Proxmox",
+          "aliases": [
+            "VMware",
+            "VMware vSphere",
+            "ESXi",
+            "Hyper-V",
+            "Proxmox",
+            "KVM"
+          ],
+          "related_ids": [
+            "TOOL_WINDOWS_SERVER",
+            "CLD_OPENSTACK"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_AUTOMATION_LOWCODE",
+          "category": "automation",
+          "label_vi": "Tự động hóa Workflow (Power Automate / n8n / Make)",
+          "label_en": "Power Automate / n8n / Make",
+          "aliases": [
+            "Power Automate",
+            "n8n",
+            "Make",
+            "Zapier",
+            "Google Apps Script"
+          ],
+          "related_ids": [
+            "TOOL_OFFICE_BI"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_SECURITY_OPS",
+          "category": "security",
+          "label_vi": "Công cụ Bảo mật (SIEM / Splunk / EDR / Vault / Sentinel)",
+          "label_en": "SIEM / Splunk / EDR / HashiCorp Vault / Sentinel",
+          "aliases": [
+            "SIEM",
+            "Splunk",
+            "EDR",
+            "HashiCorp Vault",
+            "Vault",
+            "AWS Secrets Manager",
+            "Microsoft Sentinel",
+            "Burp Suite",
+            "Nessus"
+          ],
+          "related_ids": [
+            "DOMK_PENTEST_SOC",
+            "DOMK_CLOUD_APP_SEC"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_IAM_SSO",
+          "category": "security_iam",
+          "label_vi": "Quản lý Định danh & SSO (Keycloak / Entra ID / Okta)",
+          "label_en": "Keycloak / Microsoft Entra ID / Okta",
+          "aliases": [
+            "Keycloak",
+            "Microsoft Entra ID",
+            "Entra ID",
+            "Okta",
+            "Auth0"
+          ],
+          "related_ids": [
+            "FOUND_AUTH_WEB"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_COLLAB_CHAT",
+          "category": "collaboration",
+          "label_vi": "Công cụ Giao tiếp & Cộng tác (Slack / Teams / Chatwork)",
+          "label_en": "Slack / Microsoft Teams / Chatwork",
+          "aliases": [
+            "Slack",
+            "Microsoft Teams",
+            "Chatwork",
+            "Zalo"
+          ],
+          "related_ids": [
+            "TOOL_JIRA",
+            "TOOL_CONFLUENCE"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_ZABBIX_MON",
+          "category": "monitoring",
+          "label_vi": "Giám sát Hạ tầng (Zabbix / Nagios / PRTG)",
+          "label_en": "Zabbix / Nagios / PRTG",
+          "aliases": [
+            "Zabbix",
+            "Nagios",
+            "PRTG",
+            "Checkmk"
+          ],
+          "related_ids": [
+            "TOOL_GRAFANA",
+            "TOOL_PROMETHEUS"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_BUILD_PACK",
+          "category": "build_tool",
+          "label_vi": "Công cụ Build & Bundler (Gradle / Maven / Vite / Webpack)",
+          "label_en": "Gradle / Maven / Vite / Webpack",
+          "aliases": [
+            "Gradle",
+            "Maven",
+            "Vite",
+            "Webpack",
+            "CMake"
+          ],
+          "related_ids": [
+            "PL_JAVA",
+            "PL_JAVASCRIPT"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_ANALYTICS_TRACK",
+          "category": "analytics",
+          "label_vi": "Công cụ Đo lường & Analytics (GA4 / GTM / Mixpanel)",
+          "label_en": "GA4 / GTM / Mixpanel",
+          "aliases": [
+            "GA4",
+            "Google Analytics",
+            "GTM",
+            "Google Tag Manager",
+            "Mixpanel",
+            "Firebase Analytics"
+          ],
+          "related_ids": [
+            "DOMK_PRODUCT_MGMT"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_CI_OTHER",
+          "category": "cicd",
+          "label_vi": "CI/CD khác (CircleCI / Bitbucket Pipelines / Bitrise)",
+          "label_en": "CircleCI / Bitbucket Pipelines / Bitrise",
+          "aliases": [
+            "CircleCI",
+            "Circle CI",
+            "Bitbucket Pipelines",
+            "Bitrise",
+            "AWS CodeBuild"
+          ],
+          "related_ids": [
+            "TOOL_GITHUB_ACTIONS",
+            "TOOL_GITLAB_CI",
+            "DOMK_CICD_DEVOPS"
+          ]
+        },
+        {
+          "canonical_id": "TOOL_MACOS",
+          "category": "operating_system",
+          "label_vi": "macOS",
+          "label_en": "macOS",
+          "aliases": [
+            "macOS",
+            "Mac OS"
+          ],
+          "related_ids": [
+            "TOOL_WINDOWS_SERVER",
+            "TOOL_LINUX"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "skills.foundations",
+      "label_vi": "Kiến thức nền tảng",
+      "label_en": "Computer Science & Engineering Foundations",
+      "value_type": "object[]",
+      "allowed_values": null,
+      "value_fields": {
+        "name": "string",
+        "proficiency_raw": "string hoặc null",
+        "version_raw": "string hoặc null",
+        "experience_raw": "string hoặc null"
+      },
+      "definition_vi": "Các nguyên lý khoa học máy tính, tư duy thiết kế phần mềm, kiến trúc hệ thống, giao thức mạng và bảo mật nền tảng.",
+      "taxonomy": [
+        {
+          "canonical_id": "FOUND_DSA",
+          "category": "cs_core",
+          "label_vi": "Cấu trúc dữ liệu & Giải thuật (DSA)",
+          "label_en": "Data Structures & Algorithms",
+          "aliases": [
+            "cấu trúc dữ liệu và giải thuật",
+            "cấu trúc dữ liệu",
+            "giải thuật",
+            "data structures",
+            "algorithms",
+            "DSA"
+          ],
+          "related_ids": [
+            "FOUND_OOP"
+          ]
+        },
+        {
+          "canonical_id": "FOUND_OOP",
+          "category": "software_design",
+          "label_vi": "Lập trình hướng đối tượng (OOP)",
+          "label_en": "Object-Oriented Programming (OOP)",
+          "aliases": [
+            "OOP",
+            "lập trình hướng đối tượng"
+          ],
+          "related_ids": [
+            "FOUND_SOLID",
+            "FOUND_DESIGN_PATTERNS"
+          ]
+        },
+        {
+          "canonical_id": "FOUND_SOLID",
+          "category": "software_design",
+          "label_vi": "Nguyên lý SOLID",
+          "label_en": "SOLID Principles",
+          "aliases": [
+            "SOLID"
+          ],
+          "related_ids": [
+            "FOUND_OOP",
+            "FOUND_CLEAN_CODE"
+          ]
+        },
+        {
+          "canonical_id": "FOUND_CLEAN_CODE",
+          "category": "software_design",
+          "label_vi": "Clean Code & Clean Architecture",
+          "label_en": "Clean Code & Clean Architecture",
+          "aliases": [
+            "clean code",
+            "Clean Architecture",
+            "Dependency Injection"
+          ],
+          "related_ids": [
+            "FOUND_OOP",
+            "FOUND_SOLID",
+            "FOUND_DESIGN_PATTERNS"
+          ]
+        },
+        {
+          "canonical_id": "FOUND_DESIGN_PATTERNS",
+          "category": "software_design",
+          "label_vi": "Design Patterns & Kiến trúc (MVC/MVVM/Repository)",
+          "label_en": "Design Patterns",
+          "aliases": [
+            "design pattern",
+            "Design Patterns",
+            "Repository",
+            "MVC",
+            "MVVM"
+          ],
+          "related_ids": [
+            "FOUND_OOP",
+            "FOUND_SOLID",
+            "FOUND_CLEAN_CODE"
+          ]
+        },
+        {
+          "canonical_id": "FOUND_REST_API",
+          "category": "web_protocols",
+          "label_vi": "REST API / HTTP / GraphQL",
+          "label_en": "REST API / HTTP / GraphQL",
+          "aliases": [
+            "REST API",
+            "RESTful",
+            "HTTP",
+            "GraphQL",
+            "gRPC",
+            "API",
+            "WebSocket",
+            "MQTT",
+            "APIs",
+            "WebSockets",
+            "Web API",
+            "Web Services",
+            "API design",
+            "Webhook",
+            "SOAP",
+            "JSON",
+            "XML",
+            "AJAX"
+          ],
+          "related_ids": [
+            "FOUND_AUTH_WEB"
+          ]
+        },
+        {
+          "canonical_id": "FOUND_MICROSERVICES",
+          "category": "system_architecture",
+          "label_vi": "Kiến trúc Microservices / Distributed System",
+          "label_en": "Microservices & Distributed Architecture",
+          "aliases": [
+            "Microservices",
+            "Microservice",
+            "Distributed System",
+            "Event-driven architecture",
+            "Serverless",
+            "Monolithic",
+            "Event-driven architectures"
+          ],
+          "related_ids": [
+            "DB_KAFKA",
+            "TOOL_DOCKER"
+          ]
+        },
+        {
+          "canonical_id": "FOUND_AUTH_WEB",
+          "category": "security_basics",
+          "label_vi": "Xác thực & Bảo mật API/Web",
+          "label_en": "Auth & Security (JWT/OAuth2/OIDC/OWASP)",
+          "aliases": [
+            "JWT",
+            "OAuth2",
+            "OAuth 2.0",
+            "OIDC",
+            "RBAC",
+            "XSS",
+            "OWASP",
+            "TLS/mTLS",
+            "SSO",
+            "OpenID Connect",
+            "SSL/TLS",
+            "TLS",
+            "Authentication",
+            "IAM"
+          ],
+          "related_ids": [
+            "FOUND_REST_API"
+          ]
+        },
+        {
+          "canonical_id": "FOUND_NETWORKING",
+          "category": "networking_basics",
+          "label_vi": "Mạng máy tính cơ bản (TCP/IP, DNS)",
+          "label_en": "Networking Fundamentals",
+          "aliases": [
+            "TCP/IP",
+            "DNS",
+            "Active Directory",
+            "VLAN",
+            "BGP",
+            "OSPF",
+            "Routing",
+            "Switching",
+            "VPN",
+            "DHCP",
+            "Cisco",
+            "Networking",
+            "LAN/WAN",
+            "WAN",
+            "NAT",
+            "Firewall",
+            "Firewalls",
+            "Mạng máy tính",
+            "MPLS",
+            "VxLAN"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "FOUND_AGILE_SCRUM",
+          "category": "sdlc_process",
+          "label_vi": "Quy trình phần mềm & Agile/Scrum",
+          "label_en": "SDLC / Agile / Scrum",
+          "aliases": [
+            "Agile",
+            "Scrum",
+            "Waterfall",
+            "SDLC",
+            "quy trình phát triển phần mềm",
+            "Pull Request",
+            "Code Review",
+            "Kanban",
+            "Software Development Lifecycle"
+          ],
+          "related_ids": [
+            "TOOL_JIRA",
+            "TOOL_CONFLUENCE",
+            "TOOL_TESTRAIL"
+          ]
+        },
+        {
+          "canonical_id": "FOUND_TESTING_BASICS",
+          "category": "quality_basics",
+          "label_vi": "Nền tảng Kiểm thử (Unit/Integration/Test Case)",
+          "label_en": "Testing Fundamentals",
+          "aliases": [
+            "Unit Test",
+            "kiểm thử đơn vị",
+            "kiểm thử tích hợp",
+            "Integration Testing",
+            "Contract Testing",
+            "test case",
+            "test plan",
+            "Debugging",
+            "Testing"
+          ],
+          "related_ids": [
+            "DOMK_QA_AUTOMATION",
+            "FW_JEST",
+            "FW_JUNIT",
+            "FW_SELENIUM"
+          ]
+        },
+        {
+          "canonical_id": "FOUND_ML_DL",
+          "category": "ai_theory",
+          "label_vi": "Nền tảng Machine Learning & Deep Learning",
+          "label_en": "Machine Learning & Deep Learning Fundamentals",
+          "aliases": [
+            "Machine Learning",
+            "Deep Learning",
+            "Học máy",
+            "Học sâu"
+          ],
+          "related_ids": [
+            "FOUND_NLP_CORE",
+            "FW_PYTORCH",
+            "DOMK_RAG"
+          ]
+        },
+        {
+          "canonical_id": "FOUND_NLP_CORE",
+          "category": "ai_theory",
+          "label_vi": "Nền tảng NLP (Tokenization, Embeddings, Transformers)",
+          "label_en": "Core NLP Concepts",
+          "aliases": [
+            "NLP",
+            "Tokenization",
+            "Embeddings",
+            "Transformers",
+            "Context Window",
+            "Vietnamese NLP"
+          ],
+          "related_ids": [
+            "FOUND_ML_DL",
+            "FW_HF_TRANSFORMERS",
+            "DOMK_RAG"
+          ]
+        },
+        {
+          "canonical_id": "FOUND_SYSTEM_DESIGN",
+          "category": "system_architecture",
+          "label_vi": "Thiết kế hệ thống & Kiến trúc phần mềm",
+          "label_en": "System Design & Software Architecture",
+          "aliases": [
+            "System Design",
+            "Software Architecture",
+            "Scalability",
+            "High Availability",
+            "Caching",
+            "Solution Architecture",
+            "Enterprise Architecture",
+            "System Integration",
+            "Solution Design",
+            "Load Balancing",
+            "Micro-frontend",
+            "DDD",
+            "Domain-Driven Design",
+            "CQRS"
+          ],
+          "related_ids": [
+            "FOUND_MICROSERVICES",
+            "FOUND_DESIGN_PATTERNS"
+          ]
+        },
+        {
+          "canonical_id": "FOUND_SECURITY_STANDARDS",
+          "category": "security_compliance",
+          "label_vi": "Tiêu chuẩn Bảo mật & Tuân thủ (OWASP Top 10 / ISO 27001 / PCI-DSS)",
+          "label_en": "Security Standards & Compliance",
+          "aliases": [
+            "OWASP Top 10",
+            "ISO 27001",
+            "PCI-DSS",
+            "GDPR",
+            "SOC 2",
+            "HIPAA",
+            "NIST"
+          ],
+          "related_ids": [
+            "FOUND_AUTH_WEB",
+            "DOMK_PENTEST_SOC"
+          ]
+        },
+        {
+          "canonical_id": "FOUND_BA_MODELING",
+          "category": "business_analysis",
+          "label_vi": "Phân tích nghiệp vụ & Mô hình hóa (BPMN / UML / User Stories)",
+          "label_en": "Business Analysis & Modeling",
+          "aliases": [
+            "Business Analysis",
+            "BPMN",
+            "UML",
+            "User Stories",
+            "BRD",
+            "SRS",
+            "Use Case",
+            "User Story"
+          ],
+          "related_ids": [
+            "FOUND_AGILE_SCRUM",
+            "SPEC_PRODUCT_BA_PM"
+          ]
+        },
+        {
+          "canonical_id": "FOUND_UI_UX_DESIGN",
+          "category": "product_design",
+          "label_vi": "Thiết kế UI/UX & Wireframe",
+          "label_en": "UI/UX Design & Prototyping",
+          "aliases": [
+            "UI/UX",
+            "UI/UX Design",
+            "Wireframe",
+            "Prototyping",
+            "Design System",
+            "Design Systems",
+            "Responsive Design",
+            "Responsive Web Design",
+            "Typography",
+            "Layout",
+            "Bố cục",
+            "Màu sắc"
+          ],
+          "related_ids": [
+            "TOOL_FIGMA",
+            "FW_TAILWIND"
+          ]
+        },
+        {
+          "canonical_id": "FOUND_MATH_STATS",
+          "category": "cs_math",
+          "label_vi": "Toán học, Xác suất & Thống kê",
+          "label_en": "Mathematics, Probability & Statistics",
+          "aliases": [
+            "Statistics",
+            "Probability",
+            "Linear Algebra",
+            "Thống kê",
+            "Xác suất thống kê"
+          ],
+          "related_ids": [
+            "FOUND_ML_DL",
+            "DOMK_DATA_ANALYTICS_GOV"
+          ]
+        },
+        {
+          "canonical_id": "FOUND_OS_CONCURRENCY",
+          "category": "systems",
+          "label_vi": "Hệ điều hành, Quản lý Bộ nhớ & Đa luồng",
+          "label_en": "OS Internals, Memory Management & Concurrency",
+          "aliases": [
+            "Memory management",
+            "Operating system internals",
+            "Asynchronous programming",
+            "Multi-threading",
+            "Concurrency"
+          ],
+          "related_ids": [
+            "FOUND_DSA",
+            "FOUND_SYSTEM_DESIGN"
+          ]
+        },
+        {
+          "canonical_id": "FOUND_DATA_MODELING",
+          "category": "database_design",
+          "label_vi": "Mô hình hóa & Thiết kế Cơ sở dữ liệu (Data Modeling)",
+          "label_en": "Data Modeling & Database Design",
+          "aliases": [
+            "Data modeling",
+            "Database design",
+            "Schema design",
+            "ERD"
+          ],
+          "related_ids": [
+            "FOUND_SYSTEM_DESIGN",
+            "DOMK_DATA_ENG_ETL"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "skills.domain_knowledge",
+      "label_vi": "Kiến thức chuyên môn",
+      "label_en": "Specialized Technical Domain Knowledge",
+      "value_type": "object[]",
+      "allowed_values": null,
+      "value_fields": {
+        "name": "string",
+        "proficiency_raw": "string hoặc null",
+        "version_raw": "string hoặc null",
+        "experience_raw": "string hoặc null"
+      },
+      "definition_vi": "Các kỹ thuật, quy trình và kiến thức ứng dụng chuyên sâu theo từng mảng nghề IT (RAG/LLM, CI/CD, Testing, Security, ERP/CRM, Machine Vision...).",
+      "taxonomy": [
+        {
+          "canonical_id": "DOMK_RAG",
+          "category": "genai_llm",
+          "label_vi": "RAG (Retrieval-Augmented Generation)",
+          "label_en": "RAG",
+          "aliases": [
+            "RAG",
+            "Retrieval-Augmented Generation",
+            "Document ingestion",
+            "Chunking",
+            "Re-ranking"
+          ],
+          "related_ids": [
+            "FW_LANGCHAIN",
+            "FW_LANGGRAPH",
+            "FW_LLAMAINDEX",
+            "DB_FAISS",
+            "DB_MILVUS",
+            "DB_QDRANT",
+            "DOMK_AI_AGENT"
+          ]
+        },
+        {
+          "canonical_id": "DOMK_AI_AGENT",
+          "category": "genai_llm",
+          "label_vi": "AI Agent / Tool Calling / MCP",
+          "label_en": "AI Agents & MCP",
+          "aliases": [
+            "AI Agent",
+            "AI Agents",
+            "Agentic workflows",
+            "Tool Calling",
+            "MCP"
+          ],
+          "related_ids": [
+            "DOMK_RAG",
+            "DOMK_PROMPT_ENG"
+          ]
+        },
+        {
+          "canonical_id": "DOMK_PROMPT_ENG",
+          "category": "genai_llm",
+          "label_vi": "Prompt Engineering",
+          "label_en": "Prompt Engineering",
+          "aliases": [
+            "Prompt Engineering",
+            "Viết prompt",
+            "Prompting"
+          ],
+          "related_ids": [
+            "DOMK_AI_AGENT",
+            "DOMK_RAG"
+          ]
+        },
+        {
+          "canonical_id": "DOMK_FINETUNE",
+          "category": "genai_llm",
+          "label_vi": "Fine-tuning LLM (LoRA/QLoRA)",
+          "label_en": "LLM Fine-tuning",
+          "aliases": [
+            "Fine-tuning",
+            "LoRA",
+            "QLoRA",
+            "Unsloth"
+          ],
+          "related_ids": [
+            "FW_HF_TRANSFORMERS",
+            "FW_PYTORCH"
+          ]
+        },
+        {
+          "canonical_id": "DOMK_GENAI_EVAL",
+          "category": "genai_llm",
+          "label_vi": "Đánh giá GenAI (RAGAS / LLM-as-a-judge / Hallucination)",
+          "label_en": "GenAI Evaluation",
+          "aliases": [
+            "RAGAS",
+            "LLM-as-a-judge",
+            "Hallucination detection",
+            "Model Evaluation",
+            "DeepEval",
+            "TruLens"
+          ],
+          "related_ids": [
+            "DOMK_RAG"
+          ]
+        },
+        {
+          "canonical_id": "DOMK_CV_OCR",
+          "category": "ai_vision",
+          "label_vi": "Computer Vision / VLM / OCR / Machine Vision",
+          "label_en": "Computer Vision / VLM / OCR",
+          "aliases": [
+            "Computer Vision",
+            "VLM",
+            "OCR",
+            "Machine Vision",
+            "Xử lý ảnh"
+          ],
+          "related_ids": [
+            "FW_PYTORCH"
+          ]
+        },
+        {
+          "canonical_id": "DOMK_CICD_DEVOPS",
+          "category": "devops",
+          "label_vi": "CI/CD & DevOps",
+          "label_en": "CI/CD & DevOps",
+          "aliases": [
+            "CI/CD",
+            "DevOps",
+            "Automated testing pipeline",
+            "Quality gate",
+            "Infrastructure as Code",
+            "IaC",
+            "Observability",
+            "SRE",
+            "GitOps",
+            "Monitoring",
+            "Infrastructure as Code (IaC)",
+            "Workflow Automation",
+            "Disaster Recovery",
+            "Backup"
+          ],
+          "related_ids": [
+            "TOOL_DOCKER",
+            "TOOL_K8S",
+            "TOOL_GITHUB_ACTIONS",
+            "TOOL_GITLAB_CI",
+            "TOOL_JENKINS"
+          ]
+        },
+        {
+          "canonical_id": "DOMK_QA_AUTOMATION",
+          "category": "qa",
+          "label_vi": "Kiểm thử tự động / Hiệu năng / Bảo mật",
+          "label_en": "Automation / Performance / Security Testing",
+          "aliases": [
+            "Automation Testing",
+            "Manual Testing",
+            "Performance Testing",
+            "Security Testing",
+            "Load Testing",
+            "API Testing",
+            "UAT",
+            "Regression Testing",
+            "Functional Testing",
+            "QA QC",
+            "QA/QC"
+          ],
+          "related_ids": [
+            "FW_JEST",
+            "FW_JUNIT",
+            "FW_SELENIUM",
+            "FW_PLAYWRIGHT",
+            "FOUND_TESTING_BASICS"
+          ]
+        },
+        {
+          "canonical_id": "DOMK_PENTEST_SOC",
+          "category": "security",
+          "label_vi": "Pentest / Red Team / SOC / SIEM",
+          "label_en": "Penetration Testing / SOC / SIEM",
+          "aliases": [
+            "Penetration Testing",
+            "Pentest",
+            "Red Team",
+            "SIEM",
+            "SOC",
+            "Firewall"
+          ],
+          "related_ids": [
+            "FOUND_AUTH_WEB"
+          ]
+        },
+        {
+          "canonical_id": "DOMK_ERP_CRM",
+          "category": "enterprise_apps",
+          "label_vi": "Triển khai ERP / CRM (Odoo, Salesforce)",
+          "label_en": "ERP / CRM Implementation",
+          "aliases": [
+            "ERP",
+            "CRM",
+            "Odoo",
+            "Salesforce",
+            "SAP"
+          ],
+          "related_ids": [
+            "DOM_ENTERPRISE_ERP"
+          ]
+        },
+        {
+          "canonical_id": "DOMK_EMBEDDED_RTOS",
+          "category": "embedded_iot",
+          "label_vi": "Nhúng, Firmware, RTOS & Tự động hóa (PLC/HMI)",
+          "label_en": "Embedded Linux / Firmware / RTOS / PLC",
+          "aliases": [
+            "Embedded Linux",
+            "FreeRTOS",
+            "RTOS",
+            "BSP",
+            "Linux kernel",
+            "Firmware",
+            "PLC",
+            "HMI"
+          ],
+          "related_ids": [
+            "PL_C",
+            "PL_CPP",
+            "TOOL_LINUX",
+            "SPEC_EMBEDDED_IOT"
+          ]
+        },
+        {
+          "canonical_id": "DOMK_SYS_NETWORK",
+          "category": "infra_network",
+          "label_vi": "Quản trị Hạ tầng Mạng & Hệ thống (TCP/IP / AD)",
+          "label_en": "IT Infrastructure & Network Administration",
+          "aliases": [
+            "IT Infrastructure",
+            "Network Administration",
+            "Quản trị hệ thống",
+            "Active Directory",
+            "TCP/IP",
+            "Virtualization",
+            "Server",
+            "Máy chủ"
+          ],
+          "related_ids": [
+            "TOOL_LINUX",
+            "SPEC_NETWORK",
+            "SPEC_DEVOPS_CLOUD"
+          ]
+        },
+        {
+          "canonical_id": "DOMK_DATA_ENG_ETL",
+          "category": "data_engineering",
+          "label_vi": "Kỹ thuật Dữ liệu & ETL/ELT Pipeline",
+          "label_en": "Data Engineering & ETL/ELT",
+          "aliases": [
+            "ETL",
+            "ELT",
+            "Data Pipeline",
+            "Data Integration",
+            "Data Modeling",
+            "Data Engineering"
+          ],
+          "related_ids": [
+            "DB_DATA_WAREHOUSE",
+            "FW_AIRFLOW",
+            "FW_SPARK",
+            "SPEC_DATA"
+          ]
+        },
+        {
+          "canonical_id": "DOMK_MLOPS_LLMOPS",
+          "category": "ai_engineering",
+          "label_vi": "MLOps / LLMOps & Triển khai Mô hình",
+          "label_en": "MLOps & LLMOps",
+          "aliases": [
+            "MLOps",
+            "LLMOps",
+            "Model Serving",
+            "Model Deployment",
+            "Feature Store"
+          ],
+          "related_ids": [
+            "FOUND_ML_DL",
+            "DOMK_CICD_DEVOPS",
+            "TOOL_K8S"
+          ]
+        },
+        {
+          "canonical_id": "DOMK_GENAI_LLM",
+          "category": "ai_genai",
+          "label_vi": "Trí tuệ nhân tạo tạo sinh & LLM (Generative AI)",
+          "label_en": "Generative AI & LLMs",
+          "aliases": [
+            "Generative AI",
+            "GenAI",
+            "LLM",
+            "LLMs",
+            "Large Language Models",
+            "AI"
+          ],
+          "related_ids": [
+            "DOMK_RAG",
+            "DOMK_AI_AGENT",
+            "DOMK_PROMPT_ENG"
+          ]
+        },
+        {
+          "canonical_id": "DOMK_CLOUD_APP_SEC",
+          "category": "security",
+          "label_vi": "Bảo mật Ứng dụng, Cloud & DevSecOps",
+          "label_en": "Cloud Security, AppSec & DevSecOps",
+          "aliases": [
+            "Cloud Security",
+            "Cybersecurity",
+            "DevSecOps",
+            "Application Security",
+            "Information Security",
+            "Vulnerability Management",
+            "Incident Response",
+            "Network Security"
+          ],
+          "related_ids": [
+            "DOMK_PENTEST_SOC",
+            "FOUND_SECURITY_STANDARDS"
+          ]
+        },
+        {
+          "canonical_id": "DOMK_IT_PM_GOV",
+          "category": "management",
+          "label_vi": "Quản lý Dự án IT, Rủi ro & Quản trị CNTT",
+          "label_en": "IT Project Management, Risk & Governance",
+          "aliases": [
+            "Project Management",
+            "Quản lý dự án",
+            "Risk Management",
+            "Change Management",
+            "IT Governance"
+          ],
+          "related_ids": [
+            "FOUND_AGILE_SCRUM",
+            "PCERT_PMP",
+            "PCERT_ITIL"
+          ]
+        },
+        {
+          "canonical_id": "DOMK_PRODUCT_MGMT",
+          "category": "product",
+          "label_vi": "Quản trị Sản phẩm (Product Management)",
+          "label_en": "Product Management & Experimentation",
+          "aliases": [
+            "Product Management",
+            "Product Strategy",
+            "A/B Testing",
+            "Product Roadmap"
+          ],
+          "related_ids": [
+            "SPEC_PRODUCT_BA_PM",
+            "FOUND_BA_MODELING"
+          ]
+        },
+        {
+          "canonical_id": "DOMK_DATA_ANALYTICS_GOV",
+          "category": "data",
+          "label_vi": "Phân tích & Quản trị Dữ liệu (Data Analytics / Governance)",
+          "label_en": "Data Analysis, Governance & Quality",
+          "aliases": [
+            "Data Analysis",
+            "Phân tích dữ liệu",
+            "Data Analytics",
+            "Data Science",
+            "Data Governance",
+            "Data Quality"
+          ],
+          "related_ids": [
+            "DOMK_DATA_ENG_ETL",
+            "FOUND_MATH_STATS"
+          ]
+        },
+        {
+          "canonical_id": "DOMK_GRAPHIC_VIDEO",
+          "category": "design_media",
+          "label_vi": "Thiết kế Đồ họa, Dựng Video & Motion Graphics",
+          "label_en": "Graphic Design, Video Editing & Motion Graphics",
+          "aliases": [
+            "Thiết kế đồ họa",
+            "Video Editing",
+            "Chỉnh sửa video",
+            "Motion Graphics",
+            "Key Visual",
+            "Brand Guideline"
+          ],
+          "related_ids": [
+            "TOOL_ADOBE",
+            "TOOL_VIDEO_EDIT",
+            "SPEC_GRAPHIC_MEDIA"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "skills.version_constraints",
+      "label_vi": "Ràng buộc phiên bản công nghệ",
+      "label_en": "Technology Version Constraints",
+      "value_type": "object[]",
+      "allowed_values": null,
+      "value_fields": {
+        "name": "string",
+        "version_raw": "string",
+        "version_comparison": "string hoặc null"
+      },
+      "definition_vi": "Các ràng buộc phiên bản cụ thể gắn liền với ngôn ngữ hoặc framework (ví dụ Java 17+, .NET 7/8).",
+      "taxonomy": []
+    }
+  ]
+}

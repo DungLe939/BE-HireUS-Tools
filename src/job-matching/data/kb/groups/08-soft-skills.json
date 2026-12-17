@@ -1,0 +1,252 @@
+{
+  "group_number": 8,
+  "group_key": "soft_skill",
+  "title_vi": "Kỹ năng mềm",
+  "title_en": "Soft Skills",
+  "purpose_vi": "Bóc tách các kỹ năng mềm và phẩm chất làm việc (giao tiếp, phối hợp nhóm, tư duy logic, tinh thần chủ động/trách nhiệm) và tách bạch rành mạch với kỹ năng quản lý/lãnh đạo (soft_skills.leadership).",
+  "scoring_role": "requirement",
+  "features": [
+    {
+      "key": "soft_skills.core",
+      "label_vi": "Kỹ năng/phẩm chất phối hợp",
+      "label_en": "Core Soft Skills & Mindset",
+      "value_type": "string[]",
+      "allowed_values": null,
+      "value_fields": null,
+      "definition_vi": "Các kỹ năng giao tiếp, làm việc nhóm, tư duy phân tích/giải quyết vấn đề, quản lý thời gian và thái độ/phẩm chất nghề nghiệp được nêu trong JD.",
+      "taxonomy": [
+        {
+          "canonical_id": "SOFT_COMMUNICATION",
+          "category": "interpersonal",
+          "label_vi": "Giao tiếp & Trình bày",
+          "label_en": "Communication & Presentation",
+          "aliases": [
+            "Giao tiếp tốt",
+            "Giao tiếp",
+            "Communication",
+            "Thuyết trình",
+            "Đàm phán",
+            "Giao tiếp rõ ràng",
+            "Thuyết phục",
+            "Negotiation",
+            "Presentation",
+            "Presentation skills",
+            "Trình bày giải pháp"
+          ],
+          "related_ids": [
+            "SOFT_TEAMWORK"
+          ]
+        },
+        {
+          "canonical_id": "SOFT_TEAMWORK",
+          "category": "interpersonal",
+          "label_vi": "Làm việc nhóm & Phối hợp liên phòng ban",
+          "label_en": "Teamwork & Cross-team Collaboration",
+          "aliases": [
+            "Làm việc nhóm",
+            "Teamwork",
+            "Phối hợp tốt",
+            "Collaborate",
+            "Làm việc độc lập",
+            "Làm việc độc lập và theo nhóm",
+            "Work independently",
+            "Ability to work independently",
+            "Khả năng làm việc độc lập",
+            "Làm việc độc lập tốt"
+          ],
+          "related_ids": [
+            "SOFT_COMMUNICATION"
+          ]
+        },
+        {
+          "canonical_id": "SOFT_PROBLEM_SOLVING",
+          "category": "cognitive",
+          "label_vi": "Tư duy logic & Giải quyết vấn đề",
+          "label_en": "Logical Thinking & Problem Solving",
+          "aliases": [
+            "Tư duy logic",
+            "Giải quyết vấn đề",
+            "Logical thinking",
+            "Problem-solving",
+            "Khả năng phân tích",
+            "Phân tích",
+            "Tư duy phân tích",
+            "Analytical",
+            "Tư duy hệ thống"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "SOFT_OWNERSHIP_PROACTIVE",
+          "category": "work_ethic",
+          "label_vi": "Chủ động, Trách nhiệm & Ownership",
+          "label_en": "Proactiveness, Responsibility & Ownership",
+          "aliases": [
+            "Chủ động",
+            "Trách nhiệm",
+            "Ownership",
+            "Proactive",
+            "Bias for action"
+          ],
+          "related_ids": [
+            "SOFT_GROWTH_MINDSET"
+          ]
+        },
+        {
+          "canonical_id": "SOFT_GROWTH_MINDSET",
+          "category": "work_ethic",
+          "label_vi": "Ham học hỏi & Tư duy phát triển",
+          "label_en": "Willingness to Learn & Growth Mindset",
+          "aliases": [
+            "Ham học hỏi",
+            "Tinh thần học hỏi cao",
+            "Chủ động tự học",
+            "Growth mindset",
+            "Willingness to learn"
+          ],
+          "related_ids": [
+            "SOFT_OWNERSHIP_PROACTIVE"
+          ]
+        },
+        {
+          "canonical_id": "SOFT_ATTENTION_PRESSURE",
+          "category": "work_ethic",
+          "label_vi": "Cẩn thận, Tỉ mỉ, Quản lý thời gian & Chịu áp lực",
+          "label_en": "Attention to Detail, Time Management & Resilience",
+          "aliases": [
+            "Cẩn thận",
+            "Tỉ mỉ",
+            "Chi tiết",
+            "Meticulous",
+            "Time management",
+            "Quản lý thời gian",
+            "Chịu áp lực cao",
+            "Đúng deadline",
+            "Đảm bảo tiến độ công việc",
+            "Đáp ứng deadline",
+            "Chịu được áp lực công việc",
+            "Làm việc dưới áp lực cao"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "SOFT_STAKEHOLDER",
+          "category": "interpersonal",
+          "label_vi": "Quản lý & Phối hợp các bên liên quan (Stakeholders)",
+          "label_en": "Stakeholder Management & Alignment",
+          "aliases": [
+            "Stakeholder Management",
+            "Stakeholders",
+            "Làm việc với khách hàng",
+            "Client-facing"
+          ],
+          "related_ids": [
+            "SOFT_COMMUNICATION",
+            "SOFT_TEAMWORK"
+          ]
+        },
+        {
+          "canonical_id": "SOFT_CREATIVITY",
+          "category": "cognitive",
+          "label_vi": "Tư duy sáng tạo & Thẩm mỹ",
+          "label_en": "Creativity & Aesthetic Mindset",
+          "aliases": [
+            "Sáng tạo",
+            "Tư duy sáng tạo",
+            "Creative thinking",
+            "Tư duy thẩm mỹ",
+            "Tư duy thẩm mỹ tốt"
+          ],
+          "related_ids": [
+            "FOUND_UI_UX_DESIGN",
+            "DOMK_GRAPHIC_VIDEO"
+          ]
+        },
+        {
+          "canonical_id": "SOFT_WORK_ETHIC",
+          "category": "work_ethic",
+          "label_vi": "Trung thực, Chăm chỉ & Đạo đức nghề nghiệp",
+          "label_en": "Integrity, Diligence & Work Ethic",
+          "aliases": [
+            "Trung thực",
+            "Chính trực",
+            "Integrity",
+            "Chăm chỉ",
+            "Chịu khó",
+            "Nhanh nhẹn",
+            "Năng động",
+            "Kiên trì"
+          ],
+          "related_ids": [
+            "SOFT_OWNERSHIP_PROACTIVE"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "soft_skills.leadership",
+      "label_vi": "Kỹ năng quản lý/lãnh đạo",
+      "label_en": "Leadership & Management Skills",
+      "value_type": "string[]",
+      "allowed_values": null,
+      "value_fields": null,
+      "definition_vi": "Kỹ năng lãnh đạo, quản lý đội nhóm, giao việc, điều phối nhiều nhóm và ra quyết định quản trị.",
+      "taxonomy": [
+        {
+          "canonical_id": "LEAD_TEAM_MGMT",
+          "category": "people_leadership",
+          "label_vi": "Lãnh đạo & Quản lý đội nhóm",
+          "label_en": "Team Leadership & Management",
+          "aliases": [
+            "Lãnh đạo",
+            "Quản lý đội nhóm",
+            "Team Management",
+            "Project Management",
+            "Quản lý dự án",
+            "Leadership",
+            "Dẫn dắt",
+            "Team building",
+            "Technical lead"
+          ],
+          "related_ids": [
+            "LEAD_DELEGATION",
+            "LEAD_MENTORING"
+          ]
+        },
+        {
+          "canonical_id": "LEAD_DELEGATION",
+          "category": "operational_leadership",
+          "label_vi": "Giao việc, Kiểm soát kết quả & Điều phối đa nhóm",
+          "label_en": "Delegation & Cross-team Coordination",
+          "aliases": [
+            "Giao việc",
+            "Kiểm soát kết quả",
+            "Điều phối nhiều nhóm",
+            "Phân bổ nguồn lực"
+          ],
+          "related_ids": [
+            "LEAD_TEAM_MGMT"
+          ]
+        },
+        {
+          "canonical_id": "LEAD_MENTORING",
+          "category": "people_leadership",
+          "label_vi": "Hướng dẫn, Mentoring & Coaching đội ngũ",
+          "label_en": "Mentoring, Coaching & Technical Guidance",
+          "aliases": [
+            "Mentoring",
+            "Coaching",
+            "Technical Mentoring",
+            "Hướng dẫn thành viên",
+            "Đào tạo nhân sự",
+            "Đào tạo",
+            "Kỹ năng đào tạo"
+          ],
+          "related_ids": [
+            "LEAD_TEAM_MGMT"
+          ]
+        }
+      ]
+    }
+  ]
+}
