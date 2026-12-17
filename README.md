@@ -2,6 +2,14 @@
 
 Backend nền tảng của HireUS Tools, khởi tạo bằng NestJS 12 với TypeScript, CommonJS và Jest.
 
+## Job Tracking
+
+[Công cụ Job Tracking](tools/job-tracking/README.md) chạy độc lập với NestJS. Bạn có thể tìm tin từ TopCV và ITviec, lọc theo hạn ứng tuyển và xem các vị trí của từng nhà tuyển dụng.
+
+![Danh sách và chi tiết tin tuyển dụng với dữ liệu minh họa](tools/job-tracking/screenshots/jobs.png)
+
+[Xem bộ ảnh demo và hướng dẫn chạy](tools/job-tracking/README.md#demo)
+
 ## Chạy ứng dụng
 
 ```bash
