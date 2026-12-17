@@ -37,14 +37,16 @@ Email và mật khẩu được quản lý trong Supabase Auth.
 
 ### 2.2. `job_sources`
 
-Mỗi dòng là một nguồn của nhà tuyển dụng; Các nguồn Facebook, LinkedIn và TopCV được lưu riêng.
+Ràng buộc `job_sources_platform_url_check` kiểm tra tên miền URL theo nền tảng. Với cơ sở dữ liệu đã khởi tạo, áp dụng đoạn `ALTER TABLE public.job_sources` trong [SQL khởi tạo](../migrations/001_core_job_tracking_vmi_bank.sql) để bổ sung ITviec vào danh sách nền tảng hợp lệ và kiểm tra tên miền của cả dữ liệu hiện có.
+
+Mỗi dòng là một nguồn của nhà tuyển dụng. Facebook và LinkedIn hỗ trợ theo dõi cá nhân theo PA02. Tin nhập từ TopCV và ITviec cũng được lưu trong kho tin chung.
 
 | Thuộc tính | Kiểu dữ liệu | Ràng buộc / Mặc định | Nội dung |
 |---|---|---|---|
 | `id` | UUID | PK, `gen_random_uuid()` | Mã nguồn |
 | `name` | VARCHAR(255) | NN | Nhà tuyển dụng / nhà đăng tin |
-| `source` | VARCHAR(20) | NN, CHECK | `facebook`, `linkedin`, `TopCV` |
-| `url` | TEXT | NN, UQ | URL nguồn đã chuẩn hóa |
+| `source` | VARCHAR(20) | NN, CHECK | `facebook`, `linkedin`, `TopCV`, `ITviec` |
+| `url` | TEXT | NN, UQ, CHECK | URL HTTP(S) đã chuẩn hóa, có tên miền phù hợp với nền tảng |
 | `access_status` | VARCHAR(20) | NN, CHECK, `'unknown'` | `unknown`, `accessible`, `inaccessible` |
 
 ### 2.3. `job_opportunities`
@@ -59,9 +61,12 @@ Mỗi dòng là một bài nguồn, gồm nội dung gốc và dữ liệu tríc
 | `title` | VARCHAR(500) | | Tiêu đề |
 | `raw_content` | TEXT | NN | Nội dung tại thời điểm thu thập |
 | `locations` | JSONB | CHECK: JSON array | Danh sách địa điểm |
-| `requirements` | TEXT | | Yêu cầu công việc |
+| `requirements` | TEXT | | Yêu cầu ứng viên nguyên văn |
 | `deadline_at` | TIMESTAMPTZ | | Mốc bắt đầu hết hạn |
 | `published_at` | TIMESTAMPTZ | | Thời điểm đăng |
+| `required_skills` | TEXT[] | | Kỹ năng được nêu rõ là bắt buộc |
+| `min_experience_months` | INTEGER | CHECK: không âm | Kinh nghiệm tối thiểu theo tháng. Dùng `0` khi tin ghi rõ không yêu cầu kinh nghiệm |
+| `education_requirement` | TEXT | | Yêu cầu học vấn được nêu trong tin |
 
 Tên nhà tuyển dụng lấy từ `job_sources.name` qua `source_id`. Khi truy vấn PostgREST với `select=status`, hàm `public.status(public.job_opportunities)` tính trạng thái tại thời điểm bắt đầu câu lệnh. Hạn trong tương lai trả về `active`. Hạn đã tới hoặc `deadline_at` bằng NULL trả về `expired`. Vai trò `authenticated` và `service_role` được cấp quyền gọi hàm.
 
