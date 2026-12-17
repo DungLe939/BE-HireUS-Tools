@@ -37,7 +37,7 @@ Email và mật khẩu được quản lý trong Supabase Auth.
 
 ### 2.2. `job_sources`
 
-Ràng buộc `job_sources_platform_url_check` kiểm tra tên miền URL theo nền tảng. Với cơ sở dữ liệu đã khởi tạo, áp dụng đoạn `ALTER TABLE public.job_sources` trong [SQL khởi tạo](./SUPABASE_CREATION.sql) để bổ sung ITviec vào danh sách nền tảng hợp lệ và kiểm tra tên miền của cả dữ liệu hiện có.
+Ràng buộc `job_sources_platform_url_check` kiểm tra tên miền URL theo nền tảng. Với cơ sở dữ liệu đã khởi tạo, áp dụng đoạn `ALTER TABLE public.job_sources` trong [SQL khởi tạo](../migrations/001_core_job_tracking_vmi_bank.sql) để bổ sung ITviec vào danh sách nền tảng hợp lệ và kiểm tra tên miền của cả dữ liệu hiện có.
 
 Mỗi dòng là một nguồn của nhà tuyển dụng. Facebook và LinkedIn hỗ trợ theo dõi cá nhân theo PA02. Tin nhập từ TopCV và ITviec cũng được lưu trong kho tin chung.
 
