@@ -6,7 +6,6 @@ import {
   HttpStatus,
   Param,
   ParseUUIDPipe,
-  Patch,
   Post,
   Query,
   UploadedFile,
@@ -24,7 +23,6 @@ import {
 } from '../auth/current-user.decorator';
 import { SupabaseAuthGuard } from '../auth/supabase-auth.guard';
 import {
-  ConfirmAnalysisDto,
   CreateAnalysisDto,
   GenerateSkillGapDto,
   ListAnalysesQueryDto,
@@ -71,7 +69,7 @@ export class JobMatchingController {
     return this.jobMatchingService.listUploadedCvs(user.id);
   }
 
-  // Khởi tạo phiên đối chiếu CV-JD và bóc tách song song (chưa chấm điểm theo UC-JM-02).
+  // Khởi tạo phiên đối chiếu CV-JD, bóc tách song song, kiểm tra lệch chuyên môn (BR-JM-01) và chấm điểm thẳng BigInt.
   @Post('analyses')
   @UseInterceptors(
     FileFieldsInterceptor(
@@ -114,17 +112,7 @@ export class JobMatchingController {
     return this.jobMatchingService.getAnalysisDetail(user.id, id);
   }
 
-  // Cổng xác nhận bắt buộc trước khi đối chiếu bằng chứng CV và chấm điểm BigInt (UC-JM-02).
-  @Patch('analyses/:id/confirm')
-  confirmAnalysis(
-    @CurrentUser() user: AuthenticatedUser,
-    @Param('id', ParseUUIDPipe) id: string,
-    @Body() dto: ConfirmAnalysisDto,
-  ) {
-    return this.jobMatchingService.confirmAndScoreAnalysis(user.id, id, dto);
-  }
-
-  // Thử lại bước đang lỗi ('extraction_failed' hoặc 'matching_failed') theo FR-JM-30.
+  // Thử lại bước đang lỗi ('extraction_failed' hoặc 'matching_failed') và hoàn tất chấm điểm theo FR-JM-30.
   @Post('analyses/:id/retry')
   @HttpCode(HttpStatus.OK)
   retryAnalysis(

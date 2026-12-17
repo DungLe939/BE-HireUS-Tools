@@ -6,7 +6,7 @@ Docs-HireUS-Tools; this directory is for the technical HTTP interface maintained
 
 Currently defined contracts:
 
-- [job-matching.openapi.yaml](job-matching.openapi.yaml): OpenAPI 3.0.3 contract for the Job Matching & Skill Gap endpoints (`UC-JM-01`..`UC-JM-04`). Swagger/OpenAPI runtime dependencies are still not installed in the NestJS app. Do not add placeholder endpoints, DTOs, or schemas beyond approved requirements.
+- [job-matching.openapi.yaml](job-matching.openapi.yaml): OpenAPI 3.0.3 contract (`v0.2.0`) for the Job Matching & Skill Gap endpoints (`UC-JM-01`, `UC-JM-03`, `UC-JM-04`, aligned with the 17/12/2026 decision removing the `UC-JM-02` confirmation step while keeping `BR-JM-01` incompatible-domain stop). Swagger/OpenAPI runtime dependencies are still not installed in the NestJS app. Do not add placeholder endpoints, DTOs, or schemas beyond approved requirements.
 
 For each approved contract change:
 

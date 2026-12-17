@@ -209,32 +209,13 @@ export interface SaveExtractionOutputParams {
   jdSpecialization: string | null;
   alignmentStatus: AlignmentStatus;
   alignmentExplanation: string | null;
-  status: 'awaiting_confirmation' | 'incompatible_domain' | 'extraction_failed';
+  status: 'matching' | 'incompatible_domain' | 'extraction_failed';
   requirements: ExtractionRequirementInput[];
-}
-
-export interface RequirementEditInput {
-  requirementId: string;
-  displayLabel?: string;
-  importance?: ImportanceLevel;
-  removed?: boolean;
 }
 
 export interface AlignmentEvaluationOutput {
   alignmentStatus: AlignmentStatus;
   alignmentExplanation: string | null;
-}
-
-export interface BeginConfirmationParams {
-  analysisId: string;
-  userId: string;
-  cvSpecialization?: string | null;
-  jdSpecialization?: string | null;
-  requirementEdits?: RequirementEditInput[];
-  evaluateAlignment: (
-    cvSpecialization: string | null,
-    jdSpecialization: string | null,
-  ) => AlignmentEvaluationOutput;
 }
 
 export interface ConditionMatchOutcomeInput {
@@ -749,9 +730,12 @@ export class JobMatchingRepository {
     });
   }
 
-  // Lưu kết quả bóc tách CV/JD, cập nhật trạng thái tương thích chuyên môn và ghi danh sách yêu cầu + điều kiện con.
-  async saveExtractionOutput(input: SaveExtractionOutputParams): Promise<void> {
-    await this.databaseService.transaction(async (client) => {
+  // Lưu kết quả bóc tách CV/JD, cập nhật trạng thái tương thích chuyên môn, ghi yêu cầu + điều kiện con và trả về chi tiết phiên.
+  // Nếu chuyên môn tương thích (`input.status === 'matching'`), máy chủ tự chốt luôn `confirmed_revision`/`confirmed_at` để đi thẳng bước chấm điểm.
+  async saveExtractionOutput(
+    input: SaveExtractionOutputParams,
+  ): Promise<AnalysisDetailInternal> {
+    return this.databaseService.transaction(async (client) => {
       const lockRes = await client.query<{
         id: string;
         cv_snapshot_id: string;
@@ -804,20 +788,40 @@ export class JobMatchingRepository {
         ],
       );
 
-      await client.query(
-        `UPDATE public.matching_analyses
-         SET alignment_status = $1,
-             alignment_explanation = $2,
-             status = $3
-         WHERE id = $4 AND user_id = $5`,
-        [
-          input.alignmentStatus,
-          input.alignmentExplanation ?? null,
-          input.status,
-          input.analysisId,
-          input.userId,
-        ],
-      );
+      if (input.status === 'matching') {
+        await client.query(
+          `UPDATE public.matching_analyses
+           SET alignment_status = $1,
+               alignment_explanation = $2,
+               status = 'matching',
+               confirmed_revision = extraction_revision,
+               confirmed_at = NOW()
+           WHERE id = $3 AND user_id = $4`,
+          [
+            input.alignmentStatus,
+            input.alignmentExplanation ?? null,
+            input.analysisId,
+            input.userId,
+          ],
+        );
+      } else {
+        await client.query(
+          `UPDATE public.matching_analyses
+           SET alignment_status = $1,
+               alignment_explanation = $2,
+               status = $3,
+               confirmed_revision = NULL,
+               confirmed_at = NULL
+           WHERE id = $4 AND user_id = $5`,
+          [
+            input.alignmentStatus,
+            input.alignmentExplanation ?? null,
+            input.status,
+            input.analysisId,
+            input.userId,
+          ],
+        );
+      }
 
       // Xóa tập yêu cầu cũ (nếu là lượt retry extraction) để bảo đảm tính idempotent.
       await client.query(
@@ -899,210 +903,6 @@ export class JobMatchingRepository {
           }
         }
       }
-    });
-  }
-
-  /**
-   * Cổng xác nhận nguyên tử trước khi gọi LLM chấm điểm (UC-JM-02):
-   * 1. Khóa phiên phân tích và xác nhận quyền sở hữu + trạng thái cho phép (`awaiting_confirmation` | `incompatible_domain`).
-   * 2. Xác thực toàn bộ `requirementEdits[].requirementId` thuộc phiên này và còn lại ít nhất 1 yêu cầu sau khi xóa.
-   * 3. Áp dụng chỉnh sửa chuyên môn / yêu cầu, kiểm tra lại tương thích BR-JM-01 (chặn 409 nếu vẫn `different`).
-   * 4. Tăng `extraction_revision` nếu có thay đổi, chốt `confirmed_revision`, `confirmed_at = NOW()`, `status = 'matching'`.
-   */
-  async beginConfirmationAndMatching(
-    input: BeginConfirmationParams,
-  ): Promise<AnalysisDetailInternal> {
-    return this.databaseService.transaction(async (client) => {
-      const analysisRes = await client.query<{
-        id: string;
-        status: AnalysisStatus;
-        extraction_revision: number;
-        cv_snapshot_id: string;
-        cv_specialization: string | null;
-        jd_id: string;
-        jd_specialization: string | null;
-      }>(
-        `SELECT a.id, a.status, a.extraction_revision,
-                a.cv_snapshot_id, cs.specialization AS cv_specialization,
-                a.jd_id, jd.specialization AS jd_specialization
-         FROM public.matching_analyses a
-         JOIN public.cv_snapshots cs ON cs.id = a.cv_snapshot_id
-         JOIN public.job_descriptions jd ON jd.id = a.jd_id
-         WHERE a.id = $1 AND a.user_id = $2
-         FOR UPDATE OF a`,
-        [input.analysisId, input.userId],
-      );
-
-      if (analysisRes.rowCount === 0) {
-        throw new NotFoundException(
-          'Không tìm thấy phiên phân tích thuộc tài khoản hiện tại.',
-        );
-      }
-
-      const row = analysisRes.rows[0];
-      if (
-        row.status !== 'awaiting_confirmation' &&
-        row.status !== 'incompatible_domain'
-      ) {
-        throw new ConflictException(
-          `Trạng thái hiện tại '${row.status}' không cho phép xác nhận chấm điểm.`,
-        );
-      }
-
-      // Đọc danh sách requirement_id hiện có và gộp các chỉnh sửa trùng lặp (last-write-wins theo requirementId).
-      const existingReqRes = await client.query<{ id: string }>(
-        `SELECT id FROM public.matching_requirements WHERE analysis_id = $1`,
-        [input.analysisId],
-      );
-      const existingReqIds = new Set(existingReqRes.rows.map((r) => r.id));
-
-      const dedupedEditsMap = new Map<string, RequirementEditInput>();
-      for (const edit of input.requirementEdits ?? []) {
-        if (!existingReqIds.has(edit.requirementId)) {
-          throw new BadRequestException(
-            `Yêu cầu '${edit.requirementId}' không thuộc phiên phân tích này.`,
-          );
-        }
-        // Giữ thao tác cuối cùng cho mỗi requirementId để bước kiểm tra và SQL DELETE/UPDATE nhất quán.
-        dedupedEditsMap.set(edit.requirementId, edit);
-      }
-      const edits = [...dedupedEditsMap.values()];
-
-      const removedIds = new Set<string>();
-      for (const edit of edits) {
-        if (edit.removed === true) {
-          removedIds.add(edit.requirementId);
-        }
-      }
-
-      if (existingReqIds.size - removedIds.size <= 0) {
-        throw new BadRequestException(
-          'Phải giữ lại ít nhất 1 yêu cầu tuyển dụng hợp lệ để thực hiện chấm điểm.',
-        );
-      }
-
-      const cvSpecOverride =
-        input.cvSpecialization !== undefined
-          ? clampNullableText(input.cvSpecialization, 64)
-          : undefined;
-      const jdSpecOverride =
-        input.jdSpecialization !== undefined
-          ? clampNullableText(input.jdSpecialization, 64)
-          : undefined;
-
-      const effectiveCvSpec =
-        cvSpecOverride !== undefined ? cvSpecOverride : row.cv_specialization;
-      const effectiveJdSpec =
-        jdSpecOverride !== undefined ? jdSpecOverride : row.jd_specialization;
-
-      // Đánh giá lại tương thích chuyên môn theo BR-JM-01; chặn 409 nếu vẫn 'different' hoặc nếu từ 'incompatible_domain' nhưng chưa đạt 'same'/'overlap'.
-      const alignment = input.evaluateAlignment(effectiveCvSpec, effectiveJdSpec);
-      if (alignment.alignmentStatus === 'different') {
-        throw new ConflictException(
-          alignment.alignmentExplanation ||
-            'Chuyên môn CV và JD hiện không tương thích (different); vui lòng điều chỉnh chuyên môn trước khi xác nhận chấm điểm.',
-        );
-      }
-      if (
-        row.status === 'incompatible_domain' &&
-        alignment.alignmentStatus !== 'same' &&
-        alignment.alignmentStatus !== 'overlap'
-      ) {
-        throw new ConflictException(
-          alignment.alignmentExplanation ||
-            'Phiên phân tích đang ở trạng thái lệch chuyên môn (incompatible_domain); cần cập nhật chuyên môn CV/JD tương thích (same hoặc overlap) trước khi xác nhận.',
-        );
-      }
-
-      let hasChanges = false;
-      if (
-        cvSpecOverride !== undefined &&
-        cvSpecOverride !== row.cv_specialization
-      ) {
-        await client.query(
-          `UPDATE public.cv_snapshots
-           SET specialization = $1
-           WHERE id = $2 AND user_id = $3`,
-          [cvSpecOverride, row.cv_snapshot_id, input.userId],
-        );
-        hasChanges = true;
-      }
-
-      if (
-        jdSpecOverride !== undefined &&
-        jdSpecOverride !== row.jd_specialization
-      ) {
-        await client.query(
-          `UPDATE public.job_descriptions
-           SET specialization = $1
-           WHERE id = $2 AND user_id = $3`,
-          [jdSpecOverride, row.jd_id, input.userId],
-        );
-        hasChanges = true;
-      }
-
-      for (const edit of edits) {
-        if (edit.removed === true) {
-          await client.query(
-            `DELETE FROM public.matching_requirements
-             WHERE id = $1 AND analysis_id = $2`,
-            [edit.requirementId, input.analysisId],
-          );
-          hasChanges = true;
-          continue;
-        }
-
-        const hasLabelEdit = edit.displayLabel !== undefined;
-        const hasImportanceEdit = edit.importance !== undefined;
-        if (!hasLabelEdit && !hasImportanceEdit) {
-          continue;
-        }
-
-        const trimmedLabel =
-          edit.displayLabel !== undefined ? edit.displayLabel.trim() : undefined;
-        if (trimmedLabel !== undefined && !trimmedLabel) {
-          throw new BadRequestException(
-            'Nhãn hiển thị của yêu cầu tuyển dụng không được để rỗng.',
-          );
-        }
-
-        await client.query(
-          `UPDATE public.matching_requirements
-           SET display_label = COALESCE($1, display_label),
-               importance = COALESCE($2, importance),
-               user_edited = true
-           WHERE id = $3 AND analysis_id = $4`,
-          [
-            trimmedLabel ?? null,
-            edit.importance ?? null,
-            edit.requirementId,
-            input.analysisId,
-          ],
-        );
-        hasChanges = true;
-      }
-
-      const nextRevision = hasChanges
-        ? row.extraction_revision + 1
-        : row.extraction_revision;
-
-      await client.query(
-        `UPDATE public.matching_analyses
-         SET alignment_status = $1,
-             alignment_explanation = $2,
-             extraction_revision = $3,
-             confirmed_revision = $3,
-             confirmed_at = NOW(),
-             status = 'matching'
-         WHERE id = $4 AND user_id = $5`,
-        [
-          alignment.alignmentStatus,
-          alignment.alignmentExplanation,
-          nextRevision,
-          input.analysisId,
-          input.userId,
-        ],
-      );
 
       const hydrated = await this.hydrateAnalysisDetail(
         client,
@@ -1111,14 +911,14 @@ export class JobMatchingRepository {
       );
       if (!hydrated) {
         throw new NotFoundException(
-          'Không tìm thấy phiên phân tích sau khi xác nhận.',
+          'Không tìm thấy phiên phân tích sau khi lưu kết quả bóc tách.',
         );
       }
       return hydrated;
     });
   }
 
-  // Chuyển phiên từ `matching_failed` sang `matching` để thử lại bước đối chiếu đã xác nhận trước đó.
+  // Chuyển phiên từ `matching_failed` sang `matching` để thử lại bước đối chiếu và chấm điểm đã gặp lỗi (FR-JM-30).
   async beginRetryMatching(
     analysisId: string,
     userId: string,
@@ -1126,9 +926,8 @@ export class JobMatchingRepository {
     return this.databaseService.transaction(async (client) => {
       const lockRes = await client.query<{
         status: AnalysisStatus;
-        confirmed_revision: number | null;
       }>(
-        `SELECT status, confirmed_revision
+        `SELECT status
          FROM public.matching_analyses
          WHERE id = $1 AND user_id = $2
          FOR UPDATE`,
@@ -1147,15 +946,13 @@ export class JobMatchingRepository {
           `Không thể thử lại chấm điểm từ trạng thái '${row.status}'.`,
         );
       }
-      if (row.confirmed_revision === null) {
-        throw new ConflictException(
-          'Phiên phân tích chưa có dấu xác nhận (UC-JM-02) nên không thể thử lại chấm điểm.',
-        );
-      }
 
+      // Đồng bộ cặp (confirmed_revision, confirmed_at) nếu thiếu để luôn thỏa CHECK của bảng matching_analyses.
       await client.query(
         `UPDATE public.matching_analyses
-         SET status = 'matching'
+         SET status = 'matching',
+             confirmed_revision = COALESCE(confirmed_revision, extraction_revision),
+             confirmed_at = COALESCE(confirmed_at, NOW())
          WHERE id = $1 AND user_id = $2`,
         [analysisId, userId],
       );

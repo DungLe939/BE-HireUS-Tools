@@ -53,7 +53,7 @@ const ALIGNMENT_PRIORITY: Record<AlignmentStatus, number> = {
 // Thứ tự ưu tiên chọn tiêu đề công việc / tên công ty từ facts bóc tách của JD.
 const ALLOWED_FULFILLMENT_NUMBERS = new Set<number>([0, 0.25, 0.5, 1]);
 
-// Kết quả bóc tách song song CV và JD ở bước khởi tạo phiên phân tích (chưa chấm điểm theo UC-JM-02).
+// Kết quả bóc tách song song CV và JD ở bước đầu (làm đầu vào cho kiểm tra BR-JM-01 và đối chiếu chấm điểm).
 export interface ParallelExtractionResult {
   ok: boolean;
   errorCode?: string;
@@ -69,7 +69,7 @@ export interface ParallelExtractionResult {
   alignment: AlignmentEvaluationOutput;
 }
 
-// Kết quả đối chiếu bằng chứng và chấm điểm chính thức trên máy chủ sau bước xác nhận (UC-JM-02).
+// Kết quả đối chiếu bằng chứng và chấm điểm chính thức trên máy chủ (`BigInt` + trần 79%).
 export interface MatchAndScoreResult {
   scoreResult: ScoreComputationResult;
   overallExplanation: string;
@@ -258,7 +258,7 @@ export class CvMatcherService {
   }
 
   /**
-   * Đối chiếu từng yêu cầu JD đã được người dùng xác nhận với hồ sơ và văn bản CV gốc,
+   * Đối chiếu từng yêu cầu JD hợp lệ với hồ sơ và văn bản CV gốc,
    * hậu kiểm trích dẫn nguyên văn (`BR-JM-04`) và chấm điểm phân số chính xác `BigInt` (`BR-JM-03..06`).
    */
   async matchAndScore(
@@ -335,7 +335,7 @@ export class CvMatcherService {
       });
     }
 
-    // Gọi bộ chấm điểm phân số chính xác BigInt với cờ xác nhận cứng confirmed=true (UC-JM-02).
+    // Gọi bộ chấm điểm phân số chính xác BigInt; máy chủ tự chốt đầu vào trong luồng 1 bước theo quyết định 17/12/2026.
     const scoreResult = scoreConfirmedAssessments(
       assessments,
       true,

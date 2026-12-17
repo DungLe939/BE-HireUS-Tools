@@ -261,9 +261,12 @@ function isValidImportance(value: string): value is ImportanceLevel {
 }
 
 /**
- * Tính điểm khớp CV-JD bằng số học phân số chính xác sau cổng xác nhận `confirmed = true` (UC-JM-02).
+ * Tính điểm khớp CV-JD bằng số học phân số chính xác (`BigInt`) kèm cổng tham số `confirmed = true`.
  *
- * - Từ chối nếu `confirmed !== true` (bảo đảm Human-in-the-Loop).
+ * Lưu ý nghiệp vụ (cập nhật 17/12/2026): ở luồng API sản phẩm đã bỏ bước dừng UI xác nhận trung gian,
+ * máy chủ tự chốt đầu vào tương thích trước khi gọi hàm này; vẫn giữ kiểm tra `confirmed === true`
+ * để bảo toàn tính toàn vẹn đầu vào và tương thích unit test nội bộ.
+ * - Từ chối nếu `confirmed !== true`.
  * - Từ chối nếu danh sách đánh giá rỗng (không trả về điểm 0% giả tạo theo NFR-JM-03).
  * - Áp dụng đúng trọng số `required = 2`, `preferred = 1`, `unspecified = 1` (BR-JM-03).
  * - Áp trần tối đa `79%` nếu có bất kỳ yêu cầu `required` nào chưa đạt `1` (BR-JM-05).

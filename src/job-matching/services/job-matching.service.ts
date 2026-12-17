@@ -9,7 +9,6 @@ import {
 } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import type {
-  ConfirmAnalysisDto,
   CreateAnalysisDto,
   ListAnalysesQueryDto,
 } from '../dto';
@@ -63,8 +62,8 @@ export interface UploadedCvItemDto {
 /**
  * Dịch vụ nghiệp vụ điều phối vòng đời CV PDF và phiên phân tích CV–JD:
  * - Tải lên và liệt kê tệp CV PDF (`uploadCv`, `listUploadedCvs`).
- * - Khởi tạo phiên đối chiếu + bóc tách song song (`createAnalysis`), tuyệt đối CHƯA tính điểm (`UC-JM-02`).
- * - Cổng xác nhận bắt buộc và chấm điểm chính thức (`confirmAndScoreAnalysis`).
+ * - Khởi tạo phiên đối chiếu, bóc tách song song, kiểm tra lệch chuyên môn (`BR-JM-01`)
+ *   và chạy thẳng đối chiếu + chấm điểm `BigInt` (`createAnalysis`).
  * - Thử lại bước lỗi (`retryAnalysis` cho `extraction_failed` hoặc `matching_failed`, `FR-JM-30`).
  * - Tra cứu danh sách và chi tiết phiên phân tích theo đúng chủ sở hữu (`UC-JM-04`).
  */
@@ -151,11 +150,12 @@ export class JobMatchingService {
   }
 
   /**
-   * Khởi tạo phiên phân tích mới, lưu bản chụp bất biến (`FR-JM-26`) và chạy bóc tách song song JD–CV.
+   * Khởi tạo phiên phân tích mới, lưu bản chụp bất biến (`FR-JM-26`), chạy bóc tách song song JD–CV,
+   * kiểm tra hướng chuyên môn (`BR-JM-01`) và chấm điểm thẳng nếu chuyên môn tương thích.
    *
-   * Quy tắc UC-JM-02: hàm này TUYỆT ĐỐI không chấm điểm và không ghi `matching_results`.
-   * Nếu AI lỗi hoặc không bóc tách được tiêu chí nào, chuyển trạng thái sang `extraction_failed` (`FR-JM-30`)
-   * và vẫn trả bản ghi phiên để người dùng gọi `/retry`.
+   * - Nếu lệch hẳn chuyên môn (`different`): dừng ở `incompatible_domain` (không chấm điểm) để nhắc chọn lại CV/JD.
+   * - Nếu AI lỗi ở bước bóc tách hoặc chấm điểm: cô lập về `extraction_failed` / `matching_failed` (`FR-JM-30`)
+   *   và vẫn trả bản ghi phiên để người dùng bấm thử lại qua `/retry`.
    */
   async createAnalysis(
     userId: string,
@@ -337,7 +337,7 @@ export class JobMatchingService {
       throw error;
     }
 
-    // 4. Chạy bóc tách song song JD & CV; không chấm điểm ở bước này (UC-JM-02).
+    // 4. Chạy bóc tách song song JD & CV; kiểm tra BR-JM-01 và chấm điểm thẳng nếu tương thích.
     const jobMeta: Record<string, unknown> = {};
     if (dto.title) {
       jobMeta.title = dto.title;
@@ -346,114 +346,159 @@ export class JobMatchingService {
       jobMeta.company = dto.company;
     }
 
+    return this.runExtractionAndScore({
+      userId,
+      analysisId: created.analysisId,
+      cvRawText,
+      jdRawText,
+      fallbackJdTitle: dto.title ?? null,
+      fallbackJdCompany: dto.company ?? null,
+      jobMeta: Object.keys(jobMeta).length > 0 ? jobMeta : undefined,
+      mode: 'create',
+    });
+  }
+
+  /**
+   * Thực thi luồng liền mạch: bóc tách song song JD–CV -> kiểm tra lệch chuyên môn (`BR-JM-01`)
+   * -> lưu kết quả bóc tách -> đối chiếu & chấm điểm `BigInt` nếu chuyên môn tương thích.
+   *
+   * Dùng chung cho cả bước tạo mới (`mode: 'create'`, trả về bản ghi lỗi để lưu lịch sử khi AI lỗi)
+   * và bước thử lại bóc tách (`mode: 'retry'`, ném `BadGatewayException` khi dịch vụ AI vẫn lỗi).
+   */
+  private async runExtractionAndScore(params: {
+    userId: string;
+    analysisId: string;
+    cvRawText: string;
+    jdRawText: string;
+    fallbackJdTitle: string | null;
+    fallbackJdCompany: string | null;
+    jobMeta?: Record<string, unknown>;
+    mode: 'create' | 'retry';
+  }): Promise<AnalysisDetailDto> {
+    const {
+      userId,
+      analysisId,
+      cvRawText,
+      jdRawText,
+      fallbackJdTitle,
+      fallbackJdCompany,
+      jobMeta,
+      mode,
+    } = params;
+
+    let extraction: Awaited<
+      ReturnType<CvMatcherService['extractInputsInParallel']>
+    >;
+
     try {
-      const extraction = await this.cvMatcher.extractInputsInParallel(
+      extraction = await this.cvMatcher.extractInputsInParallel(
         cvRawText,
         jdRawText,
-        Object.keys(jobMeta).length > 0 ? jobMeta : undefined,
+        jobMeta,
       );
-
-      if (!extraction.ok || extraction.requirements.length === 0) {
-        await this.repository.saveExtractionOutput({
-          analysisId: created.analysisId,
-          userId,
-          cvSpecialization: extraction.cvSpecialization,
-          cvRawText,
-          cvProfile: extraction.cvProfile,
-          jdTitle: dto.title ?? extraction.jdTitle,
-          jdCompany: dto.company ?? extraction.jdCompany,
-          jdSpecialization: extraction.jdSpecialization,
-          alignmentStatus: extraction.alignment.alignmentStatus,
-          alignmentExplanation:
-            extraction.errorMessage ?? extraction.alignment.alignmentExplanation,
-          status: 'extraction_failed',
-          requirements: [],
-        });
-      } else {
-        const nextStatus =
-          extraction.alignment.alignmentStatus === 'different'
-            ? 'incompatible_domain'
-            : 'awaiting_confirmation';
-
-        await this.repository.saveExtractionOutput({
-          analysisId: created.analysisId,
-          userId,
-          cvSpecialization: extraction.cvSpecialization,
-          cvRawText,
-          cvProfile: extraction.cvProfile,
-          jdTitle: dto.title ?? extraction.jdTitle,
-          jdCompany: dto.company ?? extraction.jdCompany,
-          jdSpecialization: extraction.jdSpecialization,
-          alignmentStatus: extraction.alignment.alignmentStatus,
-          alignmentExplanation: extraction.alignment.alignmentExplanation,
-          status: nextStatus,
-          requirements: extraction.requirements,
-        });
-      }
     } catch (error) {
       const safeErr = sanitizeLlmErrorMessage(
         error instanceof Error ? error.message : String(error),
       );
       this.logger.warn(
-        `Bóc tách thất bại cho phiên ${created.analysisId}: ${safeErr}`,
+        `Bóc tách thất bại cho phiên ${analysisId}: ${safeErr}`,
       );
       await this.repository.markAnalysisStatus(
-        created.analysisId,
+        analysisId,
         userId,
         'extraction_failed',
       );
+      if (mode === 'retry') {
+        throw new BadGatewayException(
+          `Không thể thử lại bóc tách do lỗi dịch vụ AI: ${safeErr}`,
+        );
+      }
+      return this.getAnalysisDetail(userId, analysisId);
     }
 
-    const detail = await this.repository.getAnalysisDetailByUser(
-      created.analysisId,
-      userId,
-    );
-    if (!detail) {
-      throw new NotFoundException('Không tìm thấy phiên phân tích vừa khởi tạo.');
+    // Nhánh 1: Bóc tách lỗi hoặc không thu được tiêu chí chấm điểm hợp lệ -> cô lập về `extraction_failed`.
+    if (!extraction.ok || extraction.requirements.length === 0) {
+      const savedFailed = await this.repository.saveExtractionOutput({
+        analysisId,
+        userId,
+        cvSpecialization: extraction.cvSpecialization,
+        cvRawText,
+        cvProfile: extraction.cvProfile,
+        jdTitle: fallbackJdTitle ?? extraction.jdTitle,
+        jdCompany: fallbackJdCompany ?? extraction.jdCompany,
+        jdSpecialization: extraction.jdSpecialization,
+        alignmentStatus: extraction.alignment.alignmentStatus,
+        alignmentExplanation:
+          extraction.errorMessage ?? extraction.alignment.alignmentExplanation,
+        status: 'extraction_failed',
+        requirements: [],
+      });
+
+      if (mode === 'retry') {
+        throw new BadGatewayException(
+          extraction.errorMessage ||
+            'Thử lại bóc tách thất bại do dịch vụ AI không trả về yêu cầu hợp lệ.',
+        );
+      }
+      return savedFailed.detail;
     }
-    return detail.detail;
-  }
 
-  /**
-   * Cổng xác nhận bắt buộc (`UC-JM-02`) và thực thi đối chiếu + chấm điểm chính thức (`PATCH /job-matching/analyses/:id/confirm`).
-   *
-   * Luồng bảo toàn giao dịch:
-   * - Ghi nhận `confirmed_revision`, `confirmed_at`, chỉnh sửa yêu cầu và `status = 'matching'` TRƯỚC khi gọi AI.
-   * - Nếu bước gọi AI chấm điểm thất bại, đánh dấu `matching_failed` (giữ nguyên dấu xác nhận) và trả 502.
-   */
-  async confirmAndScoreAnalysis(
-    userId: string,
-    analysisId: string,
-    dto: ConfirmAnalysisDto,
-  ): Promise<AnalysisDetailDto> {
-    if (dto.confirmed !== true) {
-      throw new BadRequestException(
-        'Bắt buộc confirmed=true để xác nhận dữ liệu trước khi chấm điểm (UC-JM-02).',
-      );
+    // Nhánh 2: Giữ quy tắc BR-JM-01 — lệch hẳn chuyên môn ('different') thì dừng cảnh báo, không chấm điểm.
+    if (extraction.alignment.alignmentStatus === 'different') {
+      const savedIncompat = await this.repository.saveExtractionOutput({
+        analysisId,
+        userId,
+        cvSpecialization: extraction.cvSpecialization,
+        cvRawText,
+        cvProfile: extraction.cvProfile,
+        jdTitle: fallbackJdTitle ?? extraction.jdTitle,
+        jdCompany: fallbackJdCompany ?? extraction.jdCompany,
+        jdSpecialization: extraction.jdSpecialization,
+        alignmentStatus: extraction.alignment.alignmentStatus,
+        alignmentExplanation: extraction.alignment.alignmentExplanation,
+        status: 'incompatible_domain',
+        requirements: extraction.requirements,
+      });
+      return savedIncompat.detail;
     }
 
-    this.validateOptionalSpecialization(dto.cvSpecialization, 'cvSpecialization');
-    this.validateOptionalSpecialization(dto.jdSpecialization, 'jdSpecialization');
-
-    const confirmedState = await this.repository.beginConfirmationAndMatching({
+    // Nhánh 3: Chuyên môn tương thích ('same' | 'overlap' | 'unknown') -> chuyển thẳng 'matching' và chấm điểm.
+    const savedForMatching = await this.repository.saveExtractionOutput({
       analysisId,
       userId,
-      cvSpecialization: dto.cvSpecialization,
-      jdSpecialization: dto.jdSpecialization,
-      requirementEdits: dto.requirementEdits,
-      evaluateAlignment: (cvSpec, jdSpec) =>
-        this.cvMatcher.evaluateSpecializationAlignment(cvSpec, jdSpec),
+      cvSpecialization: extraction.cvSpecialization,
+      cvRawText,
+      cvProfile: extraction.cvProfile,
+      jdTitle: fallbackJdTitle ?? extraction.jdTitle,
+      jdCompany: fallbackJdCompany ?? extraction.jdCompany,
+      jdSpecialization: extraction.jdSpecialization,
+      alignmentStatus: extraction.alignment.alignmentStatus,
+      alignmentExplanation: extraction.alignment.alignmentExplanation,
+      status: 'matching',
+      requirements: extraction.requirements,
     });
 
-    return this.executeMatchingStep(
-      userId,
-      analysisId,
-      confirmedState.detail.requirements,
-      confirmedState.cvProfile,
-      confirmedState.rawCvText,
-      confirmedState.confirmedRevision ??
-        confirmedState.detail.extractionRevision,
-    );
+    const revision =
+      savedForMatching.confirmedRevision ??
+      savedForMatching.detail.extractionRevision;
+
+    try {
+      return await this.executeMatchingStep(
+        userId,
+        analysisId,
+        savedForMatching.detail.requirements,
+        savedForMatching.cvProfile,
+        savedForMatching.rawCvText,
+        revision,
+      );
+    } catch (error) {
+      // Nếu lỗi xảy ra ngay khi tạo mới và executeMatchingStep đã ghi trạng thái 'matching_failed',
+      // trả về chi tiết phiên (201) để client lưu analysisId và cho người dùng bấm Thử lại riêng bước chấm điểm.
+      if (mode === 'create' && error instanceof BadGatewayException) {
+        return this.getAnalysisDetail(userId, analysisId);
+      }
+      throw error;
+    }
   }
 
   /**
@@ -488,75 +533,16 @@ export class JobMatchingService {
         jobMeta.company = existing.detail.jobDescription.company;
       }
 
-      try {
-        const extraction = await this.cvMatcher.extractInputsInParallel(
-          existing.rawCvText,
-          existing.detail.jobDescription.rawText,
-          Object.keys(jobMeta).length > 0 ? jobMeta : undefined,
-        );
-
-        if (!extraction.ok || extraction.requirements.length === 0) {
-          await this.repository.markAnalysisStatus(
-            analysisId,
-            userId,
-            'extraction_failed',
-          );
-          throw new BadGatewayException(
-            extraction.errorMessage ||
-              'Thử lại bóc tách thất bại do dịch vụ AI không trả về yêu cầu hợp lệ.',
-          );
-        }
-
-        const nextStatus =
-          extraction.alignment.alignmentStatus === 'different'
-            ? 'incompatible_domain'
-            : 'awaiting_confirmation';
-
-        await this.repository.saveExtractionOutput({
-          analysisId,
-          userId,
-          cvSpecialization: extraction.cvSpecialization,
-          cvRawText: existing.rawCvText,
-          cvProfile: extraction.cvProfile,
-          jdTitle: existing.detail.jobDescription.title ?? extraction.jdTitle,
-          jdCompany:
-            existing.detail.jobDescription.company ?? extraction.jdCompany,
-          jdSpecialization: extraction.jdSpecialization,
-          alignmentStatus: extraction.alignment.alignmentStatus,
-          alignmentExplanation: extraction.alignment.alignmentExplanation,
-          status: nextStatus,
-          requirements: extraction.requirements,
-        });
-
-        const updated = await this.repository.getAnalysisDetailByUser(
-          analysisId,
-          userId,
-        );
-        if (!updated) {
-          throw new NotFoundException(
-            'Không tìm thấy phiên phân tích sau khi thử lại bóc tách.',
-          );
-        }
-        return updated.detail;
-      } catch (error) {
-        if (error instanceof BadGatewayException) {
-          throw error;
-        }
-        const safeErr = sanitizeLlmErrorMessage(
-          error instanceof Error ? error.message : String(error),
-        );
-        this.logger.warn(
-          `Thử lại bóc tách thất bại cho phiên ${analysisId}: ${safeErr}`,
-        );
-        await this.repository.markAnalysisStatus(
-          analysisId,
-          userId,
-          'extraction_failed',
-        );
-        throw new BadGatewayException(
-          `Không thể thử lại bóc tách do lỗi dịch vụ AI: ${safeErr}`,
-        );
-      }
+      return this.runExtractionAndScore({
+        userId,
+        analysisId,
+        cvRawText: existing.rawCvText,
+        jdRawText: existing.detail.jobDescription.rawText,
+        fallbackJdTitle: existing.detail.jobDescription.title,
+        fallbackJdCompany: existing.detail.jobDescription.company,
+        jobMeta: Object.keys(jobMeta).length > 0 ? jobMeta : undefined,
+        mode: 'retry',
+      });
     }
 
     if (existing.detail.status === 'matching_failed') {
@@ -703,29 +689,6 @@ export class JobMatchingService {
     if (!isPdfMime && !isPdfExt) {
       throw new BadRequestException(
         'Chỉ hỗ trợ tệp định dạng PDF (application/pdf).',
-      );
-    }
-  }
-
-  // Xác minh mã chuyên môn (nếu người dùng truyền giá trị khác null) tồn tại trong taxonomy `job.specializations`.
-  private validateOptionalSpecialization(
-    specCode: string | null | undefined,
-    fieldName: string,
-  ): void {
-    if (specCode === undefined || specCode === null) {
-      return;
-    }
-    const trimmed = specCode.trim();
-    if (!trimmed) {
-      return;
-    }
-    const isValid =
-      this.kbLoader.validateCanonicalIdForFeature('job.specializations', trimmed) &&
-      this.kbLoader.getTaxonomyForFeature('job.specializations').has(trimmed);
-
-    if (!isValid) {
-      throw new BadRequestException(
-        `Mã chuyên môn ${fieldName}='${trimmed}' không tồn tại trong Knowledge Base.`,
       );
     }
   }

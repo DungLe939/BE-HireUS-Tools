@@ -118,9 +118,10 @@ class MockTokenVerifier implements SupabaseTokenVerifier {
 /**
  * Bộ AI giả lập tất định cho 4 bước: bóc tách JD, bóc tách CV, đối chiếu CV-JD
  * (cố tình để 1 tiêu chí required đạt 0.5 và rawScore = 87.5% > 79% để kích trần BR-JM-05),
- * và có công tắc mô phỏng lỗi ở bước Skill Gap (`FR-JM-30`).
+ * và có công tắc mô phỏng lỗi ở bước đối chiếu (`matching_failed`) và bước Skill Gap (`FR-JM-30`).
  */
 class DeterministicMockLlmProvider implements LlmProvider {
+  shouldFailMatching = false;
   shouldFailSkillGap = false;
 
   async generateJson(messages: LlmMessage[]): Promise<LlmGenerateResult> {
@@ -300,6 +301,9 @@ class DeterministicMockLlmProvider implements LlmProvider {
 
     // 3. Prompt đối chiếu CV-JD: đọc danh sách `<UNITS_JSON>` để trả đúng unit_id và trích dẫn nguyên văn.
     if (systemPrompt.includes('đối chiếu bằng chứng CV–JD')) {
+      if (this.shouldFailMatching) {
+        throw new Error('Dịch vụ AI đối chiếu tạm thời gián đoạn (sk-secret-matching-masked).');
+      }
       const unitsMatch = userPrompt.match(/<UNITS_JSON>\n([\s\S]*?)\n<\/UNITS_JSON>/);
       const units = unitsMatch
         ? (JSON.parse(unitsMatch[1]) as Array<{ unit_id: string; jd_label: string }>)
@@ -378,15 +382,17 @@ class MockLearningResourceProvider implements LearningResourceProvider {
 /**
  * Bộ kiểm thử tích hợp E2E cho toàn bộ API `/job-matching/*` trên PostgreSQL local (`hireus`).
  *
- * Mục tiêu kiểm chứng (theo SPEC.md mục 5.2):
+ * Mục tiêu kiểm chứng theo luồng 1 bước (cập nhật 17/12/2026):
  * 1. Thiếu JWT token trả về `401 Unauthorized`.
  * 2. `POST /job-matching/cvs` tải tệp PDF hợp lệ trả về `201` kèm metadata & preview.
- * 3. `POST /job-matching/analyses` tạo phiên `awaiting_confirmation`, `result: null` và bảng `matching_results` rỗng (`UC-JM-02`).
- * 4. `PATCH /job-matching/analyses/:id/confirm` với `confirmed: false` bị chặn `400 Bad Request`.
- * 5. `PATCH /job-matching/analyses/:id/confirm` với `confirmed: true` trả `200`, `status: 'matched'`, tính điểm `BigInt` và áp trần `79%` (`BR-JM-05`).
- * 6. Truy cập chéo tài khoản (`userB` đọc phiên của `userA`) bị từ chối `404 Not Found`.
- * 7. Lỗi sinh Skill Gap (`LEARNING_RESOURCE_PROVIDER` / `LLM_PROVIDER` ném lỗi) vẫn trả `200` với `generationStatus: 'failed'`
+ * 3. `POST /job-matching/analyses` (cùng chuyên môn) bóc tách và chấm điểm thẳng trả về `201`,
+ *    `status: 'matched'`, tính điểm `BigInt`, áp trần `79%` (`BR-JM-05`) và ghi đúng 1 dòng `matching_results`.
+ * 4. Endpoint cũ `PATCH /job-matching/analyses/:id/confirm` đã được gỡ bỏ (`404 Not Found`).
+ * 5. Truy cập chéo tài khoản (`userB` đọc phiên của `userA`) bị từ chối `404 Not Found`.
+ * 6. Lỗi sinh Skill Gap (`LEARNING_RESOURCE_PROVIDER` / `LLM_PROVIDER` ném lỗi) vẫn trả `200` với `generationStatus: 'failed'`
  *    và giữ nguyên vẹn hoàn toàn bản ghi `matching_results` (`FR-JM-30`).
+ * 7. CV & JD lệch hẳn chuyên môn (`BR-JM-01`) dừng ở `incompatible_domain`, `result: null` và không ghi `matching_results`.
+ * 8. Lỗi AI ở bước matching khi tạo mới trả `201` (`matching_failed`, giữ nguyên `requirements`), sau đó `POST /retry` thành công ra `matched`.
  */
 describe('JobMatching E2E (/job-matching/*)', () => {
   let app: INestApplication<App>;
@@ -538,8 +544,8 @@ describe('JobMatching E2E (/job-matching/*)', () => {
     uploadedCvId = String(res.body.id);
   });
 
-  // 3. Khởi tạo phiên đối chiếu ở trạng thái awaiting_confirmation và CHƯA tạo matching_results (UC-JM-02).
-  it('POST /job-matching/analyses trả về 201 awaiting_confirmation và chưa ghi matching_results', async () => {
+  // 3. Khởi tạo phiên đối chiếu khi cùng chuyên môn -> chạy thẳng bóc tách + chấm điểm BigInt và kích trần 79% (BR-JM-05).
+  it('POST /job-matching/analyses cùng chuyên môn trả thẳng 201 matched và áp trần 79%', async () => {
     const res = await request(app.getHttpServer())
       .post('/job-matching/analyses')
       .set('Authorization', `Bearer ${tokenA}`)
@@ -552,42 +558,12 @@ describe('JobMatching E2E (/job-matching/*)', () => {
       .expect(201);
 
     expect(res.body.id).toBeDefined();
-    expect(res.body.status).toBe('awaiting_confirmation');
-    expect(res.body.alignmentStatus).toBe('same');
-    expect(res.body.result).toBeNull();
-    expect(Array.isArray(res.body.requirements)).toBe(true);
-    expect(res.body.requirements).toHaveLength(6);
-
-    createdAnalysisId = String(res.body.id);
-
-    // Kiểm tra trực tiếp trong DB rằng bảng matching_results chưa có dòng nào trước khi xác nhận.
-    const dbRes = await dbService.query<{ count: string }>(
-      'SELECT count(*)::text AS count FROM public.matching_results WHERE analysis_id = $1',
-      [createdAnalysisId],
-    );
-    expect(Number(dbRes.rows[0].count)).toBe(0);
-  });
-
-  // 4. Chặn cổng xác nhận nếu client gửi confirmed: false (HTTP 400 từ DTO ValidationPipe).
-  it('PATCH /job-matching/analyses/:id/confirm với confirmed: false trả về 400', async () => {
-    await request(app.getHttpServer())
-      .patch(`/job-matching/analyses/${createdAnalysisId}/confirm`)
-      .set('Authorization', `Bearer ${tokenA}`)
-      .send({ confirmed: false })
-      .expect(400);
-  });
-
-  // 5. Xác nhận hợp lệ (`confirmed: true`) -> chấm điểm BigInt và kích trần 79% theo BR-JM-05.
-  it('PATCH /job-matching/analyses/:id/confirm với confirmed: true trả 200 matched và áp trần 79%', async () => {
-    const res = await request(app.getHttpServer())
-      .patch(`/job-matching/analyses/${createdAnalysisId}/confirm`)
-      .set('Authorization', `Bearer ${tokenA}`)
-      .send({ confirmed: true })
-      .expect(200);
-
     expect(res.body.status).toBe('matched');
+    expect(res.body.alignmentStatus).toBe('same');
     expect(res.body.confirmedRevision).toBe(1);
     expect(res.body.confirmedAt).toBeTruthy();
+    expect(Array.isArray(res.body.requirements)).toBe(true);
+    expect(res.body.requirements).toHaveLength(6);
     expect(res.body.result).not.toBeNull();
     // 7 / 8 * 100 = 87.5 nhưng PostgreSQL (required) chỉ đạt 0.5 -> bị trần đúng 79 và phân loại yellow.
     expect(res.body.result.rawScore).toBe(87.5);
@@ -595,6 +571,24 @@ describe('JobMatching E2E (/job-matching/*)', () => {
     expect(res.body.result.hasRequiredGap).toBe(true);
     expect(res.body.result.classification).toBe('yellow');
     expect(res.body.result.overallExplanation).toContain('79%');
+
+    createdAnalysisId = String(res.body.id);
+
+    // Kiểm tra trực tiếp trong DB rằng bảng matching_results đã ghi đúng 1 dòng kết quả chấm điểm.
+    const dbRes = await dbService.query<{ count: string }>(
+      'SELECT count(*)::text AS count FROM public.matching_results WHERE analysis_id = $1',
+      [createdAnalysisId],
+    );
+    expect(Number(dbRes.rows[0].count)).toBe(1);
+  });
+
+  // 4. Xác nhận endpoint cũ PATCH /job-matching/analyses/:id/confirm đã bị loại bỏ.
+  it('PATCH /job-matching/analyses/:id/confirm trả về 404 sau khi bỏ cổng xác nhận', async () => {
+    await request(app.getHttpServer())
+      .patch(`/job-matching/analyses/${createdAnalysisId}/confirm`)
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ confirmed: true })
+      .expect(404);
   });
 
   // 6. Cô lập quyền sở hữu theo user_id: userB không thể xem phiên phân tích của userA.
@@ -665,8 +659,8 @@ describe('JobMatching E2E (/job-matching/*)', () => {
     expect(analysisRow.rows[0].status).toBe('matched');
   });
 
-  // 8. Hồi quy BR-JM-01 & duplicate requirementEdits: chặn lách incompatible_domain bằng chuỗi rỗng và xử lý trùng lặp nhất quán.
-  it('chặn lách incompatible_domain bằng cvSpecialization rỗng (409) và xử lý duplicate requirementEdits nhất quán', async () => {
+  // 7. Quy tắc BR-JM-01: khi CV và JD lệch hẳn chuyên môn, dừng ở incompatible_domain và tuyệt đối không chấm điểm.
+  it('POST /job-matching/analyses khi CV Frontend gặp JD Backend dừng ở incompatible_domain và không ghi matching_results', async () => {
     const frontendCvBuffer = buildMinimalPdfBuffer([
       'Tran Thi B - Frontend Developer.',
       'Kinh nghiem thuc te TypeScript, PostgreSQL, Docker, Git, Redis, Kubernetes.',
@@ -687,64 +681,50 @@ describe('JobMatching E2E (/job-matching/*)', () => {
     expect(createRes.body.status).toBe('incompatible_domain');
     expect(createRes.body.alignmentStatus).toBe('different');
     expect(createRes.body.result).toBeNull();
+    expect(createRes.body.confirmedAt).toBeNull();
+    expect(Array.isArray(createRes.body.requirements)).toBe(true);
+    expect(createRes.body.requirements.length).toBeGreaterThanOrEqual(2);
 
-    const incompatId = String(createRes.body.id);
-    const reqIds = (createRes.body.requirements as Array<{ id: string }>).map(
-      (r) => r.id,
+    const dbRes = await dbService.query<{ count: string }>(
+      'SELECT count(*)::text AS count FROM public.matching_results WHERE analysis_id = $1',
+      [String(createRes.body.id)],
     );
-    expect(reqIds.length).toBeGreaterThanOrEqual(2);
+    expect(Number(dbRes.rows[0].count)).toBe(0);
+  });
 
-    // Thử gửi cvSpecialization: '' để xóa chuyên môn về null/unknown -> phải bị chặn 409 Conflict.
-    await request(app.getHttpServer())
-      .patch(`/job-matching/analyses/${incompatId}/confirm`)
-      .set('Authorization', `Bearer ${tokenA}`)
-      .send({
-        confirmed: true,
-        cvSpecialization: '',
-      })
-      .expect(409);
+  // 8. Cô lập lỗi ở bước đối chiếu khi tạo mới (`matching_failed`) và phục hồi thành công qua `/retry` (`FR-JM-30`).
+  it('cô lập lỗi AI bước matching về matching_failed khi tạo mới và cho phép retry ra matched', async () => {
+    llmMock.shouldFailMatching = true;
+    let failedAnalysisId = '';
 
-    // Thử gửi requirementEdits trùng lặp khiến toàn bộ yêu cầu bị xóa (last-write-wins) -> chặn 400 và giữ nguyên trạng thái.
-    const removeAllEdits = [
-      ...reqIds.slice(0, -1).map((id) => ({ requirementId: id, removed: true })),
-      { requirementId: reqIds[reqIds.length - 1], removed: false },
-      { requirementId: reqIds[reqIds.length - 1], removed: true },
-    ];
-    await request(app.getHttpServer())
-      .patch(`/job-matching/analyses/${incompatId}/confirm`)
-      .set('Authorization', `Bearer ${tokenA}`)
-      .send({
-        confirmed: true,
-        cvSpecialization: 'SPEC_BACKEND',
-        requirementEdits: removeAllEdits,
-      })
-      .expect(400);
+    try {
+      const failedRes = await request(app.getHttpServer())
+        .post('/job-matching/analyses')
+        .set('Authorization', `Bearer ${tokenA}`)
+        .send({
+          uploadedCvId,
+          jdText: sampleJdText,
+          title: 'Backend Developer Retry Test',
+          company: 'HireUS Tech',
+        })
+        .expect(201);
 
-    // Khắc phục chuyên môn về SPEC_BACKEND và gửi duplicate requirementEdits giữ lại 1 yêu cầu cuối (last-write-wins).
-    const keepLastEdits = [
-      ...reqIds.slice(0, -1).map((id) => ({ requirementId: id, removed: true })),
-      { requirementId: reqIds[reqIds.length - 1], removed: true },
-      {
-        requirementId: reqIds[reqIds.length - 1],
-        displayLabel: 'PostgreSQL',
-        removed: false,
-      },
-    ];
-    const confirmOkRes = await request(app.getHttpServer())
-      .patch(`/job-matching/analyses/${incompatId}/confirm`)
+      expect(failedRes.body.status).toBe('matching_failed');
+      expect(failedRes.body.result).toBeNull();
+      expect(Array.isArray(failedRes.body.requirements)).toBe(true);
+      expect(failedRes.body.requirements).toHaveLength(6);
+      failedAnalysisId = String(failedRes.body.id);
+    } finally {
+      llmMock.shouldFailMatching = false;
+    }
+
+    const retryRes = await request(app.getHttpServer())
+      .post(`/job-matching/analyses/${failedAnalysisId}/retry`)
       .set('Authorization', `Bearer ${tokenA}`)
-      .send({
-        confirmed: true,
-        cvSpecialization: 'SPEC_BACKEND',
-        requirementEdits: keepLastEdits,
-      })
       .expect(200);
 
-    expect(confirmOkRes.body.status).toBe('matched');
-    expect(confirmOkRes.body.alignmentStatus).toBe('same');
-    expect(confirmOkRes.body.confirmedRevision).toBe(2);
-    expect(confirmOkRes.body.requirements).toHaveLength(1);
-    expect(confirmOkRes.body.requirements[0].displayLabel).toBe('PostgreSQL');
-    expect(confirmOkRes.body.requirements[0].userEdited).toBe(true);
+    expect(retryRes.body.status).toBe('matched');
+    expect(retryRes.body.result).not.toBeNull();
+    expect(retryRes.body.result.finalScore).toBe(79);
   });
 });

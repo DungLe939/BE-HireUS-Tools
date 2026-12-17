@@ -1,14 +1,14 @@
 # Hợp đồng HTTP cho phân hệ Job Matching & Skill Gap (HireUS Backend).
-# Nguồn nghiệp vụ: Docs-HireUS-Tools @ 87117be (PA02 Requirements_Analysis.md v1.1, PA03 Design_Report.md v1.0).
+# Nguồn nghiệp vụ: Docs-HireUS-Tools (PA02 Requirements_Analysis.md v1.1, PA03 Design_Report.md v1.0, bổ sung quyết định 17/12/2026 bỏ cổng xác nhận UC-JM-02).
 # Nguồn schema DB: backend/database/migrations/002_job_matching_skill_gap.sql (11 bảng Cụm 2).
 # Quy ước: JSON API dùng camelCase; toàn bộ endpoint yêu cầu xác thực qua SupabaseAuthGuard.
 openapi: 3.0.3
 info:
   title: HireUS Job Matching & Skill Gap API
-  version: 0.1.0
+  version: 0.2.0
   description: >-
-    Hợp đồng REST API do Backend sở hữu cho 4 Use Case:
-    UC-JM-01 (Đánh giá mức phù hợp CV-JD), UC-JM-02 (Xác nhận dữ liệu bóc tách),
+    Hợp đồng REST API do Backend sở hữu cho phân hệ Job Matching & Skill Gap:
+    UC-JM-01 (Đánh giá mức phù hợp CV-JD theo luồng liền mạch 1 bước kèm kiểm tra lệch chuyên môn BR-JM-01),
     UC-JM-03 (Gợi ý cải thiện CV & lộ trình học Skill Gap), UC-JM-04 (Lịch sử phân tích).
 
 servers:
@@ -82,17 +82,20 @@ paths:
           $ref: '#/components/responses/Unauthorized'
 
   # ==========================================================================
-  # 2. VÒNG ĐỜI PHIÊN PHÂN TÍCH CV-JD (UC-JM-01, UC-JM-02, UC-JM-04)
+  # 2. VÒNG ĐỜI PHIÊN PHÂN TÍCH CV-JD (UC-JM-01, UC-JM-04)
   # ==========================================================================
   /job-matching/analyses:
     post:
       tags: [Analyses]
-      summary: Khởi tạo phiên đối chiếu và bóc tách dữ liệu CV-JD (JM-F01 -> JM-F02)
+      summary: Khởi tạo phiên đối chiếu, bóc tách, kiểm tra chuyên môn và chấm điểm thẳng (JM-F01 -> JM-F03)
       description: >-
         Tạo bản chụp bất biến trong cv_snapshots & job_descriptions, chạy bóc tách song song
-        JD và CV, kiểm tra hướng chuyên môn (BR-JM-01) và trả về trạng thái
-        awaiting_confirmation (hoặc incompatible_domain / extraction_failed).
-        Tuyệt đối CHƯA tính điểm ở bước này (UC-JM-02).
+        JD và CV, kiểm tra hướng chuyên môn (BR-JM-01). Nếu lệch hẳn chuyên môn (different),
+        dừng ở incompatible_domain để nhắc người dùng chọn lại CV/JD (không chấm điểm).
+        Nếu tương thích (same / overlap / unknown), máy chủ đối chiếu bằng chứng, tính điểm
+        bằng phân số chính xác BigInt kèm trần 79% khi thiếu yêu cầu bắt buộc (BR-JM-05) và trả
+        thẳng trạng thái matched trong cùng một yêu cầu (hoặc extraction_failed / matching_failed
+        nếu AI lỗi để thử lại qua /retry).
       requestBody:
         required: true
         content:
@@ -125,7 +128,7 @@ paths:
                   description: Tên doanh nghiệp tuyển dụng (tùy chọn)
       responses:
         '201':
-          description: Tạo phiên phân tích và bóc tách xong (chờ xác nhận)
+          description: Tạo phiên, kiểm tra chuyên môn và chấm điểm (hoặc trả incompatible_domain / *_failed) thành công
           content:
             application/json:
               schema:
@@ -194,42 +197,13 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
-  /job-matching/analyses/{id}/confirm:
-    patch:
-      tags: [Analyses]
-      summary: Xác nhận dữ liệu bóc tách và chạy chấm điểm chính thức (UC-JM-02 -> JM-F03)
-      description: >-
-        Cổng xác nhận bắt buộc trước khi chấm điểm. Cho phép sửa chuyên môn hoặc điều chỉnh
-        yêu cầu theo nội dung nguồn CV/JD. Máy chủ đối chiếu bằng chứng, tính điểm bằng phân số
-        chính xác BigInt, áp trần 79% nếu thiếu yêu cầu bắt buộc (BR-JM-05) và lưu matching_results.
-      parameters:
-        - $ref: '#/components/parameters/AnalysisId'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ConfirmAnalysisRequest'
-      responses:
-        '200':
-          description: Chấm điểm thành công (status = matched)
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AnalysisDetailResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-
   /job-matching/analyses/{id}/retry:
     post:
       tags: [Analyses]
       summary: Thử lại bước đang gặp lỗi (extraction_failed hoặc matching_failed) (FR-JM-30)
+      description: >-
+        Khi thử lại từ extraction_failed và chuyên môn tương thích, máy chủ tự động chạy tiếp
+        bước đối chiếu và chấm điểm để trả thẳng trạng thái matched (hoặc incompatible_domain nếu lệch).
       parameters:
         - $ref: '#/components/parameters/AnalysisId'
       responses:
@@ -385,41 +359,6 @@ components:
             extractedTextPreview:
               type: string
 
-    ConfirmAnalysisRequest:
-      type: object
-      required: [confirmed]
-      properties:
-        confirmed:
-          type: boolean
-          enum: [true]
-          description: Bắt buộc phải là true mới được phép chấm điểm (UC-JM-02)
-        cvSpecialization:
-          type: string
-          nullable: true
-          description: Mã chuyên môn CV (SPEC_*) sau khi người dùng xác nhận/sửa
-        jdSpecialization:
-          type: string
-          nullable: true
-          description: Mã chuyên môn JD (SPEC_*) sau khi người dùng xác nhận/sửa
-        requirementEdits:
-          type: array
-          description: Danh sách điều chỉnh lỗi đọc hiểu trên các yêu cầu JD (tùy chọn)
-          items:
-            type: object
-            required: [requirementId]
-            properties:
-              requirementId:
-                type: string
-                format: uuid
-              displayLabel:
-                type: string
-              importance:
-                type: string
-                enum: [required, preferred, unspecified]
-              removed:
-                type: boolean
-                default: false
-
     GenerateSkillGapRequest:
       type: object
       properties:
@@ -570,6 +509,9 @@ components:
 
     AnalysisStatus:
       type: string
+      description: >-
+        Vòng đời trạng thái phiên phân tích. Giá trị `awaiting_confirmation` chỉ giữ để tương thích
+        các bản ghi lịch sử trước quyết định 17/12/2026 bỏ cổng xác nhận trung gian.
       enum:
         - extracting
         - awaiting_confirmation
