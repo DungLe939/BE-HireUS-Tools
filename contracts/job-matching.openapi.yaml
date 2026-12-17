@@ -1,0 +1,779 @@
+# Hợp đồng HTTP cho phân hệ Job Matching & Skill Gap (HireUS Backend).
+# Nguồn nghiệp vụ: Docs-HireUS-Tools @ 87117be (PA02 Requirements_Analysis.md v1.1, PA03 Design_Report.md v1.0).
+# Nguồn schema DB: backend/database/migrations/002_job_matching_skill_gap.sql (11 bảng Cụm 2).
+# Quy ước: JSON API dùng camelCase; toàn bộ endpoint yêu cầu xác thực qua SupabaseAuthGuard.
+openapi: 3.0.3
+info:
+  title: HireUS Job Matching & Skill Gap API
+  version: 0.1.0
+  description: >-
+    Hợp đồng REST API do Backend sở hữu cho 4 Use Case:
+    UC-JM-01 (Đánh giá mức phù hợp CV-JD), UC-JM-02 (Xác nhận dữ liệu bóc tách),
+    UC-JM-03 (Gợi ý cải thiện CV & lộ trình học Skill Gap), UC-JM-04 (Lịch sử phân tích).
+
+servers:
+  - url: http://localhost:3001
+    description: Máy chủ NestJS phát triển cục bộ (PORT mặc định 3001)
+
+security:
+  - BearerAuth: []
+  - DevUserIdHeader: []
+
+tags:
+  - name: UploadedCVs
+    description: Quản lý tệp CV PDF người dùng tải lên (bucket cv-uploads)
+  - name: Analyses
+    description: Vòng đời phiên đối chiếu CV-JD, cổng xác nhận UC-JM-02 và lịch sử UC-JM-04
+  - name: SkillGap
+    description: Gợi ý cải thiện trình bày CV và lộ trình học tập kèm tài liệu kiểm chứng (UC-JM-03)
+
+paths:
+  # ==========================================================================
+  # 1. QUẢN LÝ CV PDF TẢI LÊN
+  # ==========================================================================
+  /job-matching/cvs:
+    post:
+      tags: [UploadedCVs]
+      summary: Tải lên tệp CV định dạng PDF (tối đa 10 MB)
+      description: >-
+        Kiểm tra chữ ký %PDF-, dung lượng <= 10 MB, trích xuất văn bản bằng pdf-parse,
+        tải lên bucket riêng tư cv-uploads và lưu metadata vào public.uploaded_cvs.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Tệp CV định dạng application/pdf (<= 10 MB)
+      responses:
+        '201':
+          description: Tải lên và đọc văn bản CV thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadedCvResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    get:
+      tags: [UploadedCVs]
+      summary: Liệt kê các tệp CV PDF đã tải lên của tài khoản hiện tại
+      responses:
+        '200':
+          description: Danh sách CV PDF sắp xếp mới nhất trước
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/UploadedCvItem'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # ==========================================================================
+  # 2. VÒNG ĐỜI PHIÊN PHÂN TÍCH CV-JD (UC-JM-01, UC-JM-02, UC-JM-04)
+  # ==========================================================================
+  /job-matching/analyses:
+    post:
+      tags: [Analyses]
+      summary: Khởi tạo phiên đối chiếu và bóc tách dữ liệu CV-JD (JM-F01 -> JM-F02)
+      description: >-
+        Tạo bản chụp bất biến trong cv_snapshots & job_descriptions, chạy bóc tách song song
+        JD và CV, kiểm tra hướng chuyên môn (BR-JM-01) và trả về trạng thái
+        awaiting_confirmation (hoặc incompatible_domain / extraction_failed).
+        Tuyệt đối CHƯA tính điểm ở bước này (UC-JM-02).
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                uploadedCvId:
+                  type: string
+                  format: uuid
+                  description: ID CV PDF đã tải lên trước đó (bắt buộc nếu không gửi kèm cvFile)
+                cvFile:
+                  type: string
+                  format: binary
+                  description: Tệp CV PDF tải lên trực tiếp (<= 10 MB)
+                jdText:
+                  type: string
+                  description: Nội dung JD dạng văn bản (bắt buộc nếu không gửi kèm jdFile)
+                jdFile:
+                  type: string
+                  format: binary
+                  description: Tệp JD PDF tải lên trực tiếp (<= 10 MB)
+                title:
+                  type: string
+                  maxLength: 500
+                  description: Tiêu đề vị trí tuyển dụng (tùy chọn)
+                company:
+                  type: string
+                  maxLength: 255
+                  description: Tên doanh nghiệp tuyển dụng (tùy chọn)
+      responses:
+        '201':
+          description: Tạo phiên phân tích và bóc tách xong (chờ xác nhận)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalysisDetailResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    get:
+      tags: [Analyses]
+      summary: Xem danh sách lịch sử các lần phân tích của tài khoản hiện tại (UC-JM-04)
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        '200':
+          description: Danh sách tóm tắt các phiên phân tích sắp xếp mới nhất trước
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total, limit, offset]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AnalysisSummaryItem'
+                  total:
+                    type: integer
+                  limit:
+                    type: integer
+                  offset:
+                    type: integer
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /job-matching/analyses/{id}:
+    get:
+      tags: [Analyses]
+      summary: Xem chi tiết đầy đủ một phiên phân tích đã lưu (UC-JM-04)
+      parameters:
+        - $ref: '#/components/parameters/AnalysisId'
+      responses:
+        '200':
+          description: Chi tiết bản chụp CV, JD, yêu cầu, bằng chứng, điểm và gợi ý Skill Gap
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalysisDetailResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /job-matching/analyses/{id}/confirm:
+    patch:
+      tags: [Analyses]
+      summary: Xác nhận dữ liệu bóc tách và chạy chấm điểm chính thức (UC-JM-02 -> JM-F03)
+      description: >-
+        Cổng xác nhận bắt buộc trước khi chấm điểm. Cho phép sửa chuyên môn hoặc điều chỉnh
+        yêu cầu theo nội dung nguồn CV/JD. Máy chủ đối chiếu bằng chứng, tính điểm bằng phân số
+        chính xác BigInt, áp trần 79% nếu thiếu yêu cầu bắt buộc (BR-JM-05) và lưu matching_results.
+      parameters:
+        - $ref: '#/components/parameters/AnalysisId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmAnalysisRequest'
+      responses:
+        '200':
+          description: Chấm điểm thành công (status = matched)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalysisDetailResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /job-matching/analyses/{id}/retry:
+    post:
+      tags: [Analyses]
+      summary: Thử lại bước đang gặp lỗi (extraction_failed hoặc matching_failed) (FR-JM-30)
+      parameters:
+        - $ref: '#/components/parameters/AnalysisId'
+      responses:
+        '200':
+          description: Thực hiện lại bước lỗi thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalysisDetailResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  # ==========================================================================
+  # 3. GỢI Ý CẢI THIỆN CV & LỘ TRÌNH HỌC TẬP (UC-JM-03)
+  # ==========================================================================
+  /job-matching/analyses/{id}/skill-gap:
+    post:
+      tags: [SkillGap]
+      summary: Sinh hoặc cập nhật gợi ý cải thiện CV và tài liệu học tập (JM-F04)
+      description: >-
+        Chỉ chạy khi phiên ở trạng thái matched. Nhận xác nhận tình trạng năng lực từ người dùng
+        để phân biệt thiếu cách trình bày CV (cv_presentation_gap) hay thiếu năng lực (skill_deficit).
+        Nếu gọi AI/tìm tài liệu thất bại, vẫn giữ nguyên matching_results và cho thử lại riêng (FR-JM-30).
+      parameters:
+        - $ref: '#/components/parameters/AnalysisId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateSkillGapRequest'
+      responses:
+        '200':
+          description: Trả về danh sách gợi ý cải thiện (kể cả phần ghi nhận lỗi riêng từng mục)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [analysisId, recommendations]
+                properties:
+                  analysisId:
+                    type: string
+                    format: uuid
+                  recommendations:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/SkillGapRecommendation'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Supabase Auth access token gửi qua header Authorization
+    DevUserIdHeader:
+      type: apiKey
+      in: header
+      name: x-dev-user-id
+      description: Chỉ kích hoạt trên môi trường dev local khi ALLOW_DEV_AUTH_HEADER=true
+
+  parameters:
+    AnalysisId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: Mã định danh phiên phân tích (matching_analyses.id)
+
+  responses:
+    BadRequest:
+      description: Dữ liệu đầu vào không hợp lệ hoặc thiếu thông tin bắt buộc
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unauthorized:
+      description: Thiếu hoặc sai token đăng nhập
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: Không tìm thấy tài nguyên hoặc không thuộc quyền sở hữu tài khoản hiện tại
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Conflict:
+      description: Trạng thái phiên phân tích hiện tại không cho phép thực hiện thao tác này
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [statusCode, message]
+      properties:
+        statusCode:
+          type: integer
+        message:
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: string
+        error:
+          type: string
+
+    UploadedCvItem:
+      type: object
+      required: [id, filename, fileSizeBytes, fileSha256, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        filename:
+          type: string
+        fileSizeBytes:
+          type: integer
+        fileSha256:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    UploadedCvResponse:
+      allOf:
+        - $ref: '#/components/schemas/UploadedCvItem'
+        - type: object
+          required: [pageCount, charCount, extractedTextPreview]
+          properties:
+            pageCount:
+              type: integer
+            charCount:
+              type: integer
+            extractedTextPreview:
+              type: string
+
+    ConfirmAnalysisRequest:
+      type: object
+      required: [confirmed]
+      properties:
+        confirmed:
+          type: boolean
+          enum: [true]
+          description: Bắt buộc phải là true mới được phép chấm điểm (UC-JM-02)
+        cvSpecialization:
+          type: string
+          nullable: true
+          description: Mã chuyên môn CV (SPEC_*) sau khi người dùng xác nhận/sửa
+        jdSpecialization:
+          type: string
+          nullable: true
+          description: Mã chuyên môn JD (SPEC_*) sau khi người dùng xác nhận/sửa
+        requirementEdits:
+          type: array
+          description: Danh sách điều chỉnh lỗi đọc hiểu trên các yêu cầu JD (tùy chọn)
+          items:
+            type: object
+            required: [requirementId]
+            properties:
+              requirementId:
+                type: string
+                format: uuid
+              displayLabel:
+                type: string
+              importance:
+                type: string
+                enum: [required, preferred, unspecified]
+              removed:
+                type: boolean
+                default: false
+
+    GenerateSkillGapRequest:
+      type: object
+      properties:
+        confirmations:
+          type: array
+          description: Xác nhận tình trạng năng lực thực tế của người dùng cho từng yêu cầu chưa đạt 1.00
+          items:
+            type: object
+            required: [requirementId, capabilityStatus]
+            properties:
+              requirementId:
+                type: string
+                format: uuid
+              capabilityStatus:
+                type: string
+                enum: [cv_presentation_gap, skill_deficit, undetermined]
+              userConfirmedContext:
+                type: string
+                nullable: true
+                description: Mô tả thực tế người dùng bổ sung (chỉ dùng cho gợi ý, không đổi điểm)
+
+    AnalysisSummaryItem:
+      type: object
+      required: [id, status, alignmentStatus, cvTitle, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/AnalysisStatus'
+        alignmentStatus:
+          $ref: '#/components/schemas/AlignmentStatus'
+        cvTitle:
+          type: string
+        jdTitle:
+          type: string
+          nullable: true
+        jdCompany:
+          type: string
+          nullable: true
+        finalScore:
+          type: number
+          nullable: true
+        classification:
+          type: string
+          enum: [red, yellow, green]
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    AnalysisDetailResponse:
+      type: object
+      required:
+        - id
+        - status
+        - alignmentStatus
+        - extractionRevision
+        - kbVersion
+        - cvSnapshot
+        - jobDescription
+        - requirements
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/AnalysisStatus'
+        alignmentStatus:
+          $ref: '#/components/schemas/AlignmentStatus'
+        alignmentExplanation:
+          type: string
+          nullable: true
+        extractionRevision:
+          type: integer
+        confirmedRevision:
+          type: integer
+          nullable: true
+        confirmedAt:
+          type: string
+          format: date-time
+          nullable: true
+        kbVersion:
+          type: string
+        cvSnapshot:
+          type: object
+          required: [id, sourceType, title, createdAt]
+          properties:
+            id:
+              type: string
+              format: uuid
+            sourceType:
+              type: string
+              enum: [system_cv, uploaded_pdf]
+            title:
+              type: string
+            specialization:
+              type: string
+              nullable: true
+            createdAt:
+              type: string
+              format: date-time
+        jobDescription:
+          type: object
+          required: [id, sourceType, rawText, createdAt]
+          properties:
+            id:
+              type: string
+              format: uuid
+            sourceType:
+              type: string
+              enum: [text, pdf, image]
+            title:
+              type: string
+              nullable: true
+            company:
+              type: string
+              nullable: true
+            specialization:
+              type: string
+              nullable: true
+            rawText:
+              type: string
+            createdAt:
+              type: string
+              format: date-time
+        result:
+          $ref: '#/components/schemas/MatchingResult'
+        requirements:
+          type: array
+          items:
+            $ref: '#/components/schemas/MatchingRequirement'
+        recommendations:
+          type: array
+          items:
+            $ref: '#/components/schemas/SkillGapRecommendation'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    AnalysisStatus:
+      type: string
+      enum:
+        - extracting
+        - awaiting_confirmation
+        - incompatible_domain
+        - matching
+        - matched
+        - extraction_failed
+        - matching_failed
+
+    AlignmentStatus:
+      type: string
+      enum: [unknown, same, overlap, different]
+
+    MatchingResult:
+      type: object
+      nullable: true
+      required:
+        - rawScore
+        - finalScore
+        - hasRequiredGap
+        - classification
+        - overallExplanation
+        - scoringVersion
+        - scoredAt
+      properties:
+        rawScore:
+          type: number
+          minimum: 0
+          maximum: 100
+        finalScore:
+          type: number
+          minimum: 0
+          maximum: 100
+        hasRequiredGap:
+          type: boolean
+        classification:
+          type: string
+          enum: [red, yellow, green]
+        overallExplanation:
+          type: string
+        scoringVersion:
+          type: string
+        scoredAt:
+          type: string
+          format: date-time
+
+    MatchingRequirement:
+      type: object
+      required: [id, category, displayLabel, logicOperator, importance, userEdited, sortOrder, conditions]
+      properties:
+        id:
+          type: string
+          format: uuid
+        category:
+          type: string
+          enum:
+            - technical_skill
+            - soft_skill
+            - experience
+            - project
+            - education
+            - foreign_language
+            - evidence_link
+            - other
+        displayLabel:
+          type: string
+        logicOperator:
+          type: string
+          enum: [SINGLE, AND, OR]
+        importance:
+          type: string
+          enum: [required, preferred, unspecified]
+        jdSection:
+          type: string
+          nullable: true
+        jdQuote:
+          type: string
+          nullable: true
+        jdSpanStart:
+          type: integer
+          nullable: true
+        jdSpanEnd:
+          type: integer
+          nullable: true
+        userEdited:
+          type: boolean
+        fulfillment:
+          type: number
+          enum: [0, 0.25, 0.5, 1]
+          nullable: true
+        assessmentExplanation:
+          type: string
+          nullable: true
+        sortOrder:
+          type: integer
+        conditions:
+          type: array
+          items:
+            $ref: '#/components/schemas/RequirementCondition'
+
+    RequirementCondition:
+      type: object
+      required: [id, featureKey, conditionLabel, sortOrder, evidences]
+      properties:
+        id:
+          type: string
+          format: uuid
+        featureKey:
+          type: string
+        canonicalCode:
+          type: string
+          nullable: true
+        conditionLabel:
+          type: string
+        targetValueText:
+          type: string
+          nullable: true
+        fulfillment:
+          type: number
+          enum: [0, 0.25, 0.5, 1]
+          nullable: true
+        sortOrder:
+          type: integer
+        evidences:
+          type: array
+          items:
+            $ref: '#/components/schemas/CvEvidence'
+
+    CvEvidence:
+      type: object
+      required: [id, cvSection, evidenceType, cvQuote]
+      properties:
+        id:
+          type: string
+          format: uuid
+        cvSection:
+          type: string
+        evidenceType:
+          type: string
+          enum: [keyword_only, practical_contribution, formal_credential]
+        cvQuote:
+          type: string
+        spanStart:
+          type: integer
+          nullable: true
+        spanEnd:
+          type: integer
+          nullable: true
+
+    SkillGapRecommendation:
+      type: object
+      required: [id, requirementItemId, capabilityStatus, profileEvidenceSource, generationStatus, links]
+      properties:
+        id:
+          type: string
+          format: uuid
+        requirementItemId:
+          type: string
+          format: uuid
+        capabilityStatus:
+          type: string
+          enum: [cv_presentation_gap, skill_deficit, undetermined]
+        profileEvidenceSource:
+          type: string
+          enum: [none, user_profile, user_achievement, both]
+        profileEvidenceNote:
+          type: string
+          nullable: true
+        userConfirmedContext:
+          type: string
+          nullable: true
+        cvPresentationAdvice:
+          type: string
+          nullable: true
+        learningPlanAdvice:
+          type: string
+          nullable: true
+        generationStatus:
+          type: string
+          enum: [pending, completed, failed]
+        errorMessage:
+          type: string
+          nullable: true
+        links:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecommendedLink'
+
+    RecommendedLink:
+      type: object
+      required: [id, title, providerName, url, displayOrder]
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        providerName:
+          type: string
+        url:
+          type: string
+          format: uri
+        relevanceNote:
+          type: string
+          nullable: true
+        displayOrder:
+          type: integer

@@ -4,10 +4,9 @@ Backend owns the contract for each REST API endpoint it exposes. Frontend consum
 that has been reviewed and approved for the relevant feature. The domain requirement remains in
 Docs-HireUS-Tools; this directory is for the technical HTTP interface maintained with Backend.
 
-No OpenAPI document or business endpoint is defined here yet. OpenAPI is the recommended format
-when a concrete REST contract is approved, but Swagger/OpenAPI dependencies are not part of the
-current setup. Do not add placeholder endpoints, DTOs, or schemas to make this directory look
-complete.
+Currently defined contracts:
+
+- [job-matching.openapi.yaml](job-matching.openapi.yaml): OpenAPI 3.0.3 contract for the Job Matching & Skill Gap endpoints (`UC-JM-01`..`UC-JM-04`). Swagger/OpenAPI runtime dependencies are still not installed in the NestJS app. Do not add placeholder endpoints, DTOs, or schemas beyond approved requirements.
 
 For each approved contract change:
 
