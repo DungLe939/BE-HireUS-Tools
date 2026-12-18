@@ -540,7 +540,8 @@ const DEFAULT_FALLBACK_ITEMS: LearningResourceItem[] = [
 
 /**
  * Adapter tìm kiếm tài liệu học tập thích ứng cho phân hệ Skill Gap (UC-JM-03):
- * - Nếu đã cấu hình `SKILL_GAP_RAG_URL`: gọi dịch vụ Qdrant/FastAPI qua `POST ${SKILL_GAP_RAG_URL}/resources/search`.
+ * - Nếu đã cấu hình `SKILL_GAP_RAG_URL`: gọi dịch vụ Qdrant/FastAPI qua `POST ${SKILL_GAP_RAG_URL}/resources/search`
+ *   (tùy chọn gửi kèm `X-API-Key` từ `SKILL_GAP_RAG_API_KEY` và tự gắn header bỏ qua cảnh báo trình duyệt khi dùng tunnel ngrok).
  *   Khi dịch vụ RAG lỗi sẽ ném lỗi để `SkillGapService` cô lập trạng thái `failed` cho mục đó (FR-JM-30).
  * - Nếu chưa cấu hình `SKILL_GAP_RAG_URL`: tra cứu danh mục tài liệu chính thống đã kiểm chứng cục bộ
  *   theo `canonicalCode` và tiền tố `featureKey`, luôn trả về URL `https://` hợp lệ với DB CHECK constraint.
@@ -585,17 +586,35 @@ export class AdaptiveLearningResourceProvider
         : DEFAULT_RAG_TIMEOUT_MS;
 
     const normalizedRagUrl = ragUrl.replace(/\/+$/, '');
+    const ragApiKey = (
+      this.configService.get<string>('SKILL_GAP_RAG_API_KEY') ?? ''
+    ).trim();
+    // Đưa cả URL tunnel (có/không dấu '/' cuối) và khóa API RAG vào danh sách lọc ẩn
+    // để `sanitizeLlmErrorMessage` che sạch bí mật trước khi ghi log hoặc ném Error ra ngoài.
     const secretsToMask =
       normalizedRagUrl !== ragUrl ? [ragUrl, normalizedRagUrl] : [ragUrl];
+    if (ragApiKey) {
+      secretsToMask.push(ragApiKey);
+    }
     const endpoint = `${normalizedRagUrl}/resources/search`;
+
+    // Gắn header Content-Type, tùy chọn X-API-Key khi dịch vụ FastAPI bật xác thực,
+    // và gắn thêm `ngrok-skip-browser-warning` nếu URL tunnel thuộc ngrok để tránh nhận trang HTML cảnh báo.
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+    if (ragApiKey) {
+      headers['X-API-Key'] = ragApiKey;
+    }
+    if (normalizedRagUrl.toLowerCase().includes('ngrok')) {
+      headers['ngrok-skip-browser-warning'] = 'true';
+    }
 
     let response: Response;
     try {
       response = await fetch(endpoint, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers,
         body: JSON.stringify({
           featureKey: query.featureKey,
           canonicalCode: query.canonicalCode ?? null,

@@ -1,0 +1,17 @@
+# Môi trường ảo và bộ nhớ đệm Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Biến môi trường cục bộ và log chạy máy chủ
+.env
+.env.*
+!.env.example
+*.log
+
+# Dữ liệu Qdrant local và checkpoint Jupyter
+qdrant_storage/
+.ipynb_checkpoints/

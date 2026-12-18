@@ -1,0 +1,572 @@
+[
+  {
+    "id": "pl-python-official-tutorial",
+    "title": "The Python Tutorial — Official Documentation",
+    "provider_name": "Python Software Foundation",
+    "url": "https://docs.python.org/3/tutorial/",
+    "relevance_note": "Tài liệu chính thức giúp củng cố cú pháp, cấu trúc dữ liệu và thực hành Python chuẩn.",
+    "canonical_codes": ["PL_PYTHON"],
+    "feature_keys": ["skills.programming_languages"],
+    "keywords": ["python", "lập trình python", "cú pháp python", "python cơ bản", "python backend"]
+  },
+  {
+    "id": "pl-python-real-python-paths",
+    "title": "Real Python — Core Python Learning Paths",
+    "provider_name": "Real Python",
+    "url": "https://realpython.com/learning-paths/",
+    "relevance_note": "Lộ trình thực hành Python từ nền tảng đến xây dựng ứng dụng thực tế.",
+    "canonical_codes": ["PL_PYTHON"],
+    "feature_keys": ["skills.programming_languages"],
+    "keywords": ["python", "real python", "thực hành python", "python projects", "oop python"]
+  },
+  {
+    "id": "pl-typescript-handbook",
+    "title": "TypeScript Handbook",
+    "provider_name": "Microsoft TypeScript",
+    "url": "https://www.typescriptlang.org/docs/handbook/intro.html",
+    "relevance_note": "Tài liệu chuẩn về hệ thống kiểu tĩnh, generics và cấu hình TypeScript cho dự án.",
+    "canonical_codes": ["PL_TYPESCRIPT"],
+    "feature_keys": ["skills.programming_languages"],
+    "keywords": ["typescript", "ts", "static typing", "generics", "kiểu tĩnh typescript"]
+  },
+  {
+    "id": "pl-javascript-mdn-guide",
+    "title": "JavaScript Guide — MDN Web Docs",
+    "provider_name": "MDN Web Docs",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+    "relevance_note": "Hướng dẫn chính thống về ngôn ngữ JavaScript, bất đồng bộ và ES modules.",
+    "canonical_codes": ["PL_JAVASCRIPT"],
+    "feature_keys": ["skills.programming_languages"],
+    "keywords": ["javascript", "js", "es6", "async await", "mdn javascript"]
+  },
+  {
+    "id": "pl-java-dev-learn",
+    "title": "Dev.java — Learn Java",
+    "provider_name": "Oracle Java",
+    "url": "https://dev.java/learn/",
+    "relevance_note": "Tài liệu học Java hiện đại từ Oracle gồm OOP, Collections và Stream API.",
+    "canonical_codes": ["PL_JAVA"],
+    "feature_keys": ["skills.programming_languages"],
+    "keywords": ["java", "oracle java", "oop java", "collections", "stream api"]
+  },
+  {
+    "id": "pl-go-official-tour",
+    "title": "A Tour of Go & Official Documentation",
+    "provider_name": "Go Team",
+    "url": "https://go.dev/doc/",
+    "relevance_note": "Hướng dẫn chính thức về cú pháp Go, goroutines và chuẩn viết mã.",
+    "canonical_codes": ["PL_GO"],
+    "feature_keys": ["skills.programming_languages"],
+    "keywords": ["go", "golang", "goroutines", "channels", "backend go"]
+  },
+  {
+    "id": "pl-csharp-microsoft-learn",
+    "title": "C# Documentation",
+    "provider_name": "Microsoft Learn",
+    "url": "https://learn.microsoft.com/en-us/dotnet/csharp/",
+    "relevance_note": "Tài liệu chính thức về C#, LINQ và lập trình bất đồng bộ trong .NET.",
+    "canonical_codes": ["PL_CSHARP"],
+    "feature_keys": ["skills.programming_languages"],
+    "keywords": ["c#", "csharp", "dotnet", ".net", "linq"]
+  },
+  {
+    "id": "pl-sql-postgresql-reference",
+    "title": "PostgreSQL Tutorial & SQL Language Reference",
+    "provider_name": "PostgreSQL Global Development Group",
+    "url": "https://www.postgresql.org/docs/current/sql.html",
+    "relevance_note": "Tham chiếu chuẩn về truy vấn SQL, JOIN, chỉ mục và tối ưu hóa câu lệnh.",
+    "canonical_codes": ["PL_SQL"],
+    "feature_keys": ["skills.programming_languages", "skills.databases"],
+    "keywords": ["sql", "truy vấn sql", "join", "index", "postgresql sql"]
+  },
+  {
+    "id": "fw-react-official-learn",
+    "title": "Learn React — Official Documentation",
+    "provider_name": "React Team",
+    "url": "https://react.dev/learn",
+    "relevance_note": "Hướng dẫn chính thức về component, state, hooks và luồng dữ liệu React.",
+    "canonical_codes": ["FW_REACT"],
+    "feature_keys": ["skills.frameworks"],
+    "keywords": ["react", "reactjs", "hooks", "component", "frontend react"]
+  },
+  {
+    "id": "fw-nextjs-official-docs",
+    "title": "Next.js Documentation",
+    "provider_name": "Vercel",
+    "url": "https://nextjs.org/docs",
+    "relevance_note": "Tài liệu App Router, Server Components và tối ưu hiệu năng Next.js.",
+    "canonical_codes": ["FW_NEXTJS"],
+    "feature_keys": ["skills.frameworks"],
+    "keywords": ["nextjs", "next.js", "app router", "server components", "ssr"]
+  },
+  {
+    "id": "fw-nestjs-official-docs",
+    "title": "NestJS Official Documentation",
+    "provider_name": "NestJS",
+    "url": "https://docs.nestjs.com/",
+    "relevance_note": "Tài liệu chuẩn về Module, Dependency Injection, Guards, Pipes và REST API.",
+    "canonical_codes": ["FW_NESTJS"],
+    "feature_keys": ["skills.frameworks"],
+    "keywords": ["nestjs", "nest.js", "dependency injection", "guards", "backend typescript"]
+  },
+  {
+    "id": "fw-nodejs-official-learn",
+    "title": "Node.js Learn & API Docs",
+    "provider_name": "OpenJS Foundation",
+    "url": "https://nodejs.org/en/learn/getting-started/introduction-to-nodejs",
+    "relevance_note": "Kiến thức cốt lõi về event loop, streams và xây dựng dịch vụ backend Node.js.",
+    "canonical_codes": ["FW_NODEJS"],
+    "feature_keys": ["skills.frameworks"],
+    "keywords": ["nodejs", "node.js", "event loop", "streams", "backend javascript"]
+  },
+  {
+    "id": "fw-spring-boot-reference",
+    "title": "Spring Boot Reference Documentation",
+    "provider_name": "Spring",
+    "url": "https://docs.spring.io/spring-boot/index.html",
+    "relevance_note": "Hướng dẫn chính thức xây dựng REST API, bảo mật và truy cập dữ liệu với Spring Boot.",
+    "canonical_codes": ["FW_SPRING_BOOT"],
+    "feature_keys": ["skills.frameworks"],
+    "keywords": ["spring boot", "java spring", "rest api java", "spring security"]
+  },
+  {
+    "id": "fw-fastapi-user-guide",
+    "title": "FastAPI User Guide",
+    "provider_name": "FastAPI",
+    "url": "https://fastapi.tiangolo.com/tutorial/",
+    "relevance_note": "Tài liệu chính thức về Pydantic, Dependency Injection và API bất đồng bộ Python.",
+    "canonical_codes": ["FW_FASTAPI"],
+    "feature_keys": ["skills.frameworks"],
+    "keywords": ["fastapi", "pydantic", "uvicorn", "python api", "async api"]
+  },
+  {
+    "id": "fw-pytorch-tutorials",
+    "title": "PyTorch Tutorials",
+    "provider_name": "PyTorch Foundation",
+    "url": "https://pytorch.org/tutorials/",
+    "relevance_note": "Thực hành tensor, autograd, huấn luyện mạng nơ-ron và suy luận với PyTorch.",
+    "canonical_codes": ["FW_PYTORCH"],
+    "feature_keys": ["skills.frameworks"],
+    "keywords": ["pytorch", "deep learning", "tensor", "neural network", "ai model"]
+  },
+  {
+    "id": "fw-hf-transformers-docs",
+    "title": "Hugging Face Transformers Documentation",
+    "provider_name": "Hugging Face",
+    "url": "https://huggingface.co/docs/transformers/index",
+    "relevance_note": "Tài liệu chính thức về tokenizer, fine-tuning và pipeline mô hình Transformer.",
+    "canonical_codes": ["FW_HF_TRANSFORMERS"],
+    "feature_keys": ["skills.frameworks"],
+    "keywords": ["transformers", "hugging face", "llm", "tokenizer", "fine-tuning"]
+  },
+  {
+    "id": "fw-langchain-docs",
+    "title": "LangChain Documentation",
+    "provider_name": "LangChain",
+    "url": "https://python.langchain.com/docs/introduction/",
+    "relevance_note": "Hướng dẫn xây dựng chuỗi xử lý LLM, công cụ và tích hợp truy xuất dữ liệu.",
+    "canonical_codes": ["FW_LANGCHAIN"],
+    "feature_keys": ["skills.frameworks"],
+    "keywords": ["langchain", "llm chain", "rag", "prompt engineering", "tool calling"]
+  },
+  {
+    "id": "fw-langgraph-docs",
+    "title": "LangGraph Documentation",
+    "provider_name": "LangChain",
+    "url": "https://langchain-ai.github.io/langgraph/",
+    "relevance_note": "Thiết kế luồng AI Agent có trạng thái, rẽ nhánh và kiểm soát vòng lặp.",
+    "canonical_codes": ["FW_LANGGRAPH"],
+    "feature_keys": ["skills.frameworks"],
+    "keywords": ["langgraph", "ai agent", "stateful agent", "multi-agent workflow"]
+  },
+  {
+    "id": "fw-llamaindex-docs",
+    "title": "LlamaIndex Documentation",
+    "provider_name": "LlamaIndex",
+    "url": "https://docs.llamaindex.ai/en/stable/",
+    "relevance_note": "Xây dựng chỉ mục tài liệu và pipeline RAG nâng cao với LlamaIndex.",
+    "canonical_codes": ["FW_LLAMAINDEX"],
+    "feature_keys": ["skills.frameworks"],
+    "keywords": ["llamaindex", "rag pipeline", "document index", "vector retrieval"]
+  },
+  {
+    "id": "db-postgres-official-docs",
+    "title": "PostgreSQL Official Documentation",
+    "provider_name": "PostgreSQL",
+    "url": "https://www.postgresql.org/docs/current/",
+    "relevance_note": "Tài liệu chuẩn về thiết kế bảng, transaction, khóa ngoại và tối ưu truy vấn.",
+    "canonical_codes": ["DB_POSTGRES"],
+    "feature_keys": ["skills.databases"],
+    "keywords": ["postgresql", "postgres", "relational database", "transaction", "sql database"]
+  },
+  {
+    "id": "db-redis-official-docs",
+    "title": "Redis Documentation",
+    "provider_name": "Redis",
+    "url": "https://redis.io/docs/latest/",
+    "relevance_note": "Hướng dẫn cấu trúc dữ liệu in-memory, bộ nhớ đệm và hàng đợi trên Redis.",
+    "canonical_codes": ["DB_REDIS"],
+    "feature_keys": ["skills.databases"],
+    "keywords": ["redis", "cache", "in-memory database", "pub sub", "message queue"]
+  },
+  {
+    "id": "db-mongodb-manual",
+    "title": "MongoDB Manual",
+    "provider_name": "MongoDB",
+    "url": "https://www.mongodb.com/docs/manual/",
+    "relevance_note": "Thiết kế schema tài liệu, aggregation pipeline và index trong MongoDB.",
+    "canonical_codes": ["DB_MONGODB"],
+    "feature_keys": ["skills.databases"],
+    "keywords": ["mongodb", "nosql", "document database", "aggregation pipeline"]
+  },
+  {
+    "id": "db-qdrant-official-docs",
+    "title": "Qdrant Vector Database Documentation",
+    "provider_name": "Qdrant",
+    "url": "https://qdrant.tech/documentation/",
+    "relevance_note": "Hướng dẫn lưu trữ vector embedding, lọc payload và tìm kiếm ngữ nghĩa.",
+    "canonical_codes": ["DB_QDRANT"],
+    "feature_keys": ["skills.databases"],
+    "keywords": ["qdrant", "vector database", "semantic search", "payload filtering", "rag"]
+  },
+  {
+    "id": "db-faiss-wiki-guide",
+    "title": "FAISS Wiki & Official Guide",
+    "provider_name": "Meta Research",
+    "url": "https://github.com/facebookresearch/faiss/wiki",
+    "relevance_note": "Tài liệu chuẩn về lập chỉ mục vector và tìm kiếm láng giềng gần nhất bằng FAISS.",
+    "canonical_codes": ["DB_FAISS"],
+    "feature_keys": ["skills.databases"],
+    "keywords": ["faiss", "vector index", "ann search", "similarity search"]
+  },
+  {
+    "id": "db-milvus-official-docs",
+    "title": "Milvus Documentation",
+    "provider_name": "Milvus",
+    "url": "https://milvus.io/docs",
+    "relevance_note": "Hướng dẫn triển khai và truy vấn cơ sở dữ liệu vector quy mô lớn với Milvus.",
+    "canonical_codes": ["DB_MILVUS"],
+    "feature_keys": ["skills.databases"],
+    "keywords": ["milvus", "vector database", "distributed vector search"]
+  },
+  {
+    "id": "cld-aws-official-docs",
+    "title": "AWS Documentation & Getting Started",
+    "provider_name": "Amazon Web Services",
+    "url": "https://docs.aws.amazon.com/",
+    "relevance_note": "Tài liệu chính thức về các dịch vụ tính toán, lưu trữ và mạng trên AWS.",
+    "canonical_codes": ["CLD_AWS"],
+    "feature_keys": ["skills.cloud_platforms"],
+    "keywords": ["aws", "amazon web services", "ec2", "s3", "cloud computing"]
+  },
+  {
+    "id": "cld-gcp-official-docs",
+    "title": "Google Cloud Documentation",
+    "provider_name": "Google Cloud",
+    "url": "https://cloud.google.com/docs",
+    "relevance_note": "Hướng dẫn triển khai hạ tầng, container và dịch vụ dữ liệu trên GCP.",
+    "canonical_codes": ["CLD_GCP"],
+    "feature_keys": ["skills.cloud_platforms"],
+    "keywords": ["gcp", "google cloud", "cloud run", "gke", "bigquery"]
+  },
+  {
+    "id": "cld-azure-official-docs",
+    "title": "Microsoft Azure Documentation",
+    "provider_name": "Microsoft Learn",
+    "url": "https://learn.microsoft.com/en-us/azure/",
+    "relevance_note": "Tài liệu chính thức về kiến trúc đám mây, IAM và dịch vụ vận hành trên Azure.",
+    "canonical_codes": ["CLD_AZURE"],
+    "feature_keys": ["skills.cloud_platforms"],
+    "keywords": ["azure", "microsoft azure", "cloud platform", "iam azure"]
+  },
+  {
+    "id": "tool-git-pro-book",
+    "title": "Pro Git Book (Official Reference)",
+    "provider_name": "Git SCM",
+    "url": "https://git-scm.com/book/en/v2",
+    "relevance_note": "Sách tham khảo chuẩn về nhánh, merge/rebase và quy trình làm việc nhóm bằng Git.",
+    "canonical_codes": ["TOOL_GIT"],
+    "feature_keys": ["skills.tools"],
+    "keywords": ["git", "version control", "branching", "rebase", "merge"]
+  },
+  {
+    "id": "tool-docker-get-started",
+    "title": "Docker Get Started & Manuals",
+    "provider_name": "Docker",
+    "url": "https://docs.docker.com/get-started/",
+    "relevance_note": "Hướng dẫn đóng gói ứng dụng bằng Dockerfile và điều phối cục bộ với Docker Compose.",
+    "canonical_codes": ["TOOL_DOCKER"],
+    "feature_keys": ["skills.tools"],
+    "keywords": ["docker", "container", "dockerfile", "docker compose"]
+  },
+  {
+    "id": "tool-kubernetes-tutorials",
+    "title": "Kubernetes Official Tutorials",
+    "provider_name": "CNCF / Kubernetes",
+    "url": "https://kubernetes.io/docs/tutorials/",
+    "relevance_note": "Tài liệu chuẩn về Pod, Deployment, Service và vận hành cụm Kubernetes.",
+    "canonical_codes": ["TOOL_K8S"],
+    "feature_keys": ["skills.tools"],
+    "keywords": ["kubernetes", "k8s", "pod", "deployment", "container orchestration"]
+  },
+  {
+    "id": "tool-github-actions-docs",
+    "title": "GitHub Actions Documentation",
+    "provider_name": "GitHub",
+    "url": "https://docs.github.com/en/actions",
+    "relevance_note": "Thiết lập pipeline CI/CD tự động kiểm thử và triển khai trên GitHub.",
+    "canonical_codes": ["TOOL_GITHUB_ACTIONS"],
+    "feature_keys": ["skills.tools"],
+    "keywords": ["github actions", "ci cd", "automation workflow", "deployment pipeline"]
+  },
+  {
+    "id": "found-dsa-leetcode",
+    "title": "NeetCode & LeetCode Study Plan — Data Structures & Algorithms",
+    "provider_name": "LeetCode",
+    "url": "https://leetcode.com/explore/",
+    "relevance_note": "Luyện tập cấu trúc dữ liệu, giải thuật và phân tích độ phức tạp có hệ thống.",
+    "canonical_codes": ["FOUND_DSA"],
+    "feature_keys": ["skills.foundations"],
+    "keywords": ["dsa", "data structures", "algorithms", "cấu trúc dữ liệu", "giải thuật"]
+  },
+  {
+    "id": "found-clean-code-refactoring-guru",
+    "title": "Refactoring Guru — Design Patterns & Clean Code Principles",
+    "provider_name": "Refactoring Guru",
+    "url": "https://refactoring.guru/refactoring",
+    "relevance_note": "Kỹ thuật tái cấu trúc mã nguồn sạch, dễ bảo trì và áp dụng mẫu thiết kế phù hợp.",
+    "canonical_codes": ["FOUND_CLEAN_CODE"],
+    "feature_keys": ["skills.foundations"],
+    "keywords": ["clean code", "refactoring", "design patterns", "mẫu thiết kế", "solid"]
+  },
+  {
+    "id": "found-rest-api-mdn-http",
+    "title": "REST API Design Best Practices — MDN HTTP Overview",
+    "provider_name": "MDN Web Docs",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
+    "relevance_note": "Nắm vững chuẩn HTTP methods, status codes, xác thực và thiết kế tài nguyên RESTful.",
+    "canonical_codes": ["FOUND_REST_API"],
+    "feature_keys": ["skills.foundations"],
+    "keywords": ["rest api", "restful", "http", "status codes", "api design"]
+  },
+  {
+    "id": "found-ml-dl-crash-course",
+    "title": "Machine Learning Crash Course",
+    "provider_name": "Google Developers",
+    "url": "https://developers.google.com/machine-learning/crash-course",
+    "relevance_note": "Hệ thống hóa kiến thức học máy, đánh giá mô hình và mạng nơ-ron cơ bản.",
+    "canonical_codes": ["FOUND_ML_DL"],
+    "feature_keys": ["skills.foundations"],
+    "keywords": ["machine learning", "deep learning", "học máy", "học sâu", "model evaluation"]
+  },
+  {
+    "id": "found-nlp-core-hf-course",
+    "title": "Hugging Face LLM / NLP Course",
+    "provider_name": "Hugging Face",
+    "url": "https://huggingface.co/learn/nlp-course/chapter1/1",
+    "relevance_note": "Khóa học miễn phí về tokenization, embedding, attention và bài toán NLP.",
+    "canonical_codes": ["FOUND_NLP_CORE"],
+    "feature_keys": ["skills.foundations"],
+    "keywords": ["nlp", "natural language processing", "xử lý ngôn ngữ tự nhiên", "llm", "embeddings"]
+  },
+  {
+    "id": "domk-rag-hf-cookbook",
+    "title": "Retrieval-Augmented Generation Guide",
+    "provider_name": "Hugging Face",
+    "url": "https://huggingface.co/learn/cookbook/rag_zephyr_langchain",
+    "relevance_note": "Hướng dẫn từng bước xây dựng pipeline ingestion, chunking, retrieval và đánh giá RAG.",
+    "canonical_codes": ["DOMK_RAG"],
+    "feature_keys": ["skills.domain_knowledge"],
+    "keywords": ["rag", "retrieval augmented generation", "chunking", "vector search", "truy xuất tăng cường"]
+  },
+  {
+    "id": "domk-ai-agent-anthropic",
+    "title": "Building Effective AI Agents",
+    "provider_name": "Anthropic Engineering",
+    "url": "https://www.anthropic.com/engineering/building-effective-agents",
+    "relevance_note": "Nguyên tắc kiến trúc AI Agent, tool calling và kiểm soát độ tin cậy khi thực thi.",
+    "canonical_codes": ["DOMK_AI_AGENT"],
+    "feature_keys": ["skills.domain_knowledge"],
+    "keywords": ["ai agent", "agentic workflow", "tool use", "orchestration"]
+  },
+  {
+    "id": "lcert-ielts-british-council",
+    "title": "IELTS Official Preparation Resources",
+    "provider_name": "British Council / IELTS",
+    "url": "https://takeielts.britishcouncil.org/take-ielts/prepare",
+    "relevance_note": "Tài liệu ôn luyện chính thức 4 kỹ năng IELTS và bài thi thử chuẩn hóa.",
+    "canonical_codes": ["LCERT_IELTS"],
+    "feature_keys": ["languages.english", "certifications.language"],
+    "keywords": ["ielts", "tiếng anh", "english certificate", "british council"]
+  },
+  {
+    "id": "lcert-toeic-ets-prepare",
+    "title": "ETS TOEIC Official Preparation",
+    "provider_name": "ETS",
+    "url": "https://www.ets.org/toeic/test-takers/about/prepare.html",
+    "relevance_note": "Tài liệu luyện thi và cấu trúc đề thi chuẩn từ đơn vị tổ chức ETS.",
+    "canonical_codes": ["LCERT_TOEIC"],
+    "feature_keys": ["languages.english", "certifications.language"],
+    "keywords": ["toeic", "ets", "tiếng anh giao tiếp", "english listening reading"]
+  },
+  {
+    "id": "pcert-istqb-ctfl-syllabus",
+    "title": "ISTQB Certified Tester Foundation Level (CTFL) Syllabus",
+    "provider_name": "ISTQB",
+    "url": "https://www.istqb.org/certifications/certified-tester-foundation-level/",
+    "relevance_note": "Giáo trình chính thức cho chứng chỉ kiểm thử phần mềm ISTQB.",
+    "canonical_codes": ["PCERT_ISTQB"],
+    "feature_keys": ["certifications.professional"],
+    "keywords": ["istqb", "software testing", "qa", "kiểm thử phần mềm", "ctfl"]
+  },
+  {
+    "id": "link-github-profile-readme",
+    "title": "GitHub Docs — Creating a Strong Profile & README",
+    "provider_name": "GitHub",
+    "url": "https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-github-profile/customizing-your-profile/managing-your-profile-readme",
+    "relevance_note": "Cách tổ chức kho mã nguồn, README và ghim dự án nổi bật để nhà tuyển dụng đối chiếu.",
+    "canonical_codes": ["LINK_GITHUB"],
+    "feature_keys": ["evidence.github", "evidence.portfolio"],
+    "keywords": ["github profile", "readme", "portfolio", "hồ sơ mã nguồn"]
+  },
+  {
+    "id": "prefix-skills-programming-languages-roadmap",
+    "title": "roadmap.sh — Computer Science & Language Roadmaps",
+    "provider_name": "roadmap.sh",
+    "url": "https://roadmap.sh/",
+    "relevance_note": "Lộ trình hệ thống hóa ngôn ngữ lập trình và thực hành qua bài tập cụ thể.",
+    "canonical_codes": [],
+    "feature_keys": ["skills.programming_languages"],
+    "keywords": ["programming language", "ngôn ngữ lập trình", "developer roadmap"]
+  },
+  {
+    "id": "prefix-skills-frameworks-mdn-web",
+    "title": "MDN Web Docs — Server-Side & Client-Side Frameworks",
+    "provider_name": "MDN Web Docs",
+    "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+    "relevance_note": "Nền tảng phát triển web và cách tiếp cận framework chuẩn mực.",
+    "canonical_codes": [],
+    "feature_keys": ["skills.frameworks"],
+    "keywords": ["web framework", "frontend framework", "backend framework", "phát triển web"]
+  },
+  {
+    "id": "prefix-skills-databases-postgres-ddl",
+    "title": "PostgreSQL Documentation — Data Modeling & Indexing",
+    "provider_name": "PostgreSQL",
+    "url": "https://www.postgresql.org/docs/current/ddl.html",
+    "relevance_note": "Củng cố tư duy thiết kế cơ sở dữ liệu, chỉ mục và tối ưu hóa truy vấn.",
+    "canonical_codes": [],
+    "feature_keys": ["skills.databases"],
+    "keywords": ["database", "cơ sở dữ liệu", "data modeling", "indexing", "schema design"]
+  },
+  {
+    "id": "prefix-skills-cloud-aws-well-architected",
+    "title": "AWS Well-Architected & Cloud Foundations",
+    "provider_name": "Amazon Web Services",
+    "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html",
+    "relevance_note": "Nguyên tắc thiết kế hệ thống đám mây an toàn, sẵn sàng cao và tối ưu chi phí.",
+    "canonical_codes": [],
+    "feature_keys": ["skills.cloud_platforms"],
+    "keywords": ["cloud architecture", "điện toán đám mây", "high availability", "cloud security"]
+  },
+  {
+    "id": "prefix-skills-tools-missing-semester",
+    "title": "The Missing Semester of Your CS Education",
+    "provider_name": "MIT CSAIL",
+    "url": "https://missing.csail.mit.edu/",
+    "relevance_note": "Làm chủ Git, shell, công cụ dòng lệnh và quy trình phát triển phần mềm chuyên nghiệp.",
+    "canonical_codes": [],
+    "feature_keys": ["skills.tools"],
+    "keywords": ["developer tools", "shell", "cli", "git", "công cụ lập trình"]
+  },
+  {
+    "id": "prefix-skills-foundations-system-design",
+    "title": "System Design Primer & CS Foundations",
+    "provider_name": "roadmap.sh",
+    "url": "https://roadmap.sh/system-design",
+    "relevance_note": "Hệ thống hóa kiến thức nền tảng khoa học máy tính và thiết kế hệ thống.",
+    "canonical_codes": [],
+    "feature_keys": ["skills.foundations"],
+    "keywords": ["system design", "thiết kế hệ thống", "kiến thức nền tảng", "scalability"]
+  },
+  {
+    "id": "prefix-skills-domain-google-eng-practices",
+    "title": "Google Engineering Practices & Applied AI Guides",
+    "provider_name": "Google",
+    "url": "https://google.github.io/eng-practices/",
+    "relevance_note": "Chuẩn thực hành kỹ thuật phần mềm và áp dụng kiến thức miền vào dự án thực tế.",
+    "canonical_codes": [],
+    "feature_keys": ["skills.domain_knowledge"],
+    "keywords": ["engineering practices", "code review", "kiến thức chuyên ngành", "applied ai"]
+  },
+  {
+    "id": "prefix-languages-british-council-skills",
+    "title": "British Council — English Skills & Workplace Communication",
+    "provider_name": "British Council",
+    "url": "https://learnenglish.britishcouncil.org/skills",
+    "relevance_note": "Tài liệu rèn luyện đọc hiểu tài liệu kỹ thuật và giao tiếp ngoại ngữ công việc.",
+    "canonical_codes": [],
+    "feature_keys": ["languages."],
+    "keywords": ["ngoại ngữ", "tiếng anh", "english communication", "workplace english"]
+  },
+  {
+    "id": "prefix-certifications-coursera-tracks",
+    "title": "Coursera — Professional Certificate Tracks",
+    "provider_name": "Coursera",
+    "url": "https://www.coursera.org/professional-certificates",
+    "relevance_note": "Tham khảo lộ trình ôn luyện và chuẩn bị chứng chỉ chuyên môn theo ngành.",
+    "canonical_codes": [],
+    "feature_keys": ["certifications."],
+    "keywords": ["chứng chỉ", "professional certificate", "coursera", "ôn thi chứng chỉ"]
+  },
+  {
+    "id": "prefix-evidence-github-about-readmes",
+    "title": "GitHub Docs — Documenting Your Projects with README",
+    "provider_name": "GitHub",
+    "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes",
+    "relevance_note": "Hướng dẫn viết mô tả kiến trúc, kết quả đo lường và liên kết demo rõ ràng trong dự án.",
+    "canonical_codes": [],
+    "feature_keys": ["evidence."],
+    "keywords": ["bằng chứng dự án", "readme", "project documentation", "demo link"]
+  },
+  {
+    "id": "prefix-soft-skills-atlassian-playbook",
+    "title": "Atlassian Team Playbook — Communication & Collaboration",
+    "provider_name": "Atlassian",
+    "url": "https://www.atlassian.com/team-playbook",
+    "relevance_note": "Phương pháp giao tiếp kỹ thuật, phối hợp nhóm và giải quyết vấn đề có cấu trúc.",
+    "canonical_codes": [],
+    "feature_keys": ["soft_skills."],
+    "keywords": ["kỹ năng mềm", "soft skills", "teamwork", "giao tiếp", "làm việc nhóm"]
+  },
+  {
+    "id": "prefix-experience-tech-interview-resume",
+    "title": "Tech Interview Handbook — Resume & Experience Framing",
+    "provider_name": "Tech Interview Handbook",
+    "url": "https://www.techinterviewhandbook.org/resume/",
+    "relevance_note": "Cách trình bày kinh nghiệm, dự án và số liệu tác động định lượng vào CV.",
+    "canonical_codes": [],
+    "feature_keys": ["experience."],
+    "keywords": ["kinh nghiệm", "viết cv", "resume framing", "trình bày dự án"]
+  },
+  {
+    "id": "prefix-education-mit-ocw",
+    "title": "MIT OpenCourseWare — Computer Science & Engineering",
+    "provider_name": "MIT OpenCourseWare",
+    "url": "https://ocw.mit.edu/search/?d=Electrical%20Engineering%20and%20Computer%20Science",
+    "relevance_note": "Tài liệu học thuật chính thống bổ sung kiến thức nền tảng tương ứng bậc đại học.",
+    "canonical_codes": [],
+    "feature_keys": ["education."],
+    "keywords": ["học vấn", "computer science", "khoa học máy tính", "đại học"]
+  },
+  {
+    "id": "default-fallback-roadmap-best-practices",
+    "title": "roadmap.sh — Developer Roadmaps & Best Practices",
+    "provider_name": "roadmap.sh",
+    "url": "https://roadmap.sh/best-practices",
+    "relevance_note": "Tài liệu tham khảo có hệ thống giúp bổ sung kiến thức và minh chứng dự án thực tế.",
+    "canonical_codes": [],
+    "feature_keys": ["default"],
+    "keywords": ["best practices", "developer roadmap", "lộ trình học tập", "tài liệu tổng hợp"]
+  }
+]
