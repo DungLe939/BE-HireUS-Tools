@@ -1,0 +1,942 @@
+{
+  "group_number": 1,
+  "group_key": "job_context",
+  "title_vi": "Thông tin công việc",
+  "title_en": "Job Context",
+  "purpose_vi": "Trích xuất thông tin bối cảnh chung của tin tuyển dụng (vị trí, doanh nghiệp, nguồn đăng, chuyên môn, cấp độ, địa điểm, hạn nộp, cách ứng tuyển và lương). Nhóm này mô tả bối cảnh và kiểm tra tính tương thích chuyên môn, không dùng làm điều kiện năng lực để trừ điểm CV.",
+  "scoring_role": "job_context_only",
+  "features": [
+    {
+      "key": "job.title",
+      "label_vi": "Tên vị trí",
+      "label_en": "Job Title",
+      "value_type": "string",
+      "allowed_values": null,
+      "value_fields": null,
+      "definition_vi": "Tên vị trí công việc nguyên văn như tin tuyển dụng công bố (dùng để nhận diện vai trò mục tiêu trước khi đối chiếu nội dung chi tiết).",
+      "taxonomy": []
+    },
+    {
+      "key": "job.company",
+      "label_vi": "Doanh nghiệp",
+      "label_en": "Company Name",
+      "value_type": "string",
+      "allowed_values": null,
+      "value_fields": null,
+      "definition_vi": "Tên doanh nghiệp hoặc đơn vị tuyển dụng theo đúng nguồn tin công bố.",
+      "taxonomy": []
+    },
+    {
+      "key": "job.platform",
+      "label_vi": "Nền tảng nguồn",
+      "label_en": "Source Platform",
+      "value_type": "string",
+      "allowed_values": null,
+      "value_fields": null,
+      "definition_vi": "Tên nền tảng nơi thu thập hoặc người dùng sao chép tin tuyển dụng.",
+      "taxonomy": [
+        {
+          "canonical_id": "PLAT_TOPCV",
+          "category": "job_board",
+          "label_vi": "TopCV",
+          "label_en": "TopCV",
+          "aliases": [
+            "TopCV",
+            "topcv.vn"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "PLAT_LINKEDIN",
+          "category": "professional_network",
+          "label_vi": "LinkedIn",
+          "label_en": "LinkedIn",
+          "aliases": [
+            "LinkedIn",
+            "linkedin.com"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "PLAT_FACEBOOK",
+          "category": "social_media",
+          "label_vi": "Facebook Fanpage",
+          "label_en": "Facebook",
+          "aliases": [
+            "Facebook",
+            "Fanpage",
+            "fb.com"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "PLAT_ITVIEC",
+          "category": "it_job_board",
+          "label_vi": "ITViec",
+          "label_en": "ITViec",
+          "aliases": [
+            "ITViec",
+            "itviec.com"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "PLAT_CAREER_SITE",
+          "category": "company_portal",
+          "label_vi": "Trang tuyển dụng doanh nghiệp",
+          "label_en": "Company Career Portal",
+          "aliases": [
+            "Career Site",
+            "Portal nội bộ",
+            "Website công ty"
+          ],
+          "related_ids": []
+        }
+      ]
+    },
+    {
+      "key": "job.specializations",
+      "label_vi": "Chuyên môn/nhóm nghề",
+      "label_en": "Job Specializations",
+      "value_type": "string[]",
+      "allowed_values": null,
+      "value_fields": null,
+      "definition_vi": "Danh sách nhóm chuyên môn hoặc định hướng vai trò của tin tuyển dụng, dùng để kiểm tra cùng hướng / giao nhau / khác hoàn toàn với CV theo BR-JM-01.",
+      "taxonomy": [
+        {
+          "canonical_id": "SPEC_BACKEND",
+          "category": "core_it_engineering",
+          "label_vi": "Lập trình Backend",
+          "label_en": "Backend Developer",
+          "aliases": [
+            "Backend Developer",
+            "Back-end Engineer",
+            "Backend",
+            "Server-side Developer",
+            "API Developer"
+          ],
+          "related_ids": [
+            "SPEC_FULLSTACK",
+            "SPEC_SOFTWARE_ENG",
+            "SPEC_DATA",
+            "SPEC_DEVOPS_CLOUD"
+          ],
+          "overlap_with": [
+            "SPEC_FULLSTACK",
+            "SPEC_SOFTWARE_ENG",
+            "SPEC_SOLUTION_ARCH"
+          ]
+        },
+        {
+          "canonical_id": "SPEC_FRONTEND",
+          "category": "core_it_engineering",
+          "label_vi": "Lập trình Frontend",
+          "label_en": "Frontend Developer",
+          "aliases": [
+            "Frontend Developer",
+            "Front-end Developer",
+            "Digital Front-end Designer",
+            "Web UI Developer"
+          ],
+          "related_ids": [
+            "SPEC_FULLSTACK",
+            "SPEC_UI_UX_DESIGN",
+            "SPEC_MOBILE"
+          ],
+          "overlap_with": [
+            "SPEC_FULLSTACK",
+            "SPEC_SOFTWARE_ENG",
+            "SPEC_UI_UX_DESIGN"
+          ]
+        },
+        {
+          "canonical_id": "SPEC_FULLSTACK",
+          "category": "core_it_engineering",
+          "label_vi": "Lập trình Fullstack",
+          "label_en": "Fullstack Developer",
+          "aliases": [
+            "Fullstack Developer",
+            "Full-stack Engineer",
+            "Fullstack Web Developer",
+            "Fullstack",
+            "Full-stack",
+            "Full stack"
+          ],
+          "related_ids": [
+            "SPEC_FRONTEND",
+            "SPEC_BACKEND",
+            "SPEC_SOFTWARE_ENG"
+          ],
+          "overlap_with": [
+            "SPEC_FRONTEND",
+            "SPEC_BACKEND",
+            "SPEC_SOFTWARE_ENG",
+            "SPEC_SOLUTION_ARCH"
+          ]
+        },
+        {
+          "canonical_id": "SPEC_MOBILE",
+          "category": "core_it_engineering",
+          "label_vi": "Lập trình Mobile",
+          "label_en": "Mobile Developer",
+          "aliases": [
+            "Mobile Developer",
+            "iOS Developer",
+            "Android Developer",
+            "Flutter Developer",
+            "React Native Developer"
+          ],
+          "related_ids": [
+            "SPEC_FRONTEND",
+            "SPEC_FULLSTACK",
+            "SPEC_SOFTWARE_ENG"
+          ],
+          "overlap_with": [
+            "SPEC_FRONTEND",
+            "SPEC_FULLSTACK",
+            "SPEC_SOFTWARE_ENG"
+          ]
+        },
+        {
+          "canonical_id": "SPEC_SOFTWARE_ENG",
+          "category": "core_it_engineering",
+          "label_vi": "Kỹ sư Phần mềm chung",
+          "label_en": "Software Engineer",
+          "aliases": [
+            "Software Engineer",
+            "IT - Phần mềm",
+            "Kỹ sư lập trình máy",
+            "Application Developer"
+          ],
+          "related_ids": [
+            "SPEC_BACKEND",
+            "SPEC_FRONTEND",
+            "SPEC_FULLSTACK",
+            "SPEC_MOBILE"
+          ],
+          "overlap_with": [
+            "SPEC_BACKEND",
+            "SPEC_FRONTEND",
+            "SPEC_FULLSTACK",
+            "SPEC_MOBILE",
+            "SPEC_SOLUTION_ARCH"
+          ]
+        },
+        {
+          "canonical_id": "SPEC_AI_ML",
+          "category": "ai_data",
+          "label_vi": "Kỹ sư AI / Học máy",
+          "label_en": "AI / ML Engineer",
+          "aliases": [
+            "AI Engineer",
+            "AI Researcher",
+            "ML Engineer",
+            "NLP Engineer",
+            "Computer Vision Engineer",
+            "LLM Engineer",
+            "AI Research",
+            "Machine Learning",
+            "Deep Learning",
+            "Trí tuệ nhân tạo",
+            "Generative AI",
+            "Agentic AI"
+          ],
+          "related_ids": [
+            "SPEC_DATA",
+            "SPEC_BACKEND",
+            "SPEC_SOFTWARE_ENG"
+          ],
+          "overlap_with": [
+            "SPEC_DATA",
+            "SPEC_SOFTWARE_ENG"
+          ]
+        },
+        {
+          "canonical_id": "SPEC_DATA",
+          "category": "ai_data",
+          "label_vi": "Kỹ sư & Phân tích Dữ liệu",
+          "label_en": "Data Engineer / Analyst / DBA",
+          "aliases": [
+            "Data Engineer",
+            "Data Analyst",
+            "Data Scientist",
+            "Database Administrator (DBA)",
+            "Database Developer",
+            "DBA",
+            "Database Administration",
+            "Quản trị dữ liệu",
+            "Kỹ sư dữ liệu",
+            "Phân tích dữ liệu",
+            "Khoa học dữ liệu"
+          ],
+          "related_ids": [
+            "SPEC_AI_ML",
+            "SPEC_BACKEND",
+            "SPEC_PRODUCT_BA_PM",
+            "SPEC_DATA_LABELING"
+          ],
+          "overlap_with": [
+            "SPEC_AI_ML",
+            "SPEC_DATA_LABELING"
+          ]
+        },
+        {
+          "canonical_id": "SPEC_DATA_LABELING",
+          "category": "ai_data",
+          "label_vi": "Gán nhãn Dữ liệu (Data Labeling)",
+          "label_en": "Data Labeling / Annotation",
+          "aliases": [
+            "Data Labeling",
+            "Data Labeling (Gán nhãn dữ liệu)",
+            "Data Annotator",
+            "Gán nhãn dữ liệu"
+          ],
+          "related_ids": [
+            "SPEC_DATA",
+            "SPEC_AI_ML"
+          ],
+          "overlap_with": [
+            "SPEC_DATA"
+          ]
+        },
+        {
+          "canonical_id": "SPEC_QA_TEST",
+          "category": "quality_assurance",
+          "label_vi": "Kiểm thử Phần mềm (QA/QC/Tester)",
+          "label_en": "Software Tester / QA Engineer",
+          "aliases": [
+            "Software Tester (Automation & Manual)",
+            "QA Engineer",
+            "Manual Tester",
+            "Game Tester",
+            "QC Engineer",
+            "Kỹ sư Đảm bảo chất lượng"
+          ],
+          "related_ids": [
+            "SPEC_SOFTWARE_ENG",
+            "SPEC_DEVOPS_CLOUD"
+          ],
+          "overlap_with": []
+        },
+        {
+          "canonical_id": "SPEC_DEVOPS_CLOUD",
+          "category": "infra_cloud",
+          "label_vi": "DevOps / Cloud / Hệ thống",
+          "label_en": "DevOps / Cloud / System Engineer",
+          "aliases": [
+            "DevOps Engineer",
+            "Cloud Engineer",
+            "Điện toán đám mây (Cloud)",
+            "System Engineer",
+            "System Administrator",
+            "Kỹ sư hệ thống",
+            "IT Infrastructure Engineer",
+            "System & Infrastructure Engineer",
+            "System Admin"
+          ],
+          "related_ids": [
+            "SPEC_NETWORK",
+            "SPEC_SECURITY",
+            "SPEC_BACKEND"
+          ],
+          "overlap_with": [
+            "SPEC_NETWORK"
+          ]
+        },
+        {
+          "canonical_id": "SPEC_SECURITY",
+          "category": "security",
+          "label_vi": "An toàn & An ninh mạng",
+          "label_en": "Cybersecurity / Information Security",
+          "aliases": [
+            "An ninh mạng",
+            "Chuyên viên Cyber Security",
+            "Chuyên viên IT Security",
+            "Kiểm thử và đánh giá bảo mật",
+            "Quản trị và vận hành bảo mật",
+            "Pentester",
+            "SOC Analyst"
+          ],
+          "related_ids": [
+            "SPEC_NETWORK",
+            "SPEC_DEVOPS_CLOUD"
+          ],
+          "overlap_with": [
+            "SPEC_NETWORK"
+          ]
+        },
+        {
+          "canonical_id": "SPEC_NETWORK",
+          "category": "infra_cloud",
+          "label_vi": "Kỹ sư Mạng & Viễn thông",
+          "label_en": "Network / Telecom Engineer",
+          "aliases": [
+            "Network Engineer",
+            "Viễn thông",
+            "Chuyên môn Điện/Điện tử/Viễn thông khác"
+          ],
+          "related_ids": [
+            "SPEC_DEVOPS_CLOUD",
+            "SPEC_SECURITY",
+            "SPEC_EMBEDDED_IOT"
+          ],
+          "overlap_with": [
+            "SPEC_DEVOPS_CLOUD",
+            "SPEC_SECURITY"
+          ]
+        },
+        {
+          "canonical_id": "SPEC_EMBEDDED_IOT",
+          "category": "hardware_embedded",
+          "label_vi": "Nhúng, IoT & Tự động hóa",
+          "label_en": "Embedded / IoT / Automation Engineer",
+          "aliases": [
+            "Kỹ sư IoT (IoT Engineer)",
+            "Embedded Engineer/Lập trình nhúng",
+            "Kỹ sư lập trình PLC/SCADA",
+            "Kỹ sư tự động hóa",
+            "Thiết kế mạch điện/vi mạch",
+            "Kỹ sư phần cứng",
+            "Kỹ sư robot"
+          ],
+          "related_ids": [
+            "SPEC_NETWORK",
+            "SPEC_SOFTWARE_ENG"
+          ],
+          "overlap_with": []
+        },
+        {
+          "canonical_id": "SPEC_GAME",
+          "category": "core_it_engineering",
+          "label_vi": "Phát triển & Thiết kế Game",
+          "label_en": "Game Developer / Game Design",
+          "aliases": [
+            "Game",
+            "Game Developer",
+            "Game Design",
+            "Unity Developer"
+          ],
+          "related_ids": [
+            "SPEC_SOFTWARE_ENG",
+            "SPEC_GRAPHIC_MEDIA",
+            "SPEC_QA_TEST"
+          ],
+          "overlap_with": []
+        },
+        {
+          "canonical_id": "SPEC_IT_SUPPORT",
+          "category": "support_ops",
+          "label_vi": "IT Helpdesk / Hỗ trợ Kỹ thuật",
+          "label_en": "IT Helpdesk / Support / Consultant",
+          "aliases": [
+            "IT Helpdesk/IT support",
+            "IT - Phần cứng và máy tính",
+            "Kỹ thuật IT",
+            "IT Consultant",
+            "Chuyên môn Công nghệ thông tin khác",
+            "Triển khai phần mềm",
+            "Tư vấn triển khai phần mềm",
+            "Chuyên viên triển khai phần mềm",
+            "Application Support"
+          ],
+          "related_ids": [
+            "SPEC_NETWORK",
+            "SPEC_DEVOPS_CLOUD"
+          ],
+          "overlap_with": []
+        },
+        {
+          "canonical_id": "SPEC_PRODUCT_BA_PM",
+          "category": "product_management",
+          "label_vi": "BA / Product / Quản lý Dự án IT",
+          "label_en": "Business Analyst / Product / IT PM",
+          "aliases": [
+            "Business Analyst (Phân tích nghiệp vụ)",
+            "Product Owner/Product Manager",
+            "IT Project Manager",
+            "Scrum Master"
+          ],
+          "related_ids": [
+            "SPEC_SOFTWARE_ENG",
+            "SPEC_DATA",
+            "SPEC_UI_UX_DESIGN",
+            "SPEC_SOLUTION_ARCH",
+            "SPEC_IT_COMTOR"
+          ],
+          "overlap_with": [
+            "SPEC_IT_COMTOR",
+            "SPEC_SOLUTION_ARCH"
+          ]
+        },
+        {
+          "canonical_id": "SPEC_SOLUTION_ARCH",
+          "category": "core_it_engineering",
+          "label_vi": "Kiến trúc sư Giải pháp / Technical Leader",
+          "label_en": "Solution Architect / Technical Leader",
+          "aliases": [
+            "Solution Architect",
+            "Technical Leader",
+            "Tech Lead",
+            "Software Architect",
+            "System Designer"
+          ],
+          "related_ids": [
+            "SPEC_SOFTWARE_ENG",
+            "SPEC_BACKEND",
+            "SPEC_PRODUCT_BA_PM"
+          ],
+          "overlap_with": [
+            "SPEC_SOFTWARE_ENG",
+            "SPEC_BACKEND",
+            "SPEC_FULLSTACK",
+            "SPEC_PRODUCT_BA_PM"
+          ]
+        },
+        {
+          "canonical_id": "SPEC_IT_COMTOR",
+          "category": "product_management",
+          "label_vi": "Biên phiên dịch IT (IT Comtor / BrSE)",
+          "label_en": "IT Communicator / Bridge SE",
+          "aliases": [
+            "IT Comtor",
+            "Comtor",
+            "Bridge SE",
+            "BrSE"
+          ],
+          "related_ids": [
+            "SPEC_PRODUCT_BA_PM",
+            "SPEC_SOFTWARE_ENG"
+          ],
+          "overlap_with": [
+            "SPEC_PRODUCT_BA_PM"
+          ]
+        },
+        {
+          "canonical_id": "SPEC_UI_UX_DESIGN",
+          "category": "design_it",
+          "label_vi": "Thiết kế UI/UX",
+          "label_en": "UI/UX / Product Design",
+          "aliases": [
+            "UI/UX Design",
+            "Chuyên môn Thiết kế Đồ hoạ/Giao diện/Trải nghiệm khác",
+            "Product Designer"
+          ],
+          "related_ids": [
+            "SPEC_FRONTEND",
+            "SPEC_PRODUCT_BA_PM",
+            "SPEC_GRAPHIC_MEDIA"
+          ],
+          "overlap_with": [
+            "SPEC_FRONTEND",
+            "SPEC_GRAPHIC_MEDIA"
+          ]
+        },
+        {
+          "canonical_id": "SPEC_GRAPHIC_MEDIA",
+          "category": "non_it_adjacent",
+          "label_vi": "Thiết kế Đồ họa & Đa phương tiện",
+          "label_en": "Graphic Design / Animation / 3D",
+          "aliases": [
+            "Thiết kế đồ họa (Graphic Design)",
+            "Animation Design",
+            "3D Modeler",
+            "Illustration",
+            "Concept Artist",
+            "Mỹ thuật / Nghệ thuật / Điện ảnh",
+            "Thiết kế / Kiến trúc",
+            "Video Editor"
+          ],
+          "related_ids": [
+            "SPEC_UI_UX_DESIGN",
+            "SPEC_GAME"
+          ],
+          "overlap_with": [
+            "SPEC_UI_UX_DESIGN"
+          ]
+        },
+        {
+          "canonical_id": "SPEC_SALES_IT",
+          "category": "non_it_adjacent",
+          "label_vi": "Kinh doanh / Bán hàng IT & B2B",
+          "label_en": "IT Sales / Account Management",
+          "aliases": [
+            "Kinh doanh phần mềm",
+            "Bán hàng kỹ thuật IT",
+            "Sales IT Phần mềm khác",
+            "Kinh doanh Domain/Hosting/Server",
+            "B2B",
+            "B2C",
+            "B2G",
+            "Direct Sales",
+            "Telesales",
+            "Online Sales"
+          ],
+          "related_ids": [
+            "SPEC_MARKETING_ECOM",
+            "SPEC_PRODUCT_BA_PM"
+          ],
+          "overlap_with": []
+        },
+        {
+          "canonical_id": "SPEC_MARKETING_ECOM",
+          "category": "non_it_adjacent",
+          "label_vi": "Marketing & Thương mại điện tử",
+          "label_en": "Marketing / E-commerce",
+          "aliases": [
+            "Marketing / Quảng cáo",
+            "Digital Marketing",
+            "Chuyên môn Marketing",
+            "Thương mại điện tử"
+          ],
+          "related_ids": [
+            "SPEC_SALES_IT",
+            "SPEC_GRAPHIC_MEDIA"
+          ],
+          "overlap_with": []
+        },
+        {
+          "canonical_id": "SPEC_NON_IT_OTHER",
+          "category": "non_it_adjacent",
+          "label_vi": "Ngành nghề khác ngoài IT",
+          "label_en": "Other Non-IT Domains",
+          "aliases": [
+            "Tài chính",
+            "Ngân hàng",
+            "Kế toán",
+            "Nhân sự",
+            "Giáo dục / Đào tạo",
+            "Logistic / Vận tải",
+            "Xây dựng",
+            "Sản xuất"
+          ],
+          "related_ids": [],
+          "overlap_with": []
+        }
+      ]
+    },
+    {
+      "key": "job.seniority",
+      "label_vi": "Cấp độ vị trí",
+      "label_en": "Job Seniority",
+      "value_type": "enum[]",
+      "allowed_values": [
+        "intern",
+        "trainee",
+        "fresher",
+        "junior",
+        "mid",
+        "senior",
+        "lead",
+        "manager",
+        "head",
+        "other"
+      ],
+      "value_fields": null,
+      "definition_vi": "Cấp bậc kinh nghiệm hoặc vị thế nghề nghiệp của vị trí đang tuyển (một JD có thể tuyển đồng thời nhiều cấp độ).",
+      "taxonomy": [
+        {
+          "canonical_id": "SEN_INTERN",
+          "category": "entry_level",
+          "label_vi": "Thực tập sinh (Intern)",
+          "label_en": "intern",
+          "aliases": [
+            "Intern",
+            "Internship",
+            "Thực tập sinh",
+            "TTS",
+            "Cộng tác viên sinh viên"
+          ],
+          "related_ids": [
+            "SEN_TRAINEE",
+            "SEN_FRESHER"
+          ]
+        },
+        {
+          "canonical_id": "SEN_TRAINEE",
+          "category": "entry_level",
+          "label_vi": "Học việc / Trainee",
+          "label_en": "trainee",
+          "aliases": [
+            "Trainee",
+            "Management Trainee",
+            "Engineering Trainee",
+            "Học việc"
+          ],
+          "related_ids": [
+            "SEN_INTERN",
+            "SEN_FRESHER"
+          ]
+        },
+        {
+          "canonical_id": "SEN_FRESHER",
+          "category": "entry_level",
+          "label_vi": "Fresher / Mới ra trường",
+          "label_en": "fresher",
+          "aliases": [
+            "Fresher",
+            "Mới tốt nghiệp",
+            "Fresh Graduate",
+            "Entry-level",
+            "Chưa có kinh nghiệm - được đào tạo"
+          ],
+          "related_ids": [
+            "SEN_INTERN",
+            "SEN_JUNIOR"
+          ]
+        },
+        {
+          "canonical_id": "SEN_JUNIOR",
+          "category": "experienced_ic",
+          "label_vi": "Junior",
+          "label_en": "junior",
+          "aliases": [
+            "Junior",
+            "Jr.",
+            "1-2 năm kinh nghiệm"
+          ],
+          "related_ids": [
+            "SEN_FRESHER",
+            "SEN_MID"
+          ]
+        },
+        {
+          "canonical_id": "SEN_MID",
+          "category": "experienced_ic",
+          "label_vi": "Middle / Mid-level",
+          "label_en": "mid",
+          "aliases": [
+            "Middle",
+            "Mid",
+            "Mid-level",
+            "Chuyên viên",
+            "Kỹ sư"
+          ],
+          "related_ids": [
+            "SEN_JUNIOR",
+            "SEN_SENIOR"
+          ]
+        },
+        {
+          "canonical_id": "SEN_SENIOR",
+          "category": "experienced_ic",
+          "label_vi": "Senior",
+          "label_en": "senior",
+          "aliases": [
+            "Senior",
+            "Sr."
+          ],
+          "related_ids": [
+            "SEN_MID",
+            "SEN_LEAD"
+          ]
+        },
+        {
+          "canonical_id": "SEN_LEAD",
+          "category": "leadership",
+          "label_vi": "Lead / Teamlead",
+          "label_en": "lead",
+          "aliases": [
+            "Lead",
+            "Teamlead",
+            "Team Lead",
+            "Tech Lead",
+            "Technical Leader",
+            "Trưởng nhóm"
+          ],
+          "related_ids": [
+            "SEN_SENIOR",
+            "SEN_MANAGER"
+          ]
+        },
+        {
+          "canonical_id": "SEN_MANAGER",
+          "category": "leadership",
+          "label_vi": "Manager / Quản lý",
+          "label_en": "manager",
+          "aliases": [
+            "Manager",
+            "Project Manager",
+            "Quản lý dự án",
+            "Trưởng phòng"
+          ],
+          "related_ids": [
+            "SEN_LEAD",
+            "SEN_HEAD"
+          ]
+        },
+        {
+          "canonical_id": "SEN_HEAD",
+          "category": "leadership",
+          "label_vi": "Head / Giám đốc / C-level",
+          "label_en": "head",
+          "aliases": [
+            "Head",
+            "Director",
+            "CTO",
+            "CIO",
+            "Trưởng bộ phận",
+            "Giám đốc"
+          ],
+          "related_ids": [
+            "SEN_MANAGER"
+          ]
+        },
+        {
+          "canonical_id": "SEN_OTHER",
+          "category": "other",
+          "label_vi": "Cấp độ khác / Cộng tác viên",
+          "label_en": "other",
+          "aliases": [
+            "Cộng tác viên",
+            "CTV",
+            "Chuyên gia",
+            "Freelancer"
+          ],
+          "related_ids": []
+        }
+      ]
+    },
+    {
+      "key": "job.locations",
+      "label_vi": "Nhãn địa điểm",
+      "label_en": "Job Locations",
+      "value_type": "string[]",
+      "allowed_values": null,
+      "value_fields": null,
+      "definition_vi": "Danh sách địa điểm làm việc được nêu trong tin tuyển dụng hoặc metadata nền tảng.",
+      "taxonomy": [
+        {
+          "canonical_id": "LOC_HCM",
+          "category": "city_vn",
+          "label_vi": "Hồ Chí Minh",
+          "label_en": "Ho Chi Minh City",
+          "aliases": [
+            "Hồ Chí Minh",
+            "TP.HCM",
+            "TP HCM",
+            "HCM",
+            "HCMC",
+            "Ho Chi Minh",
+            "Thành Phố Hồ Chí Minh",
+            "Thủ Đức",
+            "Bình Thạnh"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "LOC_HN",
+          "category": "city_vn",
+          "label_vi": "Hà Nội",
+          "label_en": "Hanoi",
+          "aliases": [
+            "Hà Nội",
+            "Ha Noi",
+            "HN",
+            "Hanoi"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "LOC_DN",
+          "category": "city_vn",
+          "label_vi": "Đà Nẵng",
+          "label_en": "Da Nang",
+          "aliases": [
+            "Đà Nẵng",
+            "Da Nang",
+            "ĐN"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "LOC_CT",
+          "category": "city_vn",
+          "label_vi": "Cần Thơ",
+          "label_en": "Can Tho",
+          "aliases": [
+            "Cần Thơ",
+            "Can Tho"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "LOC_OTHER_VN",
+          "category": "province_vn",
+          "label_vi": "Các tỉnh lân cận & vùng khác",
+          "label_en": "Other Vietnam Provinces",
+          "aliases": [
+            "Đồng Nai",
+            "Bình Dương",
+            "Long An",
+            "Tây Ninh",
+            "An Giang",
+            "Hải Phòng",
+            "Hưng Yên",
+            "Bắc Ninh"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "LOC_OVERSEAS",
+          "category": "overseas",
+          "label_vi": "Nước Ngoài",
+          "label_en": "Overseas",
+          "aliases": [
+            "Nước Ngoài",
+            "Overseas",
+            "Onsite Japan",
+            "Onsite Singapore"
+          ],
+          "related_ids": []
+        }
+      ]
+    },
+    {
+      "key": "job.deadline",
+      "label_vi": "Mốc bắt đầu hết hạn",
+      "label_en": "Application Deadline",
+      "value_type": "datetime",
+      "allowed_values": null,
+      "value_fields": null,
+      "definition_vi": "Thời điểm hết hạn nộp hồ sơ của tin tuyển dụng, giữ đầy đủ ngày, giờ và múi giờ nếu có căn cứ.",
+      "taxonomy": []
+    },
+    {
+      "key": "job.application_method",
+      "label_vi": "Cách ứng tuyển",
+      "label_en": "Application Method",
+      "value_type": "string",
+      "allowed_values": null,
+      "value_fields": null,
+      "definition_vi": "Hướng dẫn kênh hoặc thao tác gửi hồ sơ ứng tuyển do nhà tuyển dụng quy định.",
+      "taxonomy": []
+    },
+    {
+      "key": "job.hiring_process",
+      "label_vi": "Quy trình tuyển dụng / bài test",
+      "label_en": "Hiring Process & Assessments",
+      "value_type": "string",
+      "allowed_values": null,
+      "value_fields": null,
+      "definition_vi": "Mô tả các vòng tuyển dụng, bài kiểm tra đầu vào (IQ test, Coding test, Technical test, phỏng vấn nhiều vòng) nếu JD nêu rõ.",
+      "taxonomy": []
+    },
+    {
+      "key": "compensation.salary",
+      "label_vi": "Thông tin lương",
+      "label_en": "Compensation & Salary",
+      "value_type": "object",
+      "allowed_values": null,
+      "value_fields": {
+        "min": "number hoặc null",
+        "max": "number hoặc null",
+        "currency": "string hoặc null",
+        "period": "month / year / hour / other hoặc null",
+        "basis": "gross / net / unspecified",
+        "negotiable": "boolean hoặc null"
+      },
+      "definition_vi": "Khoảng thu nhập, đơn vị tiền tệ, chu kỳ trả lương, hình thức tính thuế (gross/net) hoặc trạng thái thỏa thuận nếu JD công bố.",
+      "taxonomy": []
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 {
+  "exclude": ["node_modules", "dist", "tools/job-tracking"],
   "compilerOptions": {
     "module": "nodenext",
     "moduleResolution": "nodenext",

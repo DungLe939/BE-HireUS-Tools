@@ -39,7 +39,7 @@ async function read(query) {
 
 ### Tìm nhà tuyển dụng theo tên
 
-`name` là tên nhà tuyển dụng/nhà đăng tin; `source` là nền tảng `facebook`, `linkedin` hoặc `TopCV`.
+`name` là tên nhà tuyển dụng/nhà đăng tin; `source` là nền tảng `facebook`, `linkedin`, `TopCV` hoặc `ITviec`. Khi ghi nguồn, CSDL yêu cầu tên miền phù hợp với nền tảng. Các tin nhập từ ITviec liên kết đến nguồn qua `job_opportunities.source_id`.
 
 ```js
 const sources = await read(supabase
@@ -82,11 +82,12 @@ const results = await read(supabase
 
 ### Chi tiết một tin
 
-
 ```js
+// Đọc yêu cầu ứng viên và nguồn đăng để hiển thị chi tiết tin.
 const job = await read(supabase
   .from('job_opportunities')
-  .select(`id, title, raw_content, requirements, locations,
+  .select(`id, title, raw_content, requirements, required_skills,
+           min_experience_months, education_requirement, locations,
            deadline_at, status, url,
            job_sources(id, name, url)`)
   .eq('id', jobId)

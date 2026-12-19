@@ -1,0 +1,400 @@
+{
+  "group_number": 3,
+  "group_key": "experience",
+  "title_vi": "Kinh nghiệm",
+  "title_en": "Experience",
+  "purpose_vi": "Bóc tách thời lượng kinh nghiệm chuyên môn, thời lượng kinh nghiệm quản lý, lĩnh vực bối cảnh kinh nghiệm và các bối cảnh thực hành được chấp nhận (đi làm, thực tập, freelance, đồ án, nghiên cứu, cuộc thi).",
+  "scoring_role": "requirement",
+  "features": [
+    {
+      "key": "experience.duration",
+      "label_vi": "Thời lượng kinh nghiệm chuyên môn",
+      "label_en": "Professional Experience Duration",
+      "value_type": "object",
+      "allowed_values": null,
+      "value_fields": {
+        "amount": "number hoặc null",
+        "unit": "year / month hoặc null",
+        "requirement_mode": "required / not_required / unspecified",
+        "scope_raw": "string hoặc null"
+      },
+      "definition_vi": "Số năm/tháng kinh nghiệm chuyên môn hoặc trạng thái không yêu cầu kinh nghiệm kèm phạm vi công việc cụ thể.",
+      "taxonomy": []
+    },
+    {
+      "key": "experience.management_duration",
+      "label_vi": "Thời lượng kinh nghiệm quản lý",
+      "label_en": "Management Experience Duration",
+      "value_type": "object",
+      "allowed_values": null,
+      "value_fields": {
+        "amount": "number hoặc null",
+        "unit": "year / month hoặc null",
+        "scope_raw": "string"
+      },
+      "definition_vi": "Số năm hoặc tháng kinh nghiệm ở vai trò quản lý dự án, quản lý đội nhóm hoặc dẫn dắt kỹ thuật.",
+      "taxonomy": []
+    },
+    {
+      "key": "experience.domains",
+      "label_vi": "Lĩnh vực/bối cảnh kinh nghiệm",
+      "label_en": "Experience Domains",
+      "value_type": "string[]",
+      "allowed_values": null,
+      "value_fields": null,
+      "definition_vi": "Ngành nghề, mảng nghiệp vụ hoặc bối cảnh sản phẩm nơi ứng viên đã tích lũy kinh nghiệm làm việc.",
+      "taxonomy": [
+        {
+          "canonical_id": "DOM_BANKING_FINTECH",
+          "category": "business_domain",
+          "label_vi": "Ngân hàng / Tài chính / Fintech / Bảo hiểm",
+          "label_en": "Banking / Finance / Fintech / Insurance",
+          "aliases": [
+            "Banking",
+            "Finance",
+            "Fintech",
+            "Ngân hàng",
+            "Tài chính tiêu dùng",
+            "Bảo hiểm",
+            "Insurance",
+            "Payments",
+            "Capital Markets",
+            "Core Banking",
+            "Accounting",
+            "Kế toán"
+          ],
+          "related_ids": [
+            "DOM_ECOMMERCE_RETAIL",
+            "DOM_ENTERPRISE_ERP"
+          ]
+        },
+        {
+          "canonical_id": "DOM_ECOMMERCE_RETAIL",
+          "category": "business_domain",
+          "label_vi": "Thương mại điện tử / Bán lẻ",
+          "label_en": "E-commerce / Retail",
+          "aliases": [
+            "E-commerce",
+            "Thương mại điện tử",
+            "Bán lẻ",
+            "Thời trang",
+            "F&B",
+            "POS",
+            "FMCG",
+            "Retail"
+          ],
+          "related_ids": [
+            "DOM_BANKING_FINTECH"
+          ]
+        },
+        {
+          "canonical_id": "DOM_CLOUD_TELCO",
+          "category": "tech_domain",
+          "label_vi": "Cloud / Data Center / Viễn thông",
+          "label_en": "Cloud / Data Center / Telecom",
+          "aliases": [
+            "Cloud/Data Center/Telco",
+            "Viễn thông",
+            "SaaS"
+          ],
+          "related_ids": [
+            "DOM_ENTERPRISE_ERP",
+            "DOM_IOT_SYSTEM"
+          ]
+        },
+        {
+          "canonical_id": "DOM_ENTERPRISE_ERP",
+          "category": "business_domain",
+          "label_vi": "ERP / CRM / Phần mềm doanh nghiệp",
+          "label_en": "ERP / CRM / Enterprise Software",
+          "aliases": [
+            "ERP/CRM",
+            "ERP",
+            "CRM",
+            "Odoo",
+            "Salesforce",
+            "Business Systems"
+          ],
+          "related_ids": [
+            "DOM_BANKING_FINTECH",
+            "DOM_CLOUD_TELCO"
+          ]
+        },
+        {
+          "canonical_id": "DOM_QA_TESTING",
+          "category": "engineering_domain",
+          "label_vi": "Kiểm thử phần mềm / QA",
+          "label_en": "Software Testing / QA",
+          "aliases": [
+            "kiểm thử phần mềm/QA",
+            "QA/Software Testing",
+            "kiểm thử phần mềm"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "DOM_IOT_SYSTEM",
+          "category": "engineering_domain",
+          "label_vi": "IoT / Tích hợp hệ thống / Sản xuất",
+          "label_en": "IoT / System Integration / Manufacturing",
+          "aliases": [
+            "IoT",
+            "tích hợp hệ thống",
+            "ngành sản xuất",
+            "quản lý sản xuất"
+          ],
+          "related_ids": [
+            "DOM_CLOUD_TELCO"
+          ]
+        },
+        {
+          "canonical_id": "DOM_GAME_ANIMATION",
+          "category": "media_domain",
+          "label_vi": "Game / Animation / Thiết kế thương mại",
+          "label_en": "Game / Animation / Commercial Design",
+          "aliases": [
+            "Animation",
+            "game animation",
+            "commercial design"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "DOM_B2B_B2C",
+          "category": "sales_domain",
+          "label_vi": "Bán hàng B2B / B2C",
+          "label_en": "B2B / B2C",
+          "aliases": [
+            "B2B",
+            "B2C",
+            "Sales B2B"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "DOM_HEALTHCARE",
+          "category": "business_domain",
+          "label_vi": "Y tế / Chăm sóc sức khỏe (Healthcare)",
+          "label_en": "Healthcare / HealthTech / Life Sciences",
+          "aliases": [
+            "Healthcare",
+            "Y tế",
+            "HealthTech",
+            "Life Sciences",
+            "MedTech"
+          ],
+          "related_ids": [
+            "DOM_BANKING_FINTECH"
+          ]
+        },
+        {
+          "canonical_id": "DOM_LOGISTICS_SUPPLY",
+          "category": "business_domain",
+          "label_vi": "Logistics & Chuỗi cung ứng",
+          "label_en": "Logistics & Supply Chain",
+          "aliases": [
+            "Logistics",
+            "Supply Chain",
+            "Chuỗi cung ứng",
+            "Vận tải",
+            "Warehouse"
+          ],
+          "related_ids": [
+            "DOM_ECOMMERCE_RETAIL",
+            "DOM_ENTERPRISE_ERP"
+          ]
+        },
+        {
+          "canonical_id": "DOM_MARKETING_MEDIA",
+          "category": "business_domain",
+          "label_vi": "Marketing / Quảng cáo / Truyền thông & Sự kiện",
+          "label_en": "Marketing / Advertising / Media & Events",
+          "aliases": [
+            "Marketing",
+            "Digital Marketing",
+            "Quảng cáo",
+            "Advertising",
+            "Social Media",
+            "Sự kiện"
+          ],
+          "related_ids": [
+            "DOM_ECOMMERCE_RETAIL",
+            "DOM_B2B_B2C"
+          ]
+        },
+        {
+          "canonical_id": "DOM_PROPTECH_REALESTATE",
+          "category": "business_domain",
+          "label_vi": "Bất động sản / PropTech",
+          "label_en": "PropTech / Real Estate",
+          "aliases": [
+            "PropTech",
+            "Real Estate",
+            "Bất động sản"
+          ],
+          "related_ids": [
+            "DOM_ECOMMERCE_RETAIL"
+          ]
+        },
+        {
+          "canonical_id": "DOM_IT_OUTSOURCING",
+          "category": "business_domain",
+          "label_vi": "Gia công phần mềm / IT Outsourcing",
+          "label_en": "Software / IT Outsourcing",
+          "aliases": [
+            "IT Outsourcing",
+            "Outsourcing",
+            "Software Outsourcing",
+            "Gia công phần mềm"
+          ],
+          "related_ids": [
+            "DOM_B2B_B2C",
+            "DOM_CLOUD_TELCO"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "experience.accepted_contexts",
+      "label_vi": "Bối cảnh thực hành được chấp nhận",
+      "label_en": "Accepted Experience Contexts",
+      "value_type": "enum[]",
+      "allowed_values": [
+        "employment",
+        "internship",
+        "freelance",
+        "course_project",
+        "personal_project",
+        "research",
+        "competition",
+        "other"
+      ],
+      "value_fields": null,
+      "definition_vi": "Các loại hoạt động thực hành hoặc công việc được nhà tuyển dụng chấp nhận làm bằng chứng kinh nghiệm.",
+      "taxonomy": [
+        {
+          "canonical_id": "CTX_EMPLOYMENT",
+          "category": "paid_work",
+          "label_vi": "Công việc chính thức",
+          "label_en": "employment",
+          "aliases": [
+            "công việc",
+            "đi làm",
+            "full-time work",
+            "working experience",
+            "employment"
+          ],
+          "related_ids": [
+            "CTX_INTERNSHIP",
+            "CTX_FREELANCE"
+          ]
+        },
+        {
+          "canonical_id": "CTX_INTERNSHIP",
+          "category": "work_training",
+          "label_vi": "Thực tập",
+          "label_en": "internship",
+          "aliases": [
+            "thực tập",
+            "internship",
+            "intern"
+          ],
+          "related_ids": [
+            "CTX_EMPLOYMENT",
+            "CTX_COURSE_PROJ"
+          ]
+        },
+        {
+          "canonical_id": "CTX_FREELANCE",
+          "category": "independent_work",
+          "label_vi": "Làm việc tự do (Freelance)",
+          "label_en": "freelance",
+          "aliases": [
+            "freelance",
+            "freelancer",
+            "dự án ngoài"
+          ],
+          "related_ids": [
+            "CTX_EMPLOYMENT",
+            "CTX_PERSONAL_PROJ"
+          ]
+        },
+        {
+          "canonical_id": "CTX_COURSE_PROJ",
+          "category": "academic",
+          "label_vi": "Đồ án / Khóa luận / Lab học tập",
+          "label_en": "course_project",
+          "aliases": [
+            "đồ án",
+            "đồ án môn học",
+            "khóa luận",
+            "thesis",
+            "course project",
+            "thực hành lab",
+            "trong học tập"
+          ],
+          "related_ids": [
+            "CTX_PERSONAL_PROJ",
+            "CTX_RESEARCH"
+          ]
+        },
+        {
+          "canonical_id": "CTX_PERSONAL_PROJ",
+          "category": "self_driven",
+          "label_vi": "Dự án cá nhân",
+          "label_en": "personal_project",
+          "aliases": [
+            "dự án cá nhân",
+            "cá nhân",
+            "side project",
+            "personal project"
+          ],
+          "related_ids": [
+            "CTX_COURSE_PROJ",
+            "CTX_FREELANCE"
+          ]
+        },
+        {
+          "canonical_id": "CTX_RESEARCH",
+          "category": "academic",
+          "label_vi": "Nghiên cứu khoa học",
+          "label_en": "research",
+          "aliases": [
+            "research",
+            "nghiên cứu",
+            "NCKH"
+          ],
+          "related_ids": [
+            "CTX_COURSE_PROJ"
+          ]
+        },
+        {
+          "canonical_id": "CTX_COMPETITION",
+          "category": "contest",
+          "label_vi": "Cuộc thi / Hackathon",
+          "label_en": "competition",
+          "aliases": [
+            "hackathon",
+            "competition",
+            "cuộc thi",
+            "contest"
+          ],
+          "related_ids": [
+            "CTX_PERSONAL_PROJ"
+          ]
+        },
+        {
+          "canonical_id": "CTX_OTHER",
+          "category": "other",
+          "label_vi": "Bối cảnh khác",
+          "label_en": "other",
+          "aliases": [
+            "tình nguyện kỹ thuật",
+            "mã nguồn mở"
+          ],
+          "related_ids": []
+        }
+      ]
+    }
+  ]
+}

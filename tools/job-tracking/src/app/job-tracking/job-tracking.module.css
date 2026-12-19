@@ -1,0 +1,240 @@
+/* Token Ember và cấu trúc rail, danh sách, chi tiết theo UI Context HireUS. */
+.shell {
+  --small: 12px; --caption: 13px; --subtitle: 18px;
+  --ash-white: #fffbf7; --surface: #f4efea; --soft-ember: #fdebd6;
+  --ember-core: #c1341a; --charred-ash: #2b1210; --muted-ash: #6e5a53;
+  --status-success: #166534; --status-warning: #854d0e; --status-warning-bg: #fefce8;
+  --status-danger-bg: #fef2f2; --status-success-bg: #f0fdf4;
+  --status-danger: #991b1b; --hairline: #eadfd6; --border: #e3d6cb; --pill: 999px; --row: 14px; --card: 22px;
+  display: grid; grid-template-columns: 72px minmax(300px, 420px) minmax(0, 1fr);
+  height: 100dvh; grid-template-rows: minmax(0, 1fr); gap: 1px; background: var(--hairline); color: var(--charred-ash);
+  font: 14px/1.5 Inter, system-ui, sans-serif; color-scheme: light;
+}
+/* Kích thước biểu mẫu tính cả padding để không tràn cột ở 360px. */
+.shell, .shell * { box-sizing: border-box; }
+.shell :is(h1, h2, p) { margin: 0; }
+.rail { display: flex; flex-direction: column; gap: 8px; padding: 16px 13px; background: var(--surface); }
+.rail button, .mark { width: 46px; height: 46px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--row); font-size: 21px; }
+.navLabel { display: none; }
+.mark { color: var(--ember-core); font-size: 30px; }
+.rail button { background: var(--surface); color: var(--muted-ash); }
+.rail button[aria-current], .list .row[aria-pressed="true"] { background: var(--soft-ember); color: var(--ember-core); }
+.list, .detail { overflow-y: auto; min-width: 0; background: var(--ash-white); display: grid; align-content: start; gap: 16px; }
+.list { grid-auto-rows: max-content; padding: 20px; grid-template-columns: minmax(0, 1fr); }
+.detail { padding: 28px; justify-items: start; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+.label { text-transform: uppercase; letter-spacing: .08em; font-size: 11px; color: var(--muted-ash); }
+.list h1, .admin h1 { font-size: 24px; font-weight: 500; }
+.detail h2 { font-size: 28px; font-weight: 500; line-height: 1.25; }
+.shell button { cursor: pointer; }
+.shell button:disabled { opacity: .55; cursor: wait; }
+.shell :is(button, input, select, a):focus-visible { outline: 2px solid var(--charred-ash); outline-offset: 3px; }
+.list .row, .detail button, .reloadButton, .companyCard button, .jobFilters select, .shell input {
+  border: 1px solid var(--border); background: var(--ash-white); min-height: 44px;
+  color: var(--charred-ash); padding: 8px 16px; border-radius: var(--pill); font: inherit;
+}
+.shell input { border-radius: 12px; width: 100%; }
+.list .row { display: grid; gap: 4px; text-align: left; border-radius: var(--row); overflow-wrap: anywhere; }
+.row > span, .card p { color: var(--muted-ash); overflow-wrap: anywhere; white-space: pre-line; }
+.card { min-width: 0; grid-template-columns: minmax(0, 1fr); background: var(--surface); border-radius: var(--card); padding: 24px; display: grid; gap: 12px; width: min(100%, 680px); }
+.card label { display: grid; gap: 4px; }
+.card button { justify-self: start; max-width: 100%; background: var(--charred-ash); color: var(--ash-white); }
+.card :is(h2, a) { overflow-wrap: anywhere; }
+.card h2 { scroll-margin-block-start: 20px; }
+
+/* Mục thứ ba mở vùng quản trị riêng từ thanh điều hướng bên trái. */
+.admin {
+  grid-column: 2 / -1; overflow-y: auto; min-width: 0; padding: 28px;
+  background: var(--ash-white); display: grid; align-content: start; gap: 24px;
+}
+.adminTools {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  align-items: start; width: min(100%, 800px); gap: 16px;
+}
+.admin :is(.localAccount, .crawlerActions) {
+  width: 100%; padding: 20px; border-radius: var(--card); border: 1px solid var(--hairline);
+}
+.admin .crawlControls > * { min-width: 0; padding-inline: 12px; }
+.admin .reloadButton { width: 100%; }
+.localAccount {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 12px 20px; width: min(100%, 400px); padding: 14px 16px;
+  background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--row);
+}
+.accountInfo { display: grid; gap: 2px; }
+.accountInfo strong { font-weight: 600; }
+.accountInfo span { color: var(--muted-ash); font-size: 13px; }
+.admin .reloadButton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-inline-size: 144px; padding: 8px 12px; border-radius: 10px; font-weight: 600;
+}
+.reloadButton span { color: var(--ember-core); font-size: 18px; line-height: 1; }
+.admin .reloadButton:hover:not(:disabled) { background: var(--soft-ember); border-color: var(--ember-core); }
+/* Điều khiển theo nguồn và tiến độ trên cùng thẻ, co được ở màn hình hẹp. */
+.crawlerActions { display: grid; gap: 12px; padding: 16px; border-radius: var(--card); background: var(--surface); }
+.crawlHeader, .crawlControls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.crawlControls > * { flex: 1 1 auto; min-width: 0; }
+.crawlerActions :is(button, select) {
+  min-height: 44px; border: 1px solid var(--border); border-radius: var(--pill);
+  padding: 8px 20px; background: var(--ash-white); color: var(--charred-ash); font: inherit; font-weight: 500;
+}
+.crawlControls button { background: var(--charred-ash); color: var(--ash-white); border-color: transparent; }
+.crawlerActions button:hover:not(:disabled) { opacity: .85; }
+.crawlerActions button:disabled { opacity: .4; }
+.crawlStatus { display: grid; gap: 4px; color: var(--muted-ash); overflow-wrap: anywhere; }
+.crawlStatus progress { width: 100%; accent-color: var(--ember-core); }
+.crawlStatus:is([data-state="succeeded"], [role="alert"]) { padding: 12px; border-radius: var(--row); }
+.crawlStatus[data-state="succeeded"] { color: var(--status-success); background: var(--status-success-bg); }
+.crawlStatus[data-state="failed"] { background: var(--status-danger-bg); }
+.shell .crawlStatus[data-state="blocked"] { color: var(--status-warning); background: var(--status-warning-bg); }
+.empty { color: var(--muted-ash); padding: 12px; border: 1px solid var(--hairline); border-radius: var(--row); }
+.shell [role="alert"] { color: var(--status-danger); }
+/* Cột danh sách và chi tiết cuộn độc lập để chọn tin ở cuối vẫn đọc được ngay. */
+.list h1, .meta, .origin, .toolbar, .byline, .filters { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.count, .status, .skillGroup li { border-radius: var(--pill); padding: 4px 10px; font-size: var(--small); font-weight: 600; }
+.count { color: var(--ember-core); background: var(--soft-ember); }
+.list .row { padding: 14px 16px; border-color: var(--hairline); }
+.row > span, .company small, .facts dt { font-size: var(--caption); color: var(--muted-ash); }
+.meta, .toolbar { justify-content: space-between; }
+.meta { margin-top: 4px; }
+.status { color: var(--status-warning); background: var(--status-warning-bg); }
+.status[data-state="expired"] { color: var(--status-danger); background: var(--status-danger-bg); }
+.status[data-state="open"] { color: var(--status-success); background: var(--status-success-bg); }
+.list .row:hover, .filters button:hover { border-color: var(--ember-core); }
+.prompt { text-align: center; justify-self: center; display: grid; justify-items: center; gap: 12px; padding: 12vh 12px; }
+.prompt svg { color: var(--ember-core); width: 48px; height: 48px; }
+.prompt p { color: var(--muted-ash); }
+
+
+/* Danh bạ dùng toàn bộ phần còn lại của khung khi không có cột chi tiết. */
+.shell:has(.list[data-directory="true"]) { grid-template-rows: minmax(0, 1fr) auto; }
+.shell:has(.list[data-directory="true"]) .rail { grid-row: 1 / 3; }
+.list[data-directory="true"], .detail[data-directory="true"] { grid-column: 2 / -1; }
+.detail[data-directory="true"] { padding: 12px 20px; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.tools input { flex: 1 1 260px; min-width: 0; }
+.filters { gap: 6px; }
+.filters button { font: inherit; min-height: 44px; border: 1px solid var(--border); padding: 8px 16px; border-radius: var(--pill); background: var(--ash-white); color: var(--charred-ash); }
+.filters button[aria-pressed="true"] { background: var(--charred-ash); color: var(--ash-white); }
+.companies { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+/* Nút xem tin và liên kết ngoài là hai thao tác độc lập. */
+.companyCard { display: grid; grid-template-rows: 1fr auto; border: 1px solid var(--hairline); border-radius: var(--row); padding: 14px; gap: 12px; }
+.companyCard button { color: var(--ember-core); background: var(--soft-ember); border-color: transparent; font-weight: 600; }
+.companyCard button:hover { background: var(--ember-core); color: var(--ash-white); }
+.companyCard:focus-within, .companyCard:hover { border-color: var(--ember-core); }
+.company { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 48px;
+  text-decoration: none; color: inherit; overflow-wrap: anywhere; }
+.monogram { display: grid; place-items: center; height: 40px; width: 40px; border-radius: 50%; background: var(--soft-ember); color: var(--ember-core); font-weight: 600; }
+.company small { display: block; margin-top: 4px; }
+.company > span:nth-child(3) { color: var(--ember-core); }
+
+/* Ưu tiên tên việc, công ty và thời hạn, tách phần yêu cầu khỏi văn bản gốc. */
+.post { display: grid; width: min(100%, 940px); gap: 20px; grid-template-columns: minmax(0, 1fr); }
+.toolbar a { display: inline-flex; gap: 8px; align-items: center; padding: 8px 20px; min-height: 44px;
+  border-radius: var(--pill); background: var(--charred-ash); color: var(--ash-white); text-decoration: none; font-weight: 500; }
+.hero, .criteria { border-radius: var(--card); display: grid; gap: 16px; padding: 24px; min-width: 0; }
+.hero { background: var(--surface); }
+.hero h2 { font-weight: 600; letter-spacing: -.025em; }
+.byline { flex-wrap: nowrap; color: var(--ember-core); font-weight: 500; }
+.byline svg { flex: none; }
+.byline a { color: inherit; text-underline-offset: 4px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr)); gap: 16px; margin: 0; }
+.hero .facts { border-top: 1px solid var(--border); padding-top: 16px; }
+.facts dd { margin: 4px 0 0; font-weight: 500; }
+.criteria { border: 1px solid var(--hairline); }
+.post h3 { margin: 0; font-weight: 600; font-size: var(--subtitle); }
+/* Chia đều hai trường, tránh tạo cột trống khi dòng kỹ năng trải hết chiều rộng. */
+.criteria .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 520px) {
+  .criteria .facts { grid-template-columns: minmax(0, 1fr); }
+}
+.skillGroup { grid-column: 1 / -1; }
+.skillGroup ul { list-style: none; display: flex; gap: 8px; flex-wrap: wrap; padding: 0; margin: 8px 0 0; }
+.skillGroup li { background: var(--soft-ember); color: var(--ember-core); padding: 6px 12px; }
+.copy { padding: 0 8px; }
+.copy p { margin-top: 12px; white-space: pre-line; line-height: 1.75; }
+.copy + .copy { padding-top: 20px; border-top: 1px solid var(--hairline); }
+
+/* Mỗi hàng cao theo nội dung, không chia đều chiều cao cột cho hàng nghìn tin. */
+.results { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.results .row { flex: none; width: 100%; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; }
+.row strong { line-height: 1.45; }
+.jobFilters { width: 100%; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 8px; }
+.jobFilters label, .monthField { display: grid; gap: 4px; min-width: 0; font-size: var(--caption); color: var(--muted-ash); }
+.jobFilters select, .jobFilters input { width: 100%; min-width: 0; border-radius: 12px; padding-inline: 8px; }
+.jobFilters > button { border: 0; font: inherit; min-height: 44px; color: var(--ember-core); }
+.chip { grid-column: 1 / -1; text-align: left; overflow-wrap: anywhere; border-radius: var(--row); padding: 8px 12px; background: var(--soft-ember); }
+.reset { grid-column: 1 / -1; justify-self: end; background: transparent; text-decoration: underline; text-underline-offset: 4px; }
+.detail[data-directory="true"]:empty { display: none; }
+/* Bộ chọn tháng dùng hộp thoại gốc để giữ focus và hỗ trợ phím Escape. */
+.monthField button {
+  min-height: 44px; border-radius: var(--row); background: transparent;
+  border: 0; font: inherit; color: inherit; padding: 0 8px;
+}
+.monthField .monthTrigger {
+  display: flex; align-items: center; justify-content: space-between; gap: 4px;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--ash-white); color: var(--charred-ash);
+}
+.monthTrigger svg { flex: none; color: var(--ember-core); }
+.monthDialog {
+  padding: 0; background: var(--ash-white); border: 1px solid var(--hairline); color: var(--charred-ash);
+  width: min(380px, calc(100vw - 24px)); margin: auto; border-radius: var(--card); font-size: var(--caption);
+}
+.monthDialog::backdrop { background: color-mix(in srgb, var(--charred-ash) 28%, transparent); }
+.monthBody { padding: 16px; display: grid; gap: 12px; }
+.monthBody :is(header, footer), .year { display: flex; align-items: center; justify-content: space-between; }
+.monthBody h2 { margin: 0; font-size: var(--subtitle); font-weight: 600; }
+.year { background: var(--surface); border-radius: var(--row); padding: 4px; }
+.monthBody header button, .year button { font-size: 1.5rem; min-width: 44px; }
+.year input { width: 104px; font-size: var(--subtitle); font-weight: 600; text-align: center; }
+.monthGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.monthGrid button { border: 1px solid var(--hairline); font-weight: 500; }
+.monthBody button:hover:not(:disabled) { background: var(--soft-ember); color: var(--ember-core); }
+.monthGrid button[aria-pressed="true"] { background: var(--ember-core); color: var(--ash-white); }
+.monthBody footer { padding-top: 8px; border-top: 1px solid var(--hairline); color: var(--ember-core); font-weight: 600; }
+
+/* Giới hạn 264px cho chi tiết, 288px cho danh sách. */
+.divider { display: none; }
+@media (min-width: 901px) {
+  .shell:has(.divider) {
+    --jobs-width: clamp(288px, var(--list-width, clamp(310px, 29vw, 560px)), calc(100% - 351px));
+    grid-template-columns: 72px var(--jobs-width) 12px minmax(0, 1fr);
+  }
+  .divider {
+    display: grid; place-items: center; background: var(--surface); cursor: col-resize;
+    touch-action: none; user-select: none;
+  }
+  .divider::before { content: ""; width: 4px; height: 48px; border-radius: var(--pill); background: var(--muted-ash); }
+  .divider:is(:hover, :active, :focus-visible) { background: var(--soft-ember); }
+  .divider:is(:hover, :active, :focus-visible)::before { background: var(--ember-core); }
+  .divider:focus-visible { outline: 2px solid var(--ember-core); outline-offset: -2px; }
+  .shell:has(.divider:active) { user-select: none; cursor: col-resize; }
+  .list[data-directory="false"] { padding-inline: 16px; }
+}
+@media (min-width: 901px) and (max-width: 1120px) {
+  .detail { padding: 16px; }
+  .hero, .criteria { padding: 16px; }
+}
+
+/* Trên điện thoại thay danh sách bằng bài đã chọn để tránh phải cuộn qua hàng trăm tin. */
+@media (max-width: 900px) {
+  .shell, .shell:has(.list[data-directory="true"]) { height: auto; min-height: 100dvh; grid-template-rows: auto auto 1fr; }
+  .shell:has(.list[data-directory="true"]) .rail { grid-row: auto; }
+  .list[data-directory="true"], .detail[data-directory="true"] { grid-column: auto; }
+  .list, .detail { overflow: visible; }
+  .list[data-reading="true"], .prompt { display: none; }
+  .hero, .criteria { padding: 16px; }
+  .toolbar { gap: 6px; }
+  .toolbar a, .detail .toolbar button { padding: 8px 12px; }
+  .filters { width: 100%; }
+  .filters button { flex: 1; padding-inline: 8px; }
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .shell:has(.admin) { grid-template-rows: auto 1fr; }
+  .admin { grid-column: auto; overflow: visible; padding: 20px; }
+  .list[data-directory="false"] { padding-top: 16px; }
+  .rail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 8px; gap: 4px; }
+  .mark { display: none; }
+  .rail button { width: 100%; min-height: 56px; height: auto; padding: 4px 2px; line-height: 1.2; }
+  .navLabel { display: block; font-size: 11px; overflow-wrap: anywhere; }
+  .detail { padding: 20px; }
+  .card { padding: 16px; }
+}
