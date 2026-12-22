@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HireUS Tools — Voice Mock Interview (VMI) Studio & Testbed</title>
+  <style>
+    :root {
+      --ash-white: #FFFBF7;
+      --surface: #F4EFEA;
+      --soft-ember: #FDEBD6;
+      --spark-ash: #F9D9B0;
+      --glowing-cinder: #F2934D;
+      --blazing-ember: #E85D2C;
+      --ember-core: #C1341A;
+      --coal: #8A2B25;
+      --charred-ash: #2B1210;
+      --muted-ash: #6E5A53;
+      --hairline: #EADFD6;
+      --border: #E3D6CB;
+      --heat-yellow: #FAC76B;
+      --success: #2E7D32;
+      --warning: #ED6C02;
+      --danger: #D32F2F;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--ash-white);
+      color: var(--charred-ash);
+      line-height: 1.5;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--hairline);
+      margin-bottom: 20px;
+    }
+    .logo-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ember-core);
+      background: var(--soft-ember);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    h1 { font-size: 22px; font-weight: 700; color: var(--charred-ash); }
+    .status-group {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+    .status-dot.offline { background: var(--danger); }
+    .status-dot.warning { background: var(--warning); }
+
+    /* Nav Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      border-bottom: 2px solid var(--hairline);
+      padding-bottom: 2px;
+    }
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 12px 12px 0 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted-ash);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-tab:hover {
+      color: var(--charred-ash);
+      background: var(--surface);
+    }
+    .nav-tab.active {
+      color: var(--blazing-ember);
+      background: #FFF;
+      border-bottom: 3px solid var(--blazing-ember);
+    }
+
+    /* Cards */
+    .card {
+      background: #FFF;
+      border: 1px solid var(--hairline);
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(43, 18, 16, 0.04);
+    }
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Form elements */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; color: var(--muted-ash); margin-bottom: 6px; }
+    select, input[type="text"], textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 14px;
+      color: var(--charred-ash);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--blazing-ember);
+      background: #FFF;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--charred-ash);
+      color: var(--ash-white);
+    }
+    .btn-primary:hover { background: #000; }
+    .btn-ember {
+      background: var(--blazing-ember);
+      color: #FFF;
+    }
+    .btn-ember:hover { background: var(--ember-core); }
+    .btn-secondary {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--charred-ash);
+    }
+    .btn-secondary:hover { background: var(--hairline); }
+    .btn-danger {
+      background: var(--danger);
+      color: #FFF;
+    }
+    .btn-danger:hover { background: #B71C1C; }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Badges & Tags */
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+    .badge-green { background: #E8F5E9; color: var(--success); }
+    .badge-yellow { background: #FFF9C4; color: #F57F17; }
+    .badge-red { background: #FFEBEE; color: var(--danger); }
+    .badge-ember { background: var(--soft-ember); color: var(--ember-core); }
+
+    /* Waveform Animation */
+    .wave-container {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 18px;
+    }
+    .wave-bar {
+      width: 3px;
+      background: var(--blazing-ember);
+      border-radius: 3px;
+      animation: wave 1s infinite ease-in-out;
+    }
+    .wave-bar:nth-child(1) { animation-delay: 0.0s; height: 6px; }
+    .wave-bar:nth-child(2) { animation-delay: 0.2s; height: 16px; }
+    .wave-bar:nth-child(3) { animation-delay: 0.4s; height: 10px; }
+    .wave-bar:nth-child(4) { animation-delay: 0.6s; height: 14px; }
+    .wave-bar:nth-child(5) { animation-delay: 0.8s; height: 8px; }
+    @keyframes wave {
+      0%, 100% { transform: scaleY(0.4); }
+      50% { transform: scaleY(1); }
+    }
+
+    /* Result box */
+    .result-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .result-content {
+      font-size: 15px;
+      color: var(--charred-ash);
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    /* Preset list pills */
+    .preset-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 6px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 6px;
+      margin-right: 6px;
+      transition: all 0.15s;
+    }
+    .preset-chip:hover {
+      background: var(--soft-ember);
+      border-color: var(--blazing-ember);
+    }
+    .preset-chip.active {
+      background: var(--soft-ember);
+      border-color: var(--ember-core);
+      font-weight: 600;
+      color: var(--ember-core);
+    }
+
+    /* Các điều khiển phòng phỏng vấn dùng cùng bảng màu với testbed. */
+    #tabVmi .vmi-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    #tabVmi .vmi-status {
+      margin: 8px 0 12px;
+      color: var(--muted-ash);
+      font-size: 14px;
+    }
+    #tabVmi .vmi-timer {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    #tabVmi .vmi-recording {
+      color: var(--danger);
+      font-weight: 600;
+    }
+    #tabVmi .vmi-submit-row { justify-content: flex-end; }
+    #tabVmi .question-text { overflow-wrap: anywhere; }
+    #tabVmi :focus-visible {
+      outline: 2px solid var(--ember-core);
+      outline-offset: 2px;
+    }
+    /* Xuống hàng cho phần thiết lập và các nút khi màn hình hẹp. */
+    @media (max-width: 600px) {
+      header, .status-group, .nav-tabs { flex-wrap: wrap; }
+      header { gap: 8px; }
+      .nav-tab { padding: 8px 10px; }
+      #tabVmi .card { padding: 14px; }
+      #tabVmi .card-title { flex-wrap: wrap; gap: 8px; }
+      #tabVmi .grid-2 { grid-template-columns: minmax(0, 1fr); gap: 0; }
+      #tabVmi .question-box { padding: 12px; }
+      #tabVmi .vmi-submit-row { justify-content: flex-start; }
+    }
+    .question-box {
+      background: var(--soft-ember);
+      border-left: 4px solid var(--blazing-ember);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .question-text {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--charred-ash);
+      margin-bottom: 12px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <div>
+        <div class="logo-badge">HireUS Tools • Voice Mock Interview</div>
+        <h1>VMI Studio & Live Testbed</h1>
+      </div>
+      <div class="status-group">
+        <div class="status-pill" id="pillStt">
+          <span class="status-dot offline" id="dotStt"></span>
+          <span id="txtStt">Whisper STT (8001)</span>
+        </div>
+        <div class="status-pill" id="pillBackend">
+          <span class="status-dot offline" id="dotBackend"></span>
+          <span id="txtBackend">NestJS (3000)</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Nav Tabs -->
+    <div class="nav-tabs">
+      <button class="nav-tab" id="tabSttBtn" onclick="switchTab('stt')">
+        🎙️ Demo STT (Whisper AI)
+      </button>
+      <button class="nav-tab" id="tabTtsBtn" onclick="switchTab('tts')">
+        🔊 Demo TTS (Phát âm câu hỏi)
+      </button>
+      <button class="nav-tab active" id="tabVmiBtn" onclick="switchTab('vmi')">
+        🚀 Phỏng vấn VMI (Full Loop)
+      </button>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- TAB 1: STT DEMO STUDIO -->
+    <!-- ============================================================== -->
+    <div id="tabStt" class="tab-pane hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>🎙️ Nhận diện Giọng nói (Faster-Whisper Small)</span>
+          <span class="badge badge-ember">NFR: &le; 10s Latency</span>
+        </div>
+
+        <p style="font-size: 13px; color: var(--muted-ash); margin-bottom: 16px;">
+          Thử nghiệm nhận diện giọng nói tiếng Việt / tiếng Anh với model <code>small</code> (CTranslate2 int8). Hỗ trợ ghi âm trực tiếp qua mic hoặc nạp file âm thanh thực tế.
+        </p>
+
+        <!-- Input method selector -->
+        <div class="form-group">
+          <label>1. Nguồn âm thanh kiểm thử:</label>
+          <div style="display: flex; gap: 10px; margin-bottom: 12px;">
+            <button class="btn btn-primary" id="btnSttMicStart">🎙️ Ghi âm qua Microphone</button>
+            <button class="btn btn-secondary" id="btnSttMicStop" disabled>⏹️ Dừng ghi âm</button>
+            <input type="file" id="sttFileInput" accept="audio/*" style="display: none;">
+            <button class="btn btn-secondary" onclick="document.getElementById('sttFileInput').click()">📁 Tải file (.mp3 / .wav)</button>
+          </div>
+          <div id="sttRecordingIndicator" class="hidden" style="align-items: center; gap: 8px; color: var(--danger); font-size: 13px; font-weight: 600; margin-bottom: 10px;">
+            <div class="wave-container">
+              <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+            </div>
+            <span>Đang ghi âm... <span id="sttRecordTimer">00:00</span></span>
+          </div>
+          <div id="sttFileSelectedInfo" style="font-size: 13px; color: var(--muted-ash); margin-bottom: 12px;"></div>
+        </div>
+
+        <!-- 7 Preset Reference Samples -->
+        <div class="form-group">
+          <label>Hoặc chọn văn bản đối chiếu (7 đoạn thu âm chuẩn):</label>
+          <div>
+            <div class="preset-chip" onclick="selectPreset('VI-A')">📌 [VI-A] Giới thiệu sinh viên năm 3</div>
+            <div class="preset-chip" onclick="selectPreset('VI-B')">📌 [VI-B] PostgreSQL, Redis, ACID</div>
+            <div class="preset-chip" onclick="selectPreset('VI-C')">📌 [VI-C] REST API vs GraphQL</div>
+            <div class="preset-chip" onclick="selectPreset('VI-D')">📌 [VI-D] 10k req/min, Jest, CI/CD</div>
+            <div class="preset-chip" onclick="selectPreset('VI-NATURAL')">📌 [VI-Tự nhiên] Nói tự nhiên ~80s</div>
+            <div class="preset-chip" onclick="selectPreset('EN-A')">📌 [EN-A] PostgreSQL & Redis (English)</div>
+            <div class="preset-chip" onclick="selectPreset('EN-B')">📌 [EN-B] REST vs GraphQL (English)</div>
+          </div>
+          <div id="presetRefBox" class="hidden" style="background: var(--surface); border-left: 3px solid var(--glowing-cinder); padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-top: 8px;">
+            <strong>Văn bản chuẩn:</strong> <span id="presetRefText"></span>
+          </div>
+        </div>
+
+        <!-- Audio Player Preview -->
+        <div class="form-group">
+          <label>Nghe lại bản thu trước khi nhận diện:</label>
+          <audio id="sttAudioPreview" controls style="width: 100%; height: 38px;"></audio>
+        </div>
+
+        <!-- Language and Action -->
+        <div class="grid-2" style="align-items: flex-end;">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label>Ngôn ngữ nhận diện:</label>
+            <select id="sttLangSelect">
+              <option value="vi" selected>Tiếng Việt (vi)</option>
+              <option value="en">English (en)</option>
+            </select>
+          </div>
+          <div>
+            <button class="btn btn-ember" id="btnRunStt" style="width: 100%;" disabled>
+              ⚡ Bắt đầu nhận diện (Whisper STT)
+            </button>
+          </div>
+        </div>
+
+        <!-- STT Result Box -->
+        <div id="sttResultBox" class="result-box hidden">
+          <div class="result-header">
+            <div>
+              <span>📝 Kết quả nhận diện:</span>
+              <span id="sttLatencyBadge" class="badge badge-green" style="margin-left: 8px;">0.0s</span>
+            </div>
+            <button class="btn btn-secondary" style="font-size: 11px; padding: 4px 10px;" onclick="copyText('sttResultContent')">📋 Copy</button>
+          </div>
+          <div id="sttResultContent" class="result-content"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- TAB 2: TTS DEMO STUDIO -->
+    <!-- ============================================================== -->
+    <div id="tabTts" class="tab-pane hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>🔊 Phát âm Câu hỏi Phỏng vấn (Text-to-Speech)</span>
+          <span class="badge badge-ember">Browser Speech & Zonos</span>
+        </div>
+
+        <p style="font-size: 13px; color: var(--muted-ash); margin-bottom: 16px;">
+          Tạo giọng nói tự nhiên của người phỏng vấn để ứng viên nghe câu hỏi trực tiếp. Tự động hỗ trợ <strong>Web Speech API chuẩn của trình duyệt</strong> (phát âm tức thì không cần server ngoài) hoặc kết nối Zonos TTS backend.
+        </p>
+
+        <!-- Question Templates -->
+        <div class="form-group">
+          <label>Chọn câu hỏi mẫu phỏng vấn:</label>
+          <div>
+            <div class="preset-chip" onclick="setTtsQuestion(1)">💡 Giới thiệu bản thân (Opening)</div>
+            <div class="preset-chip" onclick="setTtsQuestion(2)">💡 Thiết kế Database PostgreSQL</div>
+            <div class="preset-chip" onclick="setTtsQuestion(3)">💡 So sánh REST API và GraphQL</div>
+            <div class="preset-chip" onclick="setTtsQuestion(4)">💡 Tối ưu hóa truy vấn & Caching</div>
+            <div class="preset-chip" onclick="setTtsQuestion(5)">💡 English: Microservices Architecture</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Nội dung câu hỏi phát âm:</label>
+          <textarea id="txtTtsInput" rows="4">Em chào anh chị. Em là ứng viên vị trí Backend. Hãy giới thiệu đôi nét về bản thân và các dự án gần đây của em.</textarea>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Tốc độ đọc:</label>
+            <select id="ttsRateSelect">
+              <option value="0.85">Chậm, rõ ràng (0.85x)</option>
+              <option value="1.0" selected>Tốc độ chuẩn (1.0x)</option>
+              <option value="1.15">Nhanh hơn một chút (1.15x)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Ngôn ngữ giọng đọc:</label>
+            <select id="ttsLangSelect">
+              <option value="vi-VN" selected>Tiếng Việt (vi-VN)</option>
+              <option value="en-US">English (en-US)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 10px; align-items: center;">
+          <button class="btn btn-ember" id="btnPlayTts">
+            🔊 Phát âm câu hỏi (TTS)
+          </button>
+          <button class="btn btn-secondary" id="btnStopTts">
+            ⏹️ Dừng đọc
+          </button>
+        </div>
+
+        <div style="margin-top: 14px;">
+          <label>Trình phát Audio:</label>
+          <audio id="ttsAudioElement" controls style="width: 100%; height: 38px;"></audio>
+        </div>
+
+        <div id="ttsSpeakingStatus" class="hidden" style="margin-top: 14px; display: flex; align-items: center; gap: 8px; color: var(--blazing-ember); font-size: 13px; font-weight: 600;">
+          <div class="wave-container">
+            <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+          </div>
+          <span>Đang phát âm câu hỏi qua loa...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- TAB 3: FULL VMI INTERVIEW FLOW -->
+    <!-- ============================================================== -->
+    <div id="tabVmi" class="tab-pane">
+      <!-- Thiết lập phiên và kiểm tra tín hiệu mic trước khi gửi deviceReady. -->
+      <div class="card" id="cardSetup">
+        <div class="card-title">
+          <h2 style="font-size: inherit;">Thiết lập phỏng vấn</h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="posSelect">Vị trí ứng tuyển</label>
+            <select id="posSelect">
+              <option value="BACKEND" selected>Backend Developer (Mặc định)</option>
+              <option value="FRONTEND">Frontend Developer</option>
+              <option value="FULLSTACK">Fullstack Developer</option>
+              <option value="MOBILE">Mobile Developer</option>
+              <option value="AI_DATA">AI / Data</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="lvlSelect">Cấp độ</label>
+            <select id="lvlSelect">
+              <option value="INTERN">Intern (Thực tập sinh)</option>
+              <option value="FRESHER" selected>Fresher (Mới tốt nghiệp)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="langSelect">Ngôn ngữ phỏng vấn</label>
+            <select id="langSelect">
+              <option value="vi" selected>Tiếng Việt (VI)</option>
+              <option value="en">English (EN)</option>
+            </select>
+          </div>
+
+        </div>
+
+        <!-- Thanh tín hiệu chỉ dùng mức âm đo tại trình duyệt trong lúc thử micro. -->
+        <label for="vmiMicMeter">Tín hiệu micro</label>
+        <meter id="vmiMicMeter" min="0" max="1" value="0"></meter>
+        <p class="vmi-status" id="vmiSetupStatus" role="status" aria-atomic="true">Kiểm tra micro rồi nói vài từ để xác nhận có tín hiệu.</p>
+        <div class="vmi-controls">
+          <button class="btn btn-secondary" id="btnVmiCheckMic" type="button">Kiểm tra micro</button>
+          <button class="btn btn-ember" id="btnStartSession" type="button" disabled>Bắt đầu phỏng vấn</button>
+        </div>
+      </div>
+
+      <!-- Phòng phỏng vấn hiển thị số câu, thời gian và trạng thái của lượt hiện tại. -->
+      <div class="card hidden" id="cardInterview">
+        <div class="card-title">
+          <div class="vmi-controls">
+            <h2 style="font-size: inherit;">Phòng phỏng vấn</h2>
+            <span id="lblTurnInfo" class="vmi-status" style="margin: 0;"></span>
+            <span class="vmi-timer" style="font-size: 13px; font-weight: normal;">Thời gian câu này <span id="vmiTurnTimer" role="timer">00:00</span></span>
+          </div>
+          <button class="btn btn-danger" style="font-size: 12px; padding: 4px 12px;" id="btnFinishEarly" type="button">Kết thúc sớm</button>
+        </div>
+
+        <!-- Điều khiển riêng để ngăn audio phát trong lúc mic đang mở. -->
+        <div class="question-box">
+          <div style="font-size: 12px; font-weight: 700; color: var(--ember-core); text-transform: uppercase; margin-bottom: 4px;" id="lblQuestionStage">OPENING</div>
+          <h3 class="question-text" id="lblQuestionText" tabindex="-1">Đang tải câu hỏi…</h3>
+          <p id="vmiSpeechStatus" class="vmi-status" role="status" aria-atomic="true"></p>
+          <div class="vmi-controls">
+            <button class="btn btn-secondary" id="btnSpeakQuestion" type="button">Phát câu hỏi</button>
+            <button class="btn btn-secondary hidden" id="btnVmiPauseQuestion" type="button">Tạm dừng câu hỏi</button>
+            <audio id="audioQuestionPlayer" preload="auto"></audio>
+          </div>
+        </div>
+
+        <!-- Bản ghi hoặc tệp mẫu phải qua nhận diện trước khi nhập vào nháp. -->
+        <p id="vmiTurnStatus" class="vmi-status" role="status" aria-atomic="true"></p>
+        <div class="form-group">
+          <div class="vmi-controls">
+            <button class="btn btn-primary" id="btnVmiRecord" type="button">Bắt đầu ghi âm</button>
+            <button class="btn btn-secondary" id="btnVmiStopRecord" type="button" disabled>Dừng ghi âm</button>
+            <input type="file" id="vmiFileUpload" accept="audio/*" hidden>
+            <button class="btn btn-secondary" id="btnVmiChooseFile" type="button">Chọn tệp âm thanh</button>
+            <button class="btn btn-secondary" id="btnVmiTranscribe" type="button" disabled>Nhận diện giọng nói</button>
+          </div>
+          <p id="vmiRecIndicator" class="vmi-status vmi-recording hidden">Thời lượng ghi <span id="vmiRecTimer" class="vmi-timer" role="timer">00:00</span></p>
+          <p id="vmiFileSelectedText" class="vmi-status" aria-live="polite"></p>
+        </div>
+
+        <!-- Ứng viên có thể nhập hoặc sửa bản nháp trước khi nộp. -->
+        <div class="form-group">
+          <label for="vmiTxtAnswer">Câu trả lời</label>
+          <textarea id="vmiTxtAnswer" rows="4" placeholder="Nhập câu trả lời hoặc chỉnh bản chép trước khi nộp."></textarea>
+        </div>
+
+        <p id="vmiInterviewStatus" class="vmi-status" role="status" aria-atomic="true"></p>
+        <div class="vmi-controls vmi-submit-row">
+          <button class="btn btn-secondary hidden" id="btnVmiRetryQuestion" type="button">Thử lại câu tiếp theo</button>
+          <button class="btn btn-ember" id="btnVmiSubmitAnswer" type="button" disabled>
+            Nộp câu trả lời
+          </button>
+        </div>
+      </div>
+
+      <!-- Khi rời phòng, chuyển tiêu điểm sang phần báo cáo. -->
+      <div class="card hidden" id="cardReport">
+        <div class="card-title">
+          <h2 id="vmiReportTitle" style="font-size: inherit;" tabindex="-1">Báo cáo đánh giá phỏng vấn</h2>
+          <span class="badge badge-green" id="lblBand"></span>
+        </div>
+
+        <p id="vmiReportStatus" role="status"></p>
+        <button id="btnVmiRetryReport" class="btn btn-secondary hidden">Thử lại đánh giá</button>
+        <div id="vmiReportBody" class="hidden">
+        <div style="text-align: center; padding: 20px 0; border-bottom: 1px solid var(--hairline); margin-bottom: 20px;">
+          <div style="font-size: 14px; color: var(--muted-ash); text-transform: uppercase; font-weight: 700;">Điểm Đánh Giá Tổng Hợp</div>
+          <div style="font-size: 54px; font-weight: 800; color: var(--ember-core);" id="lblOverallScore"></div>
+          <div style="font-size: 13px; color: var(--muted-ash);">Khung điểm: 0 - 100</div>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 10px;">Chi tiết 3 tiêu chí cốt lõi:</h4>
+          <div style="margin-bottom: 10px;">
+            <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px;">
+              <span>Kiến thức Kỹ thuật (Technical)</span>
+              <strong id="lblTechScore"></strong>
+            </div>
+            <div style="height: 8px; background: var(--surface); border-radius: 4px; overflow: hidden;">
+              <div id="barTech" style="width: 0%; height: 100%; background: var(--blazing-ember);"></div>
+            </div>
+          </div>
+          <div style="margin-bottom: 10px;">
+            <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px;">
+              <span>Tư duy Giải quyết Vấn đề (Problem Solving)</span>
+              <strong id="lblProblemScore"></strong>
+            </div>
+            <div style="height: 8px; background: var(--surface); border-radius: 4px; overflow: hidden;">
+              <div id="barProblem" style="width: 0%; height: 100%; background: var(--glowing-cinder);"></div>
+            </div>
+          </div>
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px;">
+              <span>Kỹ năng Giao tiếp & Trình bày (Communication)</span>
+              <strong id="lblCommScore"></strong>
+            </div>
+            <div style="height: 8px; background: var(--surface); border-radius: 4px; overflow: hidden;">
+              <div id="barComm" style="width: 0%; height: 100%; background: var(--success);"></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 16px;">
+          <h4 style="font-size: 14px; font-weight: 700; color: var(--success); margin-bottom: 6px;">🌟 Điểm mạnh nổi bật:</h4>
+          <ul id="listStrengths" style="padding-left: 20px; font-size: 13px; color: var(--charred-ash); line-height: 1.6;"></ul>
+        </div>
+        <div style="margin-bottom: 16px;">
+          <h4 style="font-size: 14px; font-weight: 700; color: var(--warning); margin-bottom: 6px;">⚠️ Lỗ hổng kiến thức cần củng cố:</h4>
+          <ul id="listGaps" style="padding-left: 20px; font-size: 13px; color: var(--charred-ash); line-height: 1.6;"></ul>
+        </div>
+        <div>
+          <h4 style="font-size: 14px; font-weight: 700; color: var(--ember-core); margin-bottom: 6px;">💡 Gợi ý câu trả lời mẫu tối ưu:</h4>
+          <ul id="listSuggestions" style="padding-left: 20px; font-size: 13px; color: var(--charred-ash); line-height: 1.6;"></ul>
+        </div>
+
+        <p id="vmiReportDisclaimer"></p>
+        </div>
+        <div style="margin-top: 24px; text-align: center;">
+          <button class="btn btn-secondary" onclick="location.reload()">🔄 Bắt đầu lại phiên mới</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = window.location.origin;
+
+    // Presets data
+    const PRESETS = {
+      'VI-A': 'Em chào anh chị. Em là sinh viên năm ba ngành công nghệ thông tin, em đang ứng tuyển vị trí thực tập sinh Backend.',
+      'VI-B': 'Trong dự án gần nhất, em dùng PostgreSQL làm cơ sở dữ liệu chính và Redis để cache. Em tạo index cho cột email để tăng tốc truy vấn, và dùng transaction để đảm bảo tính ACID khi trừ tiền trong đơn hàng.',
+      'VI-C': 'REST API và GraphQL khác nhau ở cách client lấy dữ liệu. Với REST, mỗi endpoint trả về một cấu trúc cố định, nên đôi khi client nhận thừa hoặc thiếu dữ liệu. Với GraphQL, client tự khai báo các trường cần lấy trong một query duy nhất, nhưng server phải xử lý thêm phần caching và giới hạn độ sâu của query. Em sẽ chọn REST cho dự án nhỏ vì đơn giản và dễ triển khai.',
+      'VI-D': 'Hệ thống xử lý khoảng mười nghìn request mỗi phút, độ trễ trung bình khoảng hai trăm mili giây. Pipeline CI/CD chạy trên GitHub Actions, em viết unit test bằng Jest và đo coverage khoảng tám mươi phần trăm.',
+      'VI-NATURAL': 'Đoạn nói tự nhiên của ứng viên kể về dự án (có từ ngập ngừng ờ, ừm, tự sửa câu...).',
+      'EN-A': 'I used PostgreSQL and Redis in my last project. I added an index on the email column to speed up queries, and I used transactions to keep the data consistent.',
+      'EN-B': 'A REST API exposes resources through endpoints, while GraphQL lets the client ask for exactly the fields it needs. For a small project, I would choose REST because it is simpler to build and deploy.'
+    };
+
+    // Tab Switching
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-pane').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+
+      if (tab === 'stt') {
+        document.getElementById('tabStt').classList.remove('hidden');
+        document.getElementById('tabSttBtn').classList.add('active');
+      } else if (tab === 'tts') {
+        document.getElementById('tabTts').classList.remove('hidden');
+        document.getElementById('tabTtsBtn').classList.add('active');
+      } else if (tab === 'vmi') {
+        document.getElementById('tabVmi').classList.remove('hidden');
+        document.getElementById('tabVmiBtn').classList.add('active');
+      }
+    }
+
+    // Health Checks
+    async function checkHealth() {
+      // 1. Backend NestJS
+      try {
+        const res = await fetch(`${API_BASE}/health`);
+        if (res.ok) {
+          document.getElementById('dotBackend').className = 'status-dot';
+          document.getElementById('txtBackend').innerText = 'NestJS: Online (3000)';
+        } else throw new Error();
+      } catch {
+        document.getElementById('dotBackend').className = 'status-dot offline';
+        document.getElementById('txtBackend').innerText = 'NestJS: Offline';
+      }
+
+      // 2. Whisper STT Service
+      try {
+        const res = await fetch(`${API_BASE}/stt-health`);
+        if (res.ok) {
+          document.getElementById('dotStt').className = 'status-dot';
+          document.getElementById('txtStt').innerText = 'Whisper STT: Online (8001)';
+        } else throw new Error();
+      } catch {
+        document.getElementById('dotStt').className = 'status-dot offline';
+        document.getElementById('txtStt').innerText = 'Whisper STT: Offline';
+      }
+    }
+    checkHealth();
+    setInterval(checkHealth, 10000);
+
+    // ==============================================================
+    // TAB 1: STT STUDIO LOGIC
+    // ==============================================================
+    let sttAudioBlob = null;
+    let sttMediaRecorder = null;
+    let sttRecordInterval = null;
+    let sttRecordSec = 0;
+
+    function selectPreset(key) {
+      document.querySelectorAll('.preset-chip').forEach(el => el.classList.remove('active'));
+      const text = PRESETS[key];
+      if (text) {
+        document.getElementById('presetRefBox').classList.remove('hidden');
+        document.getElementById('presetRefText').innerText = text;
+        if (key.startsWith('EN-')) {
+          document.getElementById('sttLangSelect').value = 'en';
+        } else {
+          document.getElementById('sttLangSelect').value = 'vi';
+        }
+      }
+    }
+
+    // Mic recording for STT Tab
+    document.getElementById('btnSttMicStart').addEventListener('click', async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const chunks = [];
+        sttMediaRecorder = new MediaRecorder(stream);
+        sttMediaRecorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+        sttMediaRecorder.onstop = () => {
+          sttAudioBlob = new Blob(chunks, { type: 'audio/webm' });
+          document.getElementById('sttAudioPreview').src = URL.createObjectURL(sttAudioBlob);
+          document.getElementById('btnRunStt').disabled = false;
+          stream.getTracks().forEach(t => t.stop());
+        };
+        sttMediaRecorder.start();
+
+        document.getElementById('btnSttMicStart').disabled = true;
+        document.getElementById('btnSttMicStop').disabled = false;
+        document.getElementById('sttRecordingIndicator').classList.remove('hidden');
+        document.getElementById('sttFileSelectedInfo').innerText = 'Đang thu âm trực tiếp...';
+
+        sttRecordSec = 0;
+        sttRecordInterval = setInterval(() => {
+          sttRecordSec++;
+          const mm = String(Math.floor(sttRecordSec / 60)).padStart(2, '0');
+          const ss = String(sttRecordSec % 60).padStart(2, '0');
+          document.getElementById('sttRecordTimer').innerText = `${mm}:${ss}`;
+        }, 1000);
+      } catch (err) {
+        alert('Không thể mở microphone: ' + err.message);
+      }
+    });
+
+    document.getElementById('btnSttMicStop').addEventListener('click', () => {
+      if (sttMediaRecorder && sttMediaRecorder.state !== 'inactive') {
+        sttMediaRecorder.stop();
+        clearInterval(sttRecordInterval);
+        document.getElementById('btnSttMicStart').disabled = false;
+        document.getElementById('btnSttMicStop').disabled = true;
+        document.getElementById('sttRecordingIndicator').classList.add('hidden');
+        document.getElementById('sttFileSelectedInfo').innerText = `Đã thu âm xong (${sttRecordSec} giây). Sẵn sàng nhận diện!`;
+      }
+    });
+
+    // File input for STT Tab
+    document.getElementById('sttFileInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (file) {
+        sttAudioBlob = file;
+        document.getElementById('sttAudioPreview').src = URL.createObjectURL(file);
+        document.getElementById('btnRunStt').disabled = false;
+        document.getElementById('sttFileSelectedInfo').innerText = `Đã chọn file: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+      }
+    });
+
+    // Run STT Button
+    document.getElementById('btnRunStt').addEventListener('click', async () => {
+      if (!sttAudioBlob) return;
+      const lang = document.getElementById('sttLangSelect').value;
+      const formData = new FormData();
+      formData.append('audio', sttAudioBlob, 'input_audio.webm');
+      formData.append('language', lang);
+
+      const btn = document.getElementById('btnRunStt');
+      btn.disabled = true;
+      btn.innerText = '⚡ Đang xử lý Faster-Whisper...';
+
+      const startTime = performance.now();
+      try {
+        const res = await fetch(`${API_BASE}/stt-direct`, {
+          method: 'POST',
+          body: formData
+        });
+        const elapsed = ((performance.now() - startTime) / 1000).toFixed(2);
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.message || `Lỗi STT HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        document.getElementById('sttResultBox').classList.remove('hidden');
+        document.getElementById('sttResultContent').innerText = data.text || '(Không nhận diện được giọng nói)';
+
+        const badge = document.getElementById('sttLatencyBadge');
+        badge.innerText = `Latency: ${elapsed}s (Audio: ${(data.durationMs / 1000).toFixed(1)}s)`;
+        badge.className = 'badge ' + (elapsed <= 10 ? 'badge-green' : 'badge-yellow');
+      } catch (err) {
+        alert('Lỗi nhận diện giọng nói: ' + err.message + '\n\nĐảm bảo uvicorn đã bật ở port 8001!');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = '⚡ Bắt đầu nhận diện (Whisper STT)';
+      }
+    });
+
+    // ==============================================================
+    // TAB 2: TTS STUDIO LOGIC
+    // ==============================================================
+    const TTS_TEMPLATES = {
+      1: 'Em chào anh chị. Em là ứng viên vị trí Backend. Hãy giới thiệu đôi nét về bản thân và các dự án gần đây của em.',
+      2: 'Trong dự án gần nhất của em, em đã thiết kế cơ sở dữ liệu PostgreSQL như thế nào để đảm bảo tính toàn vẹn dữ liệu?',
+      3: 'Hãy so sánh sự khác biệt cơ bản giữa REST API và GraphQL khi triển khai trong một dự án microservices?',
+      4: 'Hệ thống của em xử lý khoảng mười nghìn request mỗi phút, em đã cấu hình caching với Redis và index database như thế nào?',
+      5: 'Could you explain the difference between synchronous and asynchronous communication in microservices architecture?'
+    };
+
+    function setTtsQuestion(num) {
+      document.getElementById('txtTtsInput').value = TTS_TEMPLATES[num];
+      if (num === 5) {
+        document.getElementById('ttsLangSelect').value = 'en-US';
+      } else {
+        document.getElementById('ttsLangSelect').value = 'vi-VN';
+      }
+    }
+
+    let ttsAudioPlayer = document.getElementById('ttsAudioElement');
+
+    document.getElementById('btnPlayTts').addEventListener('click', () => {
+      const text = document.getElementById('txtTtsInput').value.trim();
+      if (!text) return alert('Vui lòng nhập văn bản muốn đọc.');
+
+      const lang = document.getElementById('ttsLangSelect').value.startsWith('en') ? 'en' : 'vi';
+      const rate = document.getElementById('ttsRateSelect').value;
+      const speed = Math.round(150 * parseFloat(rate));
+
+      document.getElementById('ttsSpeakingStatus').classList.remove('hidden');
+
+      // Call our direct wav endpoint on testbed server
+      const ttsUrl = `${API_BASE}/tts-synthesize?text=${encodeURIComponent(text)}&lang=${lang}&speed=${speed}&t=${Date.now()}`;
+      ttsAudioPlayer.src = ttsUrl;
+      ttsAudioPlayer.onended = () => {
+        document.getElementById('ttsSpeakingStatus').classList.add('hidden');
+      };
+      ttsAudioPlayer.onerror = () => {
+        document.getElementById('ttsSpeakingStatus').classList.add('hidden');
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = lang === 'en' ? 'en-US' : 'vi-VN';
+          window.speechSynthesis.speak(u);
+        }
+      };
+
+      ttsAudioPlayer.play().catch(err => {
+        console.log('Audio autoplay prevented, user can click play on controls:', err);
+      });
+    });
+
+    document.getElementById('btnStopTts').addEventListener('click', () => {
+      if (ttsAudioPlayer) {
+        ttsAudioPlayer.pause();
+        ttsAudioPlayer.currentTime = 0;
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      document.getElementById('ttsSpeakingStatus').classList.add('hidden');
+    });
+
+    // ==============================================================
+    function copyText(id) {
+      const text = document.getElementById(id).innerText;
+      navigator.clipboard.writeText(text).then(() => alert('Đã sao chép vào bộ nhớ tạm!'));
+    }
+  </script>
+  <!-- Luồng phỏng vấn thật dùng API của phiên, tách khỏi hai tab thử STT/TTS. -->
+  <script src="/testbed-vmi.js"></script>
+</body>
+</html>

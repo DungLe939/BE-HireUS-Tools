@@ -1,0 +1,241 @@
+id	category	text
+syn_001	arch	khi hệ thống phục vụ lượng truy cập lớn kiến trúc microservices giúp tách nhỏ từng dịch vụ thay vì giữ một khối monolith cồng kềnh
+syn_002	arch	trong buổi thảo luận system design nhóm em ưu tiên khả năng scalability độ sẵn sàng high availability và fault tolerance
+syn_003	arch	một kiến trúc distributed system tốt cần cân bằng giữa độ trễ latency thấp và thông lượng throughput cao khi tải tăng đột biến
+syn_004	arch	chúng em đặt load balancer và reverse proxy ở tầng biên để phân phối lưu lượng đồng đều sang các máy chủ backend
+syn_005	arch	để ngăn dịch vụ bên ngoài kéo sập toàn bộ hệ thống em áp dụng circuit breaker kết hợp cơ chế retry kiểu exponential backoff
+syn_006	arch	mọi thao tác ghi nhận đơn hàng đều được thiết kế idempotent kèm rate limit nhằm tránh xử lý trùng lặp khi mạng chập chờn
+syn_007	arch	khi lập trình đa luồng trên backend cần hiểu rõ concurrency thread pool deadlock và race condition để bảo vệ tài nguyên dùng chung
+syn_008	arch	nodejs vận hành dựa trên mô hình event loop đơn luồng nên việc dùng async await hợp lý giúp tránh chặn luồng chính
+syn_009	arch	phía client side đảm nhận hiển thị giao diện còn phía server side xử lý nghiệp vụ xác thực và kết nối cơ sở dữ liệu
+syn_010	arch	các doanh nghiệp lớn thường kết hợp cloud computing theo mô hình hybrid cloud để vừa linh hoạt mở rộng vừa kiểm soát dữ liệu nội bộ
+syn_011	arch	kế hoạch disaster recovery định kỳ kiểm tra quy trình khôi phục dịch vụ khi xảy ra sự cố nghiêm trọng tại data center
+syn_012	arch	công nghệ virtualization cùng cơ chế virtual memory cho phép nhiều máy ảo chạy song song và tận dụng tốt khả năng multitasking của phần cứng
+syn_013	arch	vai trò fullstack đòi hỏi hiểu cả frontend lẫn backend đồng thời nắm kiến thức devops cơ bản để đưa sản phẩm ra vận hành ổn định
+syn_014	arch	dù quantum computing còn đang trong giai đoạn nghiên cứu nhưng kiến trúc phân tán và architecture hướng sự kiện đã rất phổ biến ngoài thực tế
+syn_015	arch	tách một microservice độc lập giúp đội ngũ phát triển triển khai riêng lẻ mà không ảnh hưởng đến các phân hệ khác
+syn_016	db	postgresql và postgres là lựa chọn hàng đầu của em cho dữ liệu quan hệ trong khi mysql và sqlite phù hợp cho các dịch vụ nhỏ gọn
+syn_017	db	với kho tài liệu linh hoạt hoặc dữ liệu tìm kiếm toàn văn em thường cân nhắc mongodb hoặc elasticsearch thuộc nhóm nosql
+syn_018	db	redis được dùng rộng rãi để caching phiên đăng nhập và đặt thời gian hết hạn ttl giúp giảm đáng kể tải truy vấn vào database
+syn_019	db	khi áp dụng chiến lược cache aside nếu xảy ra cache miss ứng dụng sẽ đọc từ cơ sở dữ liệu rồi cập nhật ngược lại vào cache
+syn_020	db	các nền tảng như supabase và firebase rút ngắn thời gian dựng hệ thống vì cung cấp sẵn cơ sở dữ liệu xác thực và lưu trữ tệp
+syn_021	db	tầng truy cập dữ liệu có thể dùng prisma typeorm sequelize trong hệ sinh thái javascript hoặc hibernate khi phát triển bằng java
+syn_022	db	trong sql mỗi bảng nên có primary key rõ ràng và thiết lập foreign key cùng ràng buộc on delete cascade cẩn thận theo nghiệp vụ
+syn_023	db	việc tạo index hay composite index đúng cột tìm kiếm là bước quan trọng nhất trong query optimization cho bảng có nhiều dòng dữ liệu
+syn_024	db	khi viết câu lệnh sql phức tạp cần phân biệt rõ điều kiện lọc where trước khi gom nhóm group by và điều kiện having sau khi gom nhóm
+syn_025	db	kết hợp nhiều bảng bằng lệnh join hợp lý và chọn giữa eager loading hay lazy loading sẽ tránh phát sinh hàng trăm câu query thừa
+syn_026	db	mọi nghiệp vụ chuyển khoản phải bọc trong transaction để đảm bảo đầy đủ bốn tính chất acid không bị ghi dở dang giữa chừng
+syn_027	db	thay đổi cấu trúc schema luôn được quản lý bằng tập lệnh migration để đảm bảo đồng nhất giữa môi trường phát triển và chạy thật
+syn_028	db	quá trình data migration sang hệ thống mới luôn đi kèm bước data cleansing và data mapping nhằm giữ dữ liệu sạch và khớp định dạng
+syn_029	db	cột kiểu jsonb cho phép lưu cấu trúc bán cấu trúc ngay trong cơ sở dữ liệu quan hệ mà vẫn hỗ trợ đánh chỉ mục tìm kiếm nhanh
+syn_030	db	hệ sinh thái big data với hadoop và object storage giúp lưu trữ khối lượng lớn tệp tin phục vụ bài toán data analytics chuyên sâu
+syn_031	db	xây dựng kho tri thức knowledge base nội bộ giúp nhóm kỹ thuật tra cứu nhanh cấu trúc bảng và hướng dẫn xử lý sự cố
+syn_032	api	khi thiết kế rest api hoặc restful api em chú trọng đặt tên endpoint nhất quán rõ nghĩa và trả về đúng status code theo chuẩn http
+syn_033	api	so với rest truyền thống thì graphql cho phép phía client chủ động chọn đúng trường cần lấy trong một lần gửi request
+syn_034	api	với giao tiếp nội bộ đòi hỏi hiệu năng cao giữa các dịch vụ microservice em ưu tiên dùng grpc nhờ truyền tải nhị phân gọn nhẹ
+syn_035	api	tài liệu openapi viết bằng định dạng yaml hoặc json và hiển thị qua swagger giúp hai đội dễ dàng kiểm tra payload và response
+syn_036	api	mọi kết nối sản phẩm đều chạy qua https được mã hóa bởi chứng chỉ ssl hoặc tls thay vì giao thức http thuần kém an toàn
+syn_037	api	để kiểm soát quyền gọi chéo tên miền giữa trình duyệt và máy chủ em cấu hình chặt chẽ chính sách cors cùng các trường header cần thiết
+syn_038	api	cơ chế webhook giúp đối tác đẩy sự kiện sang máy chủ của mình ngay khi thanh toán thành công mà không cần polling liên tục
+syn_039	api	đối với ứng dụng trò chuyện trực tiếp em chọn websocket cho giao tiếp hai chiều hoặc server sent events khi chỉ cần đẩy dữ liệu một chiều
+syn_040	api	khi danh sách bản ghi lớn em triển khai pagination theo kiểu cursor pagination để tránh nhảy trang thay vì chỉ dùng offset pagination
+syn_041	api	tầng bff proxy đứng giữa trình duyệt và các endpoints phía sau giúp gom dữ liệu ẩn khóa bí mật và giảm số lượt gọi mạng
+syn_042	api	những định dạng trao đổi cũ như xml vẫn còn xuất hiện ở hệ thống ngân hàng bên cạnh json phổ biến trong ứng dụng web hiện đại
+syn_043	api	hiểu rõ bộ giao thức tcp ip địa chỉ ip address địa chỉ mac address và cơ chế phân giải tên miền dns giúp gỡ lỗi kết nối nhanh hơn
+syn_044	api	trong mạng nội bộ lan máy chủ dhcp tự động cấp phát địa chỉ còn router và nat chịu trách nhiệm định tuyến gói tin packet ra mạng wan
+syn_045	api	khi quản trị hạ tầng mạng doanh nghiệp em thường chia nhỏ vlan sử dụng vpn cho truy cập từ xa và cấu hình proxy server kiểm soát lưu lượng
+syn_046	api	giao thức ftp dùng để truyền tệp còn smtp phục vụ gửi thư điện tử trong khi voip hỗ trợ đàm thoại thoại qua nền tảng internet
+syn_047	api	để kiểm tra kết nối cơ bản tới domain hoặc máy chủ em dùng lệnh ping đo độ trễ và theo dõi băng thông bandwidth thực tế
+syn_048	api	mạng ngang hàng peer to peer và kỹ thuật streaming sử dụng bộ đệm buffer giúp video phát mượt mà hơn khi tốc độ wifi không ổn định
+syn_049	api	trên trình duyệt browser mỗi liên kết hyperlink trỏ tới một đường dẫn url cụ thể và người dùng có thể download hoặc upload tài liệu trực tiếp
+syn_050	api	tối ưu seo giúp trang web xếp hạng tốt hơn trên search engine còn hệ thống cms cho phép biên tập viên cập nhật nội dung dễ dàng
+syn_051	api	tính năng quét mã qr code hỗ trợ đăng nhập nhanh trên ứng dụng di động mà không cần nhập mật khẩu thủ công
+syn_052	api	giao thức protocol chuẩn hóa cách client và server trao đổi thông điệp một cách tin cậy trên nhiều nền tảng khác nhau
+syn_053	sec	hệ thống cần phân tách rạch ròi giữa authentication để xác minh danh tính và authorization kèm cơ chế access control theo mô hình rbac
+syn_054	sec	luồng xác thực phổ biến dùng jwt gồm access token có thời hạn ngắn và refresh token lưu trong cookie gắn cờ http only
+syn_055	sec	khi tích hợp đăng nhập một lần qua bên thứ ba em sử dụng giao thức oauth và quản lý chặt api key cùng secret key trong kho bí mật
+syn_056	sec	mật khẩu người dùng không bao giờ lưu dạng rõ mà luôn băm bằng thuật toán hash function mạnh như bcrypt hoặc argon kèm chuỗi salt ngẫu nhiên
+syn_057	sec	để đảm bảo tính toàn vẹn thông điệp khi truyền tải giữa hai máy chủ em ký dữ liệu bằng hmac và xác thực lại mã hash ở đầu nhận
+syn_058	sec	các lỗ hổng web kinh điển như xss csrf và sql injection cần được phòng chống ngay từ khâu kiểm tra đầu vào và tách câu truy vấn tham số
+syn_059	sec	kỹ thuật data encryption biến dữ liệu gốc thành ciphertext khó giải mã nếu kẻ tấn công không sở hữu khóa trong hạ tầng pki
+syn_060	sec	mô hình bảo mật zero trust kết hợp two factor authentication yêu cầu xác minh liên tục mọi yêu cầu truy cập dù xuất phát từ mạng nội bộ
+syn_061	sec	ở lớp bảo vệ chu vi tổ chức triển khai tường lửa firewall kèm waf để chặn lưu lượng độc hại và giảm thiểu tấn công ddos
+syn_062	sec	để chống tấn công dò mật khẩu brute force hệ thống giới hạn số lần đăng nhập sai và bật captcha khi phát hiện hành vi bất thường
+syn_063	sec	doanh nghiệp cần đào tạo nhân viên nhận diện lừa đảo phishing và social engineering để tránh vô tình phát tán malware vào mạng công ty
+syn_064	sec	những mã độc nguy hiểm như ransomware spyware rootkit keylogger và botnet thường lây lan qua lỗ hổng chưa vá hoặc tệp đính kèm giả mạo
+syn_065	sec	phần mềm antivirus hiện đại kết hợp giải pháp endpoint security giúp phát hiện sớm dấu hiệu xâm nhập trên máy trạm làm việc
+syn_066	sec	trước khi phát hành bản lớn đội bảo mật hoặc red team sẽ tiến hành vulnerability assessment và penetration testing để tìm lỗ hổng sớm
+syn_067	sec	lỗ hổng zero day cực kỳ nguy hiểm vì chưa có bản vá nên quy trình patch management và theo dõi threat intelligence phải luôn sẵn sàng
+syn_068	sec	hạ tầng chứng chỉ số dựa vào certificate authority và root certificate để xác nhận danh tính máy chủ web một cách đáng tin cậy
+syn_069	sec	khi quản trị máy chủ linux từ xa quản trị viên kết nối qua giao thức ssh an toàn và dùng ipsec để mã hóa kênh truyền liên chi nhánh
+syn_070	sec	các doanh nghiệp lớn thường quản lý tập trung tài khoản bằng identity management kết nối qua giao thức ldap hoặc kerberos
+syn_071	sec	vùng mạng đệm dmz tách biệt máy chủ công khai với hệ thống lõi kết hợp network segmentation và packet filtering để hạn chế lây lan
+syn_072	sec	trung tâm điều hành an ninh dùng hệ thống siem và intrusion detection nhằm giám sát sự kiện theo thời gian thực và kích hoạt incident response
+syn_073	sec	để đánh lạc hướng hacker nhóm bảo mật đôi khi dựng máy chủ mồi nhử honeypot nhằm thu thập mẫu tấn công và ngăn chặn data breach
+syn_074	sec	mọi vulnerability phát hiện trong quá trình kiểm tra đều được phân loại mức độ rủi ro và cấp phát token thu hồi ngay nếu bị rò rỉ
+syn_075	sec	giao thức arp hoạt động ở tầng liên kết dữ liệu nên cần giám sát kỹ trong mạng nội bộ để tránh bị giả mạo đánh cắp gói tin
+syn_076	sec	bảo vệ encryption cả khi dữ liệu đang truyền lẫn lúc lưu trữ trên đĩa là yêu cầu bắt buộc đối với hệ thống tài chính
+syn_077	code	em thường phát triển web bằng typescript và javascript nhưng cũng có thể viết dịch vụ bằng python java golang hoặc csharp khi cần
+syn_078	code	bên cạnh những ngôn ngữ phổ biến thì ruby phù hợp dựng sản phẩm nhanh còn rust mạnh về hiệu năng và an toàn bộ nhớ
+syn_079	code	trong hệ sinh thái web em hay kết hợp react nextjs với app router và server components hoặc sử dụng angular và vuejs tùy dự án
+syn_080	code	ở phía máy chủ nodejs hỗ trợ tốt các framework như nestjs và express trong khi python có fastapi uvicorn django và flask
+syn_081	code	với dự án doanh nghiệp lớn đội ngũ thường chọn spring boot kết hợp cơ chế dependency injection để tổ chức mã nguồn rõ ràng
+syn_082	code	khi xây dựng giao diện bằng html và css em hay dùng tailwind css modules hoặc bootstrap để đảm bảo bố cục responsive đẹp trên mọi màn hình
+syn_083	code	trong nestjs em định nghĩa lớp dto kết hợp validation pipe bật chế độ whitelist để tự động lọc bỏ mọi trường dữ liệu không khai báo
+syn_084	code	tính năng ghi âm trên trình duyệt sử dụng giao diện media recorder và audio context để xử lý luồng âm thanh mượt mà
+syn_085	code	trình duyệt cung cấp session storage và local storage để lưu trạng thái tạm nhưng không nên lưu dữ liệu nhạy cảm ở đó
+syn_086	code	kỹ thuật ajax cho phép ứng dụng web tải dữ liệu bất đồng bộ từ máy chủ mà không cần nạp lại toàn bộ trang
+syn_087	code	tuân thủ tiêu chuẩn tiếp cận wcag giúp người dùng sử dụng bàn phím hoặc trình đọc màn hình thao tác thuận tiện hơn
+syn_088	code	nền tảng khoa học máy tính yêu cầu hiểu rõ algorithm cấu trúc dữ liệu array queue và thuật toán sắp xếp nhanh quicksort
+syn_089	code	khi lập trình hướng đối tượng object oriented programming hay oop em áp dụng đầy đủ bốn tính chất encapsulation inheritance polymorphism và trừu tượng
+syn_090	code	mỗi class có thể khai báo constructor method thuộc tính và thực thi một interface chung nhằm dễ mở rộng chức năng
+syn_091	code	cần đặt tên variable và constant theo chuẩn camel case đồng thời tránh hardcode các thông số cấu hình trực tiếp trong source code
+syn_092	code	khi xử lý dữ liệu cơ bản lập trình viên làm việc thường xuyên với kiểu binary boolean integer string và các toán tử operator
+syn_093	code	vòng lặp for loop và while loop xử lý tốt tác vụ lặp iteration còn kỹ thuật recursion rất gọn khi duyệt cấu trúc cây hoặc dữ liệu nested
+syn_094	code	trước khi chạy mã nguồn trình biên dịch compiler thực hiện bước compilation kiểm tra lỗi syntax trên từng statement và expression
+syn_095	code	hiểu rõ phạm vi hoạt động scope namespace tham số parameter và đối số argument giúp hạn chế lỗi ghi đè biến khó tìm
+syn_096	code	sử dụng hợp lý library và framework nguồn mở open source giúp tiết kiệm thời gian phát triển nhưng vẫn cần kiểm tra bảo mật định kỳ
+syn_097	code	một scripting language như python rất tiện để tự động hóa xử lý dữ liệu đầu vào input và xuất báo cáo đầu ra output
+syn_098	code	trong lập trình hướng sự kiện mỗi event kích hoạt hàm xử lý tương ứng giúp giao diện phản hồi nhanh trước thao tác người dùng
+syn_099	code	trên hệ điều hành operating system nhân linux hoặc unix tiến trình nền daemon chạy liên tục để phục vụ các tác vụ định kỳ
+syn_100	code	cần theo dõi mức tiêu thụ memory cpu gpu và ram của tiến trình để phát hiện sớm rò rỉ bộ nhớ trên phần cứng hardware
+syn_101	code	quản lý mã nguồn bằng hệ thống version control là kỹ năng nền tảng không thể thiếu trong mọi quy trình software development chuyên nghiệp
+syn_102	code	ứng dụng máy tính để bàn có giao diện đồ họa gui hiển thị sắc nét đến từng pixel và hỗ trợ mở rộng chức năng qua plugin
+syn_103	code	khi tải tệp pdf lên máy chủ cần kiểm tra đúng định dạng mime thay vì chỉ tin vào phần mở rộng tên tệp
+syn_104	code	ứng dụng software hiện đại thường tích hợp chatbot hỗ trợ khách hàng và kết nối cảm biến internet of things hay iot
+syn_105	code	con trỏ cursor trên giao diện văn bản cùng trường username đăng nhập cần phản hồi rõ ràng khi người dùng nhập sai định dạng
+syn_106	code	vòng lặp loop vô hạn hoặc rò rỉ bộ nhớ sẽ làm treo dịch vụ nên luôn cần điều kiện dừng rõ ràng trong mã nguồn
+syn_107	qa	bộ nguyên lý solid gồm single responsibility principle và open closed principle giúp mã nguồn dễ bảo trì và ít phát sinh lỗi khi nâng cấp
+syn_108	qa	các mẫu thiết kế quen thuộc em hay áp dụng gồm builder pattern factory pattern singleton strategy pattern repository pattern và observer pattern
+syn_109	qa	trong quy trình phát triển em viết unit test integration test và kiểm thử end to end bằng bộ công cụ jest supertest và pytest
+syn_110	qa	với giao diện web đội ngũ chạy kiểm thử tự động trên trình duyệt thật bằng playwright hoặc cypress kết hợp mock dữ liệu mạng
+syn_111	qa	trước khi tạo yêu cầu gộp mã em luôn chạy lint typecheck và theo dõi chỉ số coverage hay test coverage để đảm bảo chất lượng
+syn_112	qa	bộ phận quality assurance tham gia xuyên suốt vòng đời phát triển phần mềm sdlc từ lúc phân tích yêu cầu cho đến khi phát hành
+syn_113	qa	kiểm thử hộp đen black box testing tập trung vào hành vi đầu vào đầu ra trong khi white box testing soi sâu vào luồng lệnh bên trong
+syn_114	qa	kỹ thuật boundary testing và equivalence partitioning giúp chọn bộ test data gọn nhẹ nhưng vẫn phát hiện được nhiều lỗi biên
+syn_115	qa	sau mỗi lần sửa mã đội ngũ chạy regression testing và smoke testing để chắc chắn các tính năng cốt lõi vẫn hoạt động ổn định
+syn_116	qa	trước khi kiểm thử sâu hơn nhóm kiểm thử thực hiện sanity testing và exploratory testing để nhanh chóng phát hiện các lỗi bất thường
+syn_117	qa	để đánh giá khả năng chịu tải của hệ thống em thực hiện performance testing load testing stress testing và scalability testing
+syn_118	qa	bên cạnh functional testing thì nhóm non functional testing bao gồm reliability testing failover testing và security testing
+syn_119	qa	với sản phẩm hướng tới người dùng cuối cần bổ sung compatibility testing cross browser testing usability testing và accessibility testing
+syn_120	qa	trước ngày bàn giao khách hàng sẽ thực hiện acceptance testing hay user acceptance testing viết tắt là uat trên bản release candidate
+syn_121	qa	phương pháp test driven development hay tdd khuyến khích viết kịch bản kiểm thử thất bại trước rồi mới viết mã triển khai tối giản
+syn_122	qa	phân tích mã nguồn tĩnh static testing giúp phát hiện lỗi cú pháp sớm còn automated testing và integration testing chạy định kỳ trên máy chủ
+syn_123	qa	mỗi đợt kiểm thử lớn đều có test strategy test plan test suite test scenario và các test case chi tiết gắn với từng defect phát hiện
+syn_124	qa	khi kiểm tra hệ thống phức tạp kỹ sư dựng test environment độc lập cùng bộ test harness để mô phỏng dịch vụ phụ thuộc
+syn_125	qa	giai đoạn system testing end to end testing và validation testing xác nhận toàn bộ hệ thống vận hành khớp với yêu cầu ban đầu
+syn_126	devops	em đóng gói dịch vụ vào container bằng docker dùng kỹ thuật multi stage build để ảnh gọn nhẹ và khởi chạy cục bộ bằng docker compose
+syn_127	devops	khi số lượng dịch vụ tăng lên công nghệ containerization kết hợp kubernetes và helm giúp tự động orchestration mở rộng và phục hồi sự cố
+syn_128	devops	thay vì cấu hình hạ tầng thủ công em viết mã infrastructure as code hay iac bằng terraform và tự động hóa cài đặt bằng ansible
+syn_129	devops	quy trình làm việc nhóm trên git github và gitlab xoay quanh việc tách branch tạo pull request review kỹ qua code review rồi merge hoặc rebase
+syn_130	devops	luồng ci cd với continuous integration và continuous deployment trên github actions hoặc jenkins tự động đóng gói artifact và chạy kiểm thử
+syn_131	devops	để cập nhật hệ thống không gián đoạn em sử dụng chiến lược blue green deployment canary deployment hoặc zero downtime deployment
+syn_132	devops	mã nguồn luôn được kiểm chứng kỹ trên môi trường staging với đầy đủ health check trước khi deploy chính thức lên production
+syn_133	devops	hệ thống logging và continuous monitoring dựa trên prometheus và grafana hiển thị trực quan trên dashboard giúp phát hiện sớm sự cố
+syn_134	devops	các nền tảng đám mây aws gcp azure cùng dịch vụ hosting hiện đại như vercel và cloudflare giúp triển khai ứng dụng toàn cầu nhanh chóng
+syn_135	devops	kỹ sư sre chú trọng độ ổn định resilience khả năng đàn hồi elasticity và cam kết mức dịch vụ sla của hệ thống vận hành
+syn_136	devops	sử dụng feature flag cho phép bật tắt tính năng mới ngay trên môi trường chạy thật mà không cần phải thực hiện lại cả bước deployment
+syn_137	devops	kiến trúc serverless giúp giảm chi phí vận hành máy chủ khi lưu lượng biến động còn nginx đóng vai trò máy chủ tĩnh và điều hướng hiệu quả
+syn_138	devops	công cụ configuration management và provisioning tự động giúp dựng môi trường đồng nhất giảm sai sót do thao tác tay
+syn_139	devops	quy trình release management gắn với khả năng traceability và sao lưu backup định kỳ giúp khôi phục hệ thống an toàn khi có lỗi phát sinh
+syn_140	devops	nhóm phát triển áp dụng mô hình agile với scrum sprint và bảng kanban linh hoạt hơn nhiều so với quy trình waterfall tuyến tính truyền thống
+syn_141	devops	tự động hóa automation kết hợp phương pháp phát triển theo hành vi bdd giúp đồng bộ chặt chẽ giữa kiểm thử và yêu cầu nghiệp vụ
+syn_142	devops	theo dõi monitoring tài nguyên định kỳ giúp đội vận hành dự báo nhu cầu mở rộng máy chủ trước khi người dùng gặp tình trạng chậm
+syn_143	ai	trong dự án trợ lý phỏng vấn em tích hợp mô hình llm từ gemini openai và claude kết hợp kỹ thuật rag để câu trả lời bám sát ngữ cảnh
+syn_144	ai	luồng xử lý giọng nói gồm nhận diện asr hoặc stt bằng whisper eliana và qwen cùng bước tổng hợp giọng nói tts phản hồi cho ứng viên
+syn_145	ai	để trích xuất nội dung từ hồ sơ dạng ảnh hệ thống dùng công nghệ ocr trước khi đưa vào bước thiết kế prompt sinh câu hỏi
+syn_146	ai	kỹ thuật tìm kiếm ngữ nghĩa semantic và semantics dựa vào vector embedding hoặc word embeddings lưu trong vector database và tính cosine similarity
+syn_147	ai	kiến trúc transformer là nền tảng của hầu hết mô hình nlp hiện đại giúp xử lý song song chuỗi văn bản nhờ cơ chế attention mechanism
+syn_148	ai	khi muốn thích nghi mô hình cho lĩnh vực chuyên sâu em thực hiện fine tune hoặc fine tuning bằng kỹ thuật lora và lưu lại checkpoint tốt nhất
+syn_149	ai	bước tiền xử lý tokenizer ảnh hưởng trực tiếp tới chất lượng huấn luyện và tốc độ suy luận inference khi triển khai thực tế
+syn_150	ai	trong quá trình huấn luyện deep learning trên pytorch hoặc tensorflow cần chọn hợp lý batch size learning rate số epoch và các hyperparameter
+syn_151	ai	hàng đợi bất đồng bộ message queue dùng rabbitmq hoặc kafka tách rời tiến trình ghi nhận yêu cầu với tác vụ chạy mô hình tốn thời gian
+syn_152	ai	các bài toán machine learning cơ bản gồm supervised learning unsupervised learning và reinforcement learning phục vụ nhiều mục tiêu khác nhau
+syn_153	ai	thư viện scikit learn cung cấp đầy đủ thuật toán classification regression và clustering như linear regression decision tree random forest knn và svm
+syn_154	ai	mạng neural network sâu và mạng tích chập convolutional neural network đạt độ chính xác rất cao trong các bài toán thị giác máy tính
+syn_155	ai	để đánh giá mô hình phân loại em không chỉ nhìn accuracy mà còn phân tích precision recall và ma trận nhầm lẫn confusion matrix
+syn_156	ai	với bài toán hồi quy các chỉ số sai số phổ biến gồm mae mse và rmse giúp đo độ lệch giữa giá trị dự đoán và thực tế
+syn_157	ai	khi dữ liệu mất cân bằng imbalanced dataset em áp dụng kỹ thuật data augmentation data preprocessing và kiểm định chéo cross validation
+syn_158	ai	để tránh hiện tượng overfitting hoặc underfitting trong huấn luyện em sử dụng regularization dropout batch normalization và early stopping
+syn_159	ai	thuật toán tối ưu gradient descent cập nhật trọng số nhằm cực tiểu hóa loss function hay objective function qua từng vòng lặp
+syn_160	ai	giai đoạn feature engineering feature selection và dimensionality reduction giúp loại bỏ đặc trưng nhiễu và tăng tốc độ huấn luyện
+syn_161	ai	nhóm phương pháp ensemble learning bao gồm bagging và boosting kết hợp nhiều mô hình yếu để giảm sai số bias và phương sai
+syn_162	ai	mô hình autoencoder hoặc autoencoders thường được ứng dụng cho bài toán phát hiện bất thường anomaly detection và nén biểu diễn dữ liệu
+syn_163	ai	chiến lược active learning giúp chọn lọc những mẫu dữ liệu khó nhất để chuyên gia gán nhãn nhằm tiết kiệm chi phí thu thập
+syn_164	ai	chuẩn hóa dữ liệu normalization đầu vào giúp mô hình hội tụ ổn định hơn và tính độ tương đồng cosine giữa các vector chính xác hơn
+syn_165	ux	khi thiết kế sản phẩm nhóm tập trung vào tính tiếp cận accessibility khả năng sử dụng usability và hỗ trợ tốt trình đọc màn hình screen reader
+syn_166	ux	xây dựng bộ design system nhất quán trên nền grid system giúp đội ngũ giao diện mở rộng màn hình nhanh và giữ đồng nhất trải nghiệm
+syn_167	ux	trước khi lập trình giao diện nhà thiết kế thường phác thảo wireframe dựng prototype và lặp nhanh quy trình prototyping theo phương pháp design thinking
+syn_168	ux	quá trình user research xây dựng chân dung persona hay user persona làm cơ sở vẽ sơ đồ user flow và bản đồ hành trình user journey
+syn_169	ux	tối ưu trải nghiệm onboarding tinh chỉnh từng câu chữ microcopy và thêm hiệu ứng microinteractions giúp người dùng mới làm quen sản phẩm dễ dàng
+syn_170	ux	tổ chức cấu trúc thông tin information architecture qua bài tập card sorting giúp giảm tải nhận thức cognitive load cho người sử dụng
+syn_171	ux	trong interaction design các tín hiệu gợi ý affordance cửa sổ modal rõ ràng và phản hồi feedback tức thì giúp giảm nhầm lẫn thao tác
+syn_172	ux	đánh giá chuyên gia heuristic evaluation sớm trên bản mẫu giúp phát hiện các điểm nghẽn giao diện trước khi viết mã nguồn
+syn_173	ba	vai trò business analysis kết nối chặt chẽ giữa các bên liên quan stakeholder và đội kỹ thuật qua bước thu thập requirements gathering
+syn_174	ba	tài liệu đặc tả business requirements hay brd phân chia rõ functional requirements và non functional requirements cho toàn bộ dự án
+syn_175	ba	từ các yêu cầu nghiệp vụ nhóm phân tích viết danh sách user stories mô tả kịch bản use case và vẽ lược đồ entity relationship diagram hay erd
+syn_176	ba	trước khi khởi động dự án lớn cần thực hiện feasibility study gap analysis impact analysis và risk analysis để đánh giá tính khả thi
+syn_177	ba	khi phát sinh sự cố nghiêm trọng đội ngũ tiến hành phân tích nguyên nhân gốc rễ root cause analysis để khắc phục triệt để thay vì chữa cháy
+syn_178	ba	kiểm soát tốt phạm vi công việc giúp tránh tình trạng scope creep làm trễ tiến độ bàn giao sản phẩm ra thị trường
+syn_179	ba	chiến lược ra mắt phiên bản tối giản minimum viable product hay mvp giúp kiểm chứng nhanh độ phù hợp product market fit với chi phí thấp
+syn_180	ba	kết hợp data analysis với sơ đồ quy trình workflow giúp phát hiện nút thắt vận hành và ưu tiên đúng tính năng tạo giá trị cao nhất
+syn_181	mix	khi thiết kế hệ thống lưu trữ tệp lớn em kết hợp object storage cùng cơ chế cache trên redis để giảm băng thông bandwidth và độ trễ latency
+syn_182	mix	để bảo vệ các endpoint quan trọng khỏi tấn công brute force và ddos em cấu hình rate limit ở tầng reverse proxy kết hợp waf
+syn_183	mix	khi triển khai microservice bằng fastapi và uvicorn em đóng gói bằng docker đặt sau nginx và giám sát bằng prometheus grafana
+syn_184	mix	trước khi phát hành tính năng mới lên production đội ngũ luôn chạy regression testing smoke testing và kiểm tra lại test coverage trên ci cd
+syn_185	mix	khi tối ưu truy vấn postgresql chậm em kiểm tra kế hoạch thực thi tạo composite index phù hợp và loại bỏ các câu join thừa
+syn_186	mix	luồng xác thực của ứng dụng kết hợp oauth jwt access token refresh token lưu trong http only cookie và phân quyền chi tiết theo rbac
+syn_187	mix	trong hệ thống xử lý phỏng vấn giọng nói backend đẩy tác vụ chấm điểm llm sang rabbitmq hoặc kafka để phản hồi ngay cho client
+syn_188	mix	khi huấn luyện mô hình asr bằng pytorch em theo dõi loss function trên tập kiểm định và kích hoạt early stopping để tránh overfitting
+syn_189	mix	đội frontend dùng typescript react nextjs và tailwind tuân thủ design system cùng tiêu chuẩn wcag để giao diện mượt và dễ tiếp cận
+syn_190	mix	tài liệu openapi kết hợp swagger giúp đội kiểm thử quality assurance tự động hóa test case cho toàn bộ rest api một cách nhất quán
+syn_191	mix	khi tích hợp dịch vụ bên thứ ba dễ chậm em cấu hình timeout kết hợp circuit breaker và exponential backoff để bảo vệ thread pool
+syn_192	mix	trong quá trình nâng cấp database bằng migration em luôn tạo bản backup trước và thử nghiệm kịch bản rollback trên môi trường staging
+syn_193	mix	khi thiết kế tính năng thông báo thời gian thực em cân nhắc giữa websocket và server sent events tùy nhu cầu tương tác hai chiều
+syn_194	mix	phân tích log tập trung kết hợp siem và intrusion detection giúp phát hiện sớm hành vi port scanning hoặc truy cập bất thường vào mạng nội bộ
+syn_195	mix	áp dụng dependency injection và repository pattern giúp viết unit test bằng jest nhanh hơn vì dễ mock tầng cơ sở dữ liệu
+syn_196	mix	mô hình tìm kiếm tài liệu kỹ thuật dùng rag kết hợp embedding vector trong vector database và xếp hạng bằng cosine similarity
+syn_197	mix	trước khi chốt kiến trúc system design em luôn trao đổi kỹ với stakeholder để làm rõ functional requirements và non functional requirements
+syn_198	mix	chiến lược blue green deployment và canary deployment giúp giảm thiểu rủi ro khi cập nhật phiên bản mới lên cụm kubernetes
+syn_199	mix	đội bảo mật thực hiện penetration testing định kỳ nhằm kiểm tra các lỗ hổng xss csrf sql injection và cấu hình sai chính sách cors
+syn_200	mix	quản lý cấu hình hạ tầng bằng terraform và ansible theo hướng infrastructure as code giúp tái tạo môi trường kiểm thử chỉ trong vài phút
+syn_201	mix	khi gặp lỗi dữ liệu không đồng nhất trong hệ thống phân tán em rà soát lại transaction acid cơ chế khóa tránh deadlock và tính idempotent
+syn_202	mix	sử dụng graphql kết hợp cursor pagination giúp ứng dụng di động tải dữ liệu nhanh gọn và hạn chế hiện tượng nhận thừa trường thông tin
+syn_203	mix	khi tối ưu hiệu năng trang web em phân tích kích thước gói javascript tận dụng server components và cấu hình bộ nhớ đệm trên cloudflare
+syn_204	mix	trước khi gộp pull request trên github mọi thay đổi đều phải vượt qua bước lint typecheck unit test và được thành viên khác code review
+syn_205	mix	trong bài toán phân loại văn bản nlp em thử nghiệm từ thuật toán cơ bản trong scikit learn đến tinh chỉnh fine tuning mô hình transformer
+syn_206	mix	khi đánh giá hiệu năng hệ thống dưới tải cao em kết hợp load testing và stress testing đồng thời theo dõi cpu memory và throughput
+syn_207	mix	bảo mật kênh truyền giữa các máy chủ nội bộ sử dụng chứng chỉ tls cấp bởi certificate authority nội bộ và kiểm soát chặt access control
+syn_208	mix	khi phát triển sản phẩm mvp em ưu tiên dựng nhanh wireframe và prototype để thu thập feedback sớm từ người dùng trước khi mở rộng tính năng
+syn_209	mix	kết hợp dữ liệu huấn luyện với kỹ thuật data augmentation và regularization giúp mô hình machine learning tổng quát hóa tốt hơn trên tập dữ liệu mới
+syn_210	mix	áp dụng nguyên lý single responsibility principle cùng cấu trúc thư mục rõ ràng giúp mã nguồn nestjs và spring boot dễ mở rộng theo thời gian
+syn_211	mix	khi gặp sự cố nghẽn cổ chai trên production em đọc dashboard giám sát phân tích log và tiến hành root cause analysis để sửa tận gốc
+syn_212	mix	hệ thống quản lý danh tính tập trung identity management kết hợp two factor authentication và zero trust giúp giảm nguy cơ lộ lọt tài khoản
+syn_213	mix	trong quy trình agile đội ngũ chia nhỏ user stories vào từng sprint theo dõi tiến độ trên bảng kanban và nghiệm thu qua uat cuối chu kỳ
+syn_214	mix	khi xây dựng đường ống xử lý dữ liệu lớn với kafka và elasticsearch cần đặc biệt chú ý cơ chế xử lý lỗi backpressure và khả năng mở rộng
+syn_215	mix	đối với các biểu mẫu phức tạp em dùng dto validation và kiểm thử boundary testing nhằm đảm bảo hệ thống không bị lỗi trước dữ liệu sai
+syn_216	mix	tích hợp mô hình giọng nói cục bộ như whisper eliana và qwen giúp bảo vệ quyền riêng tư dữ liệu và tối ưu chi phí inference lâu dài
+syn_217	mix	khi thiết kế lược đồ erd cho hệ thống thương mại điện tử cần cân nhắc kỹ khóa ngoại foreign key chỉ mục index và khả năng mở rộng schema
+syn_218	mix	sử dụng feature flag kết hợp continuous monitoring cho phép đội sản phẩm mở dần tính năng cho nhóm nhỏ người dùng rồi đo lường mức độ ổn định
+syn_219	mix	để phòng chống ransomware và mất dữ liệu doanh nghiệp luôn duy trì chính sách backup ngoại tuyến kết hợp diễn tập disaster recovery định kỳ
+syn_220	mix	kỹ năng kiểm thử tự động automated testing với playwright cypress và pytest giúp giảm mạnh thời gian kiểm tra thủ công trước mỗi đợt phát hành
+syn_221	short	em xây dựng pipeline tự động kiểm thử và đóng gói trên github actions
+syn_222	short	dữ liệu phiên đăng nhập được lưu tạm trên redis để truy xuất nhanh
+syn_223	short	em tách tầng xử lý dữ liệu bằng prisma và postgresql
+syn_224	short	mỗi endpoint đều có bước kiểm tra quyền truy cập bằng jwt
+syn_225	short	hệ thống chạy nhiều container trên kubernetes với cơ chế tự khởi động lại
+syn_226	short	em dùng graphql khi giao diện cần lấy linh hoạt nhiều trường dữ liệu
+syn_227	short	tất cả yêu cầu gửi lên rest api đều được kiểm tra bằng dto
+syn_228	short	em cấu hình nginx làm reverse proxy và bật chứng chỉ https
+syn_229	short	trước khi gộp nhánh em luôn chạy unit test bằng jest và kiểm tra lint
+syn_230	short	tác vụ xử lý âm thanh nặng được đưa vào hàng đợi rabbitmq
+syn_231	short	em tối ưu truy vấn chậm bằng cách bổ sung index cho bảng người dùng
+syn_232	short	khi tích hợp webhook em luôn kiểm tra chữ ký hmac trước khi xử lý
+syn_233	short	giao diện viết bằng react nextjs và typescript để kiểm soát kiểu dữ liệu
+syn_234	short	em đóng gói dịch vụ backend python bằng fastapi uvicorn và docker
+syn_235	short	kết quả tìm kiếm ngữ nghĩa dựa vào embedding vector và cosine similarity
+syn_236	short	mọi mật khẩu người dùng đều được băm bằng bcrypt trước khi lưu database
+syn_237	short	em dùng websocket để đẩy thông báo trạng thái theo thời gian thực
+syn_238	short	trên môi trường production em theo dõi độ trễ và lỗi qua grafana
+syn_239	short	khi thiết kế hệ thống lớn em tách các dịch vụ theo kiến trúc microservices
+syn_240	short	nhóm làm việc theo mô hình agile chia nhỏ tính năng theo từng sprint
