@@ -1,0 +1,83 @@
+import {
+  Injectable,
+  Optional,
+  ServiceUnavailableException,
+  UnauthorizedException,
+} from '@nestjs/common';
+import type { CanActivate, ExecutionContext } from '@nestjs/common';
+import { TempAuthGuard } from './temp-auth.guard';
+import type { VmiAuthenticatedRequest } from './temp-auth.guard';
+import { requireSupabaseConnection } from '../utils/supabase-client.util';
+
+// Guard xác thực cho VMI: hỗ trợ Supabase Bearer JWT khi VMI_AUTH_MODE=supabase,
+// giữ nguyên TempAuthGuard cho chế độ thử nghiệm cục bộ và test tự động (VMI_AUTH_MODE=temp).
+@Injectable()
+export class SupabaseAuthGuard implements CanActivate {
+  // Dùng @Optional để controller test độc lập không cần đăng ký thêm TempAuthGuard.
+  constructor(@Optional() private readonly tempGuard: TempAuthGuard = new TempAuthGuard()) {}
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const mode = (process.env.VMI_AUTH_MODE ?? 'temp').trim().toLowerCase();
+    if (mode === 'temp') {
+      return this.tempGuard.canActivate(context);
+    }
+    if (mode !== 'supabase') {
+      throw new ServiceUnavailableException({
+        code: 'VMI_AUTH_MISCONFIGURED',
+        message: 'Authentication mode is invalid.',
+      });
+    }
+
+    const request = context.switchToHttp().getRequest<VmiAuthenticatedRequest>();
+    const rawHeader = request.headers.authorization;
+    const match = typeof rawHeader === 'string' ? /^Bearer\s+(\S+)$/i.exec(rawHeader.trim()) : null;
+    if (!match) {
+      throw new UnauthorizedException('Missing or invalid bearer token.');
+    }
+
+    const token = match[1];
+    const { baseUrl, publishableKey, secretKey } = requireSupabaseConnection(false);
+    const apiKey = publishableKey || secretKey;
+
+    let response: Response;
+    try {
+      // Xác minh access token trực tiếp với Supabase Auth để bảo đảm token chưa hết hạn hoặc bị thu hồi.
+      response = await fetch(new URL('/auth/v1/user', baseUrl), {
+        method: 'GET',
+        headers: {
+          apikey: apiKey,
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/json',
+        },
+        redirect: 'error',
+        signal: AbortSignal.timeout(5000),
+      });
+    } catch {
+      throw new ServiceUnavailableException({
+        code: 'VMI_AUTH_UNAVAILABLE',
+        message: 'Authentication service is temporarily unavailable.',
+      });
+    }
+
+    if (response.status === 401 || response.status === 403) {
+      throw new UnauthorizedException('Invalid or expired access token.');
+    }
+    if (!response.ok) {
+      throw new ServiceUnavailableException({
+        code: 'VMI_AUTH_UNAVAILABLE',
+        message: 'Authentication verification failed.',
+      });
+    }
+
+    const body: unknown = await response.json();
+    const userId = typeof body === 'object' && body !== null && typeof (body as { id?: unknown }).id === 'string'
+      ? (body as { id: string }).id.trim()
+      : '';
+    if (!userId) {
+      throw new UnauthorizedException('Authenticated user identity is missing.');
+    }
+
+    request.userId = userId;
+    return true;
+  }
+}

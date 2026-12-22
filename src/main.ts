@@ -25,8 +25,10 @@ async function bootstrap() {
     credentials: true,
   });
 
-  // Đọc cổng chạy từ backend/.env (mặc định 3001 để chạy song song với Next.js ở cổng 3000).
+  // Đọc cổng chạy từ backend/.env (mặc định 3001 để chạy song song với Next.js ở cổng 3000); hỗ trợ tùy chọn HOST cho testbed loopback.
   const port = Number(configService.get<string>('PORT') || '3001');
-  await app.listen(port);
+  const host = configService.get<string>('HOST')?.trim();
+  if (host) await app.listen(port, host);
+  else await app.listen(port);
 }
 void bootstrap();

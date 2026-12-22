@@ -10,6 +10,7 @@ backend/database/
 ├── migrations/
 │   ├── 001_core_job_tracking_vmi_bank.sql
 │   ├── 002_job_matching_skill_gap.sql
+│   ├── 002_vmi_sessions_turns_reports.sql
 │   ├── 003_job_matching_remove_79_cap.sql
 │   └── 004_job_matching_requirement_desc.sql
 ├── scripts/
@@ -50,6 +51,7 @@ Script tự đọc `backend/.env`, tải schema `public` và dữ liệu từ Su
 
 - [001_core_job_tracking_vmi_bank.sql](migrations/001_core_job_tracking_vmi_bank.sql): SQL khởi tạo 8 bảng nền (`users`, cụm Job Tracking và kho câu hỏi phỏng vấn).
 - [002_job_matching_skill_gap.sql](migrations/002_job_matching_skill_gap.sql): SQL khởi tạo 11 bảng Cụm 2 (Job Matching & Skill Gap theo PA03), trigger `updated_at`, 12 index và RLS/policy (đi kèm 2 private bucket Storage `cv-uploads` và `jd-uploads`).
+- [002_vmi_sessions_turns_reports.sql](migrations/002_vmi_sessions_turns_reports.sql): SQL khởi tạo 3 bảng lưu phiên phỏng vấn VMI (`interview_sessions`, `interview_turns`, `interview_reports`) cùng chính sách RLS.
 - [003_job_matching_remove_79_cap.sql](migrations/003_job_matching_remove_79_cap.sql): Migration idempotent gỡ ràng buộc `CHECK (NOT has_required_gap OR final_score <= 79)` trên `public.matching_results` cho công thức nhị phân `2.0.0` (giữ nguyên dữ liệu các phiên `1.0.0` cũ).
 - [004_job_matching_requirement_desc.sql](migrations/004_job_matching_requirement_desc.sql): Migration idempotent (`ADD COLUMN IF NOT EXISTS`) bổ sung cột `requirement_description text` cho bảng `public.matching_requirements` để lưu mô tả yêu cầu ngắn bằng tiếng Việt.
 - [pull_local.sh](scripts/pull_local.sh): Script đồng bộ Supabase về PostgreSQL Local cho macOS / Linux.

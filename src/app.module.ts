@@ -5,6 +5,7 @@ import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
 import { DatabaseModule } from './database/database.module';
 import { JobMatchingModule } from './job-matching/job-matching.module';
+import { VmiModule } from './vmi/vmi.module';
 
 // Module gốc của ứng dụng NestJS, nạp biến môi trường .env, xác thực Supabase, kết nối PostgreSQL toàn cục và các phân hệ nghiệp vụ.
 @Module({
@@ -16,6 +17,7 @@ import { JobMatchingModule } from './job-matching/job-matching.module';
     AuthModule,
     DatabaseModule,
     JobMatchingModule,
+    VmiModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -65,6 +65,85 @@ Sao chép [.env.example](.env.example) thành `.env` trong thư mục backend v�
 
 Script shell nạp lại schema `public` trong database local `hireus`. Lần đầu, script tạo database và bảng đánh dấu nếu database chưa tồn tại. Những lần sau, script kiểm tra dấu này trước khi thay dữ liệu.
 
+## Phỏng vấn thử trên máy
+
+1. Đặt `GEMINI_API_KEY`, `GEMINI_MODEL`, `SUPABASE_URL` và
+   `SUPABASE_SECRET_KEY` trong `.env` của backend. Khóa Supabase chỉ dùng ở Nest.
+2. Cụm dịch vụ giọng nói cục bộ của VMI gồm:
+   - [SilverLotus-ASR-v1.0 (`stt-eliana`)](services/stt-eliana/README.md) (`ELIANA_STT_BASE_URL`, cổng `8002`): nhận diện tiếng Việt (`vi`) với Beam Search + 587 từ khóa IT (`Chocov1c/SilverLotus-ASR-v1.0`).
+   - [Whisper (`stt-whisper`)](services/stt-whisper/README.md) (`WHISPER_STT_BASE_URL`, cổng `8001`): nhận diện tiếng Anh (`en`) và dự phòng khi `stt-eliana` tắt.
+   - [VieNeu TTS](services/tts-vieneu/README.md) (cổng `1920`): tổng hợp giọng đọc câu hỏi (kèm câu dẫn ngữ cảnh `leadInText` Giai đoạn 2 nếu có). Riêng **80 câu đệm chuyển tiếp** (mở đầu, chuyển chặng, ghi nhận câu ngắn/dài, kết thúc trọn vẹn và kết thúc sớm) đã tổng hợp sẵn và lưu trên **Supabase Storage (`vmi-bridges`)** để phát tức thì mà không phải gọi lại TTS.
+   - **Qwen3-ASR 1.7B** (`scripts/bench/qwen_final_job.py` hoặc worker từ xa `QWEN_ASR_BASE_URL`): hậu xử lý tạo bản chép cuối chính xác (`finalAnswerText`) trước khi Gemini chấm điểm.
+3. Khởi chạy nhanh toàn bộ cụm dịch vụ nối với Frontend Next.js (`3000`) và Supabase bằng một lệnh từ `backend/`:
+
+   ```bash
+   PORT=3001 ./scripts/start-vmi-local.sh --no-testbed --supabase
+   ```
+
+   Script tự bật Whisper (`8001`), SilverLotus-ASR-v1.0 (`8002`), VieNeu (`1920`), và NestJS (`3001`, kèm hậu xử lý Qwen3-ASR 1.7B nếu có venv/model cục bộ); nhấn `Ctrl+C` để dừng toàn bộ. Hỗ trợ `--no-tts`, `--no-eliana`, `--no-qwen`, `--no-testbed`, `--supabase`.
+   Nếu cần chạy kèm Mini Testbed độc lập ở cổng `8080`, chạy `./scripts/start-vmi-local.sh` (bỏ `--no-testbed`) hoặc chạy tay `python3 scripts/serve-testbed.py`.
+
+Với phiên không CV và đã cấu hình Supabase, Nest đọc tối đa 48 ứng viên từ
+`interview_questions` theo ngôn ngữ. Gemini chọn câu kỹ thuật đầu theo vị trí và
+cấp độ dựa trên nội dung. Backend hỏi nguyên văn câu đã chọn và có thể dùng tag
+để chọn các câu kỹ thuật tiếp theo. Bản chép từ Whisper có thể sửa
+trước khi nộp. Phiên thử chỉ lưu trong RAM và dùng danh tính tạm trên localhost.
+Đặt `VMI_START_BANK_FALLBACK_ENABLED=true` cho testbed nếu cần mở phiên không CV
+khi Gemini chậm hoặc trả lỗi. Backend chờ Gemini tối đa 6 giây rồi dùng kế hoạch
+song ngữ dự phòng, ưu tiên câu Supabase khớp từ khóa vị trí nếu có. Báo cáo đánh
+giá tiếp tục gọi Gemini.
+
+## Ngân hàng câu hỏi và nhận diện giọng nói
+
+- Từ `backend/`, chạy `node --env-file=.env scripts/vmi-question-pilot.mjs`
+  để kiểm kê câu hỏi. Thêm `--run` để dùng Gemini tạo lô xem trước 100 câu
+  với bản dịch và tag đề xuất. Script chỉ đọc Supabase, ghi báo cáo vào
+  `scripts/bench/out/vmi-question-pilot/` và tiếp tục được từ checkpoint.
+  Thêm `--all` để tạo lô toàn bảng với snapshot cố định. Dùng
+  `--all --prepare-write` để tạo `ready.jsonl`. Truyền cùng `--out` nếu đang
+  dùng thư mục riêng và `--preserve` cho các tệp đầu vào đã áp dụng.
+- `scripts/vmi-question-apply.mjs --input <ready.jsonl>` mặc định chỉ kiểm tra
+  cấu trúc và đối chiếu Supabase. Chỉ ghi khi thêm `--apply --audit <file-mới>`.
+  Script sao lưu trước, kiểm tra từng giá trị gốc, chỉ cập nhật hàng còn khớp
+  snapshot và đọc lại. Có thể giới hạn lô đầu bằng `--write-limit`.
+- `src/vmi/data/question-taxonomy.json` là danh mục dùng chung cho batch và Nest.
+  Mỗi chủ đề có ID, nhãn và vị trí áp dụng. TypeScript nạp JSON này qua
+  `resolveJsonModule` để bản build dùng cùng danh mục với script.
+- Sau khi lô song ngữ được duyệt và đã ghi vào `question_tag`, đặt
+  `VMI_TAGGED_QUESTION_BANK_ENABLED=true`. Nest dùng câu trả lời đã xác nhận
+  để Gemini gợi ý tối đa ba tag, rồi chọn câu đã duyệt trong ngân hàng.
+  Khi Gemini hết thời gian hoặc lỗi, Nest so từ khóa VI/EN với cùng danh mục
+  ngay trên tập ứng viên đã đọc và tạm bỏ qua API phân loại trong 30 giây.
+  Đặt `VMI_QUESTION_TAG_MODE=local` để luôn so tag cục bộ cho lượt kỹ thuật.
+  Tập ứng viên được dùng lại trong một phút cho cùng vị trí, cấp độ và ngôn ngữ.
+  Cờ `eligibleForInterview=false` giữ dòng khỏi các câu dùng trong phỏng vấn.
+  Lượt bắt buộc bám CV tiếp tục dùng Gemini. Nếu hết ứng viên phù hợp,
+  phiên tiếp tục từ kế hoạch đã lưu. Ngay cả trước khi bật tag, các câu kỹ thuật
+  có dự phòng sẽ chờ Gemini tối đa 6 giây trước khi dùng một câu chưa hỏi.
+  Câu kết dùng câu đã chuẩn bị lúc mở phiên.
+- Xem quy trình fine-tune `Chocov1c/SilverLotus-ASR-v1.0` tại
+  [scripts/eliana-finetune/README.md](scripts/eliana-finetune/README.md) và hướng dẫn cài đặt venv cục bộ tại [scripts/bench/README.md](scripts/bench/README.md).
+
+## Lưu phiên thật, xác thực Supabase và hậu xử lý Qwen3-ASR (VMI-09 / C1 / C2)
+
+- Chạy [database/migrations/002_vmi_sessions_turns_reports.sql](database/migrations/002_vmi_sessions_turns_reports.sql)
+  nối tiếp sau `001_core_job_tracking_vmi_bank.sql` để tạo 3 bảng chuẩn 3NF
+  (`interview_sessions`, `interview_turns`, `interview_reports`) cùng chính sách
+  RLS theo chủ sở hữu (chạy idempotent trên cả Supabase Cloud lẫn PostgreSQL Local).
+- Đặt `VMI_STORAGE_MODE=supabase` để lưu phiên, lượt hỏi (gồm cặp bản chép
+  `draft_answer_text` / `final_answer_text` và `audio_storage_path`) cùng báo cáo
+  vào Supabase, đồng thời bật `SupabaseCvProvider` đọc CV từ `cvs` và `cv_documents`.
+  Mặc định `VMI_STORAGE_MODE=memory` giữ nguyên cho kiểm thử và testbed local.
+- Đặt `VMI_AUTH_MODE=supabase` để xác thực `Authorization: Bearer <access_token>`
+  qua Supabase Auth (`/auth/v1/user`). Mặc định `VMI_AUTH_MODE=temp` dùng danh
+  tính tạm cho testbed cục bộ.
+- Đặt `VMI_QWEN_FINAL_ENABLED=true` để lưu tạm audio thô theo lượt (`VMI_AUDIO_STORAGE_DIR`)
+  và chạy hậu xử lý **Qwen3-ASR 1.7B** tạo `final_answer_text` trước khi Gemini chấm điểm
+  (hỗ trợ cả worker HTTP từ xa trên Kaggle GPU qua `QWEN_ASR_BASE_URL` lẫn CLI cục bộ
+  `scripts/bench/qwen_final_job.py`; tự động fallback sang bản nháp nếu worker lỗi).
+- Để chạy cụm đa dịch vụ bằng Docker (mặc định NestJS cổng `3001` tránh trùng Next.js `3000`):
+  `docker compose -f docker-compose.vmi.yml up --build` (thêm `--profile tts` khi bật VieNeu).
+
 ## Kiểm tra
 
 ```bash

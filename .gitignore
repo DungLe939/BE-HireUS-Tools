@@ -8,3 +8,13 @@ npm-debug.log*
 .env
 .env.*
 !.env.example
+
+# Bộ nhớ đệm biên dịch Python.
+__pycache__/
+*.py[cod]
+
+# Dữ liệu giọng nói, môi trường và kết quả đo VMI trên máy cục bộ.
+/scripts/bench/data/
+/scripts/bench/envs/
+/scripts/bench/out/
+/scripts/bench/file_labels.json
