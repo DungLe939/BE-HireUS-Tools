@@ -12626,5 +12626,2047 @@
     "content_summary": "Mainkan game slot PG Soft gacor hanya di SAWER138, situs slot online terpercaya dengan peluang maxwin tertinggi. Dapatkan sensasi bermain aman, cepat, dan mudah menang hari ini! | Mục chính: How to Find Your Fit; Free Returns; SAWER138; SAWER138 : Situs Slot Gacor PG Soft Terpercaya & Resmi Gampang Menang Hari Ini; GRATIS ONGKIR; SAWER138 : Situs Slot Gacor PG Soft Terpercaya & Resmi Gampang Menang Hari Ini - Detail Produk",
     "verified_at": "2026-12-18",
     "http_status": 200
+  },
+  {
+    "id": "coursera-meta-frontend",
+    "title": "Meta Front-End Developer Professional Certificate",
+    "provider_name": "Meta / Coursera",
+    "url": "https://www.coursera.org/professional-certificates/meta-front-end-developer",
+    "relevance_note": "Lộ trình chứng chỉ chính thức từ Meta về HTML/CSS, JavaScript, React và thiết kế UI/UX kèm dự án capstone.",
+    "canonical_codes": [
+      "FW_REACT",
+      "PL_JAVASCRIPT",
+      "PL_HTML_CSS",
+      "FOUND_UI_UX_DESIGN"
+    ],
+    "feature_keys": [
+      "skills.frameworks",
+      "skills.programming_languages",
+      "skills.foundations"
+    ],
+    "target_roles": [
+      "SPEC_FRONTEND",
+      "SPEC_FULLSTACK"
+    ],
+    "keywords": [
+      "meta frontend",
+      "react course",
+      "coursera frontend",
+      "khóa học react",
+      "html css javascript"
+    ],
+    "level": "beginner",
+    "resource_type": "course",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Chuyên đề gồm: Introduction to Front-End Development; Programming with JavaScript; Version Control; HTML and CSS in depth; React Basics; Advanced React; Principles of UX/UI Design; Front-End Developer Capstone.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "coursera-meta-backend",
+    "title": "Meta Back-End Developer Professional Certificate",
+    "provider_name": "Meta / Coursera",
+    "url": "https://www.coursera.org/professional-certificates/meta-back-end-developer",
+    "relevance_note": "Lộ trình Backend chính thức từ Meta với Python, SQL, Django, thiết kế REST API và bài tập thực hành cuối khóa.",
+    "canonical_codes": [
+      "PL_PYTHON",
+      "FW_DJANGO",
+      "FOUND_REST_API",
+      "PL_SQL"
+    ],
+    "feature_keys": [
+      "skills.programming_languages",
+      "skills.frameworks",
+      "skills.foundations"
+    ],
+    "target_roles": [
+      "SPEC_BACKEND",
+      "SPEC_FULLSTACK"
+    ],
+    "keywords": [
+      "meta backend",
+      "django course",
+      "coursera backend",
+      "khóa học python backend",
+      "rest api"
+    ],
+    "level": "beginner",
+    "resource_type": "course",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Chuyên đề gồm: Introduction to Back-End Development; Programming in Python; Version Control; Introduction to Databases for Back-End; Django Web Framework; APIs; Back-End Developer Capstone.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "coursera-meta-android",
+    "title": "Meta Android Developer Professional Certificate",
+    "provider_name": "Meta / Coursera",
+    "url": "https://www.coursera.org/professional-certificates/meta-android-developer",
+    "relevance_note": "Chương trình đào tạo lập trình Android với Kotlin, Jetpack Compose, UI và làm việc với dữ liệu trên di động.",
+    "canonical_codes": [
+      "PL_KOTLIN",
+      "FW_ANDROID_SDK"
+    ],
+    "feature_keys": [
+      "skills.programming_languages",
+      "skills.frameworks"
+    ],
+    "target_roles": [
+      "SPEC_MOBILE"
+    ],
+    "keywords": [
+      "meta android",
+      "kotlin course",
+      "jetpack compose",
+      "khóa học android",
+      "mobile developer"
+    ],
+    "level": "beginner",
+    "resource_type": "course",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Chuyên đề gồm: Introduction to Android Mobile Application Development; Version Control; Programming Fundamentals in Kotlin; Create the User Interface in Android Studio; Working with Data in Android; Android App Capstone.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "coursera-meta-ios",
+    "title": "Meta iOS Developer Professional Certificate",
+    "provider_name": "Meta / Coursera",
+    "url": "https://www.coursera.org/professional-certificates/meta-ios-developer",
+    "relevance_note": "Lộ trình phát triển ứng dụng iOS từ Meta với Swift, SwiftUI, quản lý dữ liệu cục bộ và đồ án thực tế.",
+    "canonical_codes": [
+      "PL_SWIFT",
+      "FW_IOS_NATIVE"
+    ],
+    "feature_keys": [
+      "skills.programming_languages",
+      "skills.frameworks"
+    ],
+    "target_roles": [
+      "SPEC_MOBILE"
+    ],
+    "keywords": [
+      "meta ios",
+      "swift course",
+      "swiftui",
+      "khóa học ios",
+      "mobile app"
+    ],
+    "level": "beginner",
+    "resource_type": "course",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Chuyên đề gồm: Introduction to iOS Mobile Application Development; Programming Fundamentals in Swift; Create the User Interface with SwiftUI; Advanced Programming in Swift; Working with Data in iOS; iOS App Capstone.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "coursera-meta-react-native",
+    "title": "Meta React Native Specialization",
+    "provider_name": "Meta / Coursera",
+    "url": "https://www.coursera.org/specializations/meta-react-native",
+    "relevance_note": "Chuyên sâu React Native đa nền tảng (iOS/Android), quản lý điều hướng, dữ liệu API và kiểm thử React.",
+    "canonical_codes": [
+      "FW_REACT_NATIVE",
+      "FW_REACT",
+      "PL_JAVASCRIPT"
+    ],
+    "feature_keys": [
+      "skills.frameworks",
+      "skills.programming_languages"
+    ],
+    "target_roles": [
+      "SPEC_MOBILE",
+      "SPEC_FRONTEND"
+    ],
+    "keywords": [
+      "meta react native",
+      "cross-platform mobile",
+      "khóa học react native",
+      "expo"
+    ],
+    "level": "intermediate",
+    "resource_type": "course",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Chuyên đề gồm: Introduction to Mobile Development; Programming with JavaScript; React Basics; React Native; Working with Data; Principles of UX/UI Design; React Native Capstone.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "coursera-meta-db-engineer",
+    "title": "Meta Database Engineer Professional Certificate",
+    "provider_name": "Meta / Coursera",
+    "url": "https://www.coursera.org/professional-certificates/meta-database-engineer",
+    "relevance_note": "Xây dựng nền tảng mô hình hóa dữ liệu (ERD/normalization), MySQL nâng cao, tối ưu truy vấn và data modeling.",
+    "canonical_codes": [
+      "FOUND_DATA_MODELING",
+      "PL_SQL",
+      "DB_MYSQL",
+      "DB_DATA_WAREHOUSE"
+    ],
+    "feature_keys": [
+      "skills.foundations",
+      "skills.programming_languages",
+      "skills.databases"
+    ],
+    "target_roles": [
+      "SPEC_BACKEND",
+      "SPEC_DATA"
+    ],
+    "keywords": [
+      "meta database engineer",
+      "data modeling",
+      "mô hình hóa dữ liệu",
+      "mysql",
+      "thiết kế csdl"
+    ],
+    "level": "intermediate",
+    "resource_type": "course",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Chuyên đề gồm: Introduction to Databases; Database Structures and Management with MySQL; Advanced MySQL Topics; Database Clients; Advanced Data Modeling; Database Engineer Capstone.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "coursera-google-data-analytics",
+    "title": "Google Data Analytics Professional Certificate",
+    "provider_name": "Google / Coursera",
+    "url": "https://www.coursera.org/professional-certificates/google-data-analytics",
+    "relevance_note": "Chứng chỉ phân tích dữ liệu chuẩn của Google: làm sạch dữ liệu, SQL, bảng tính, trực quan hóa và kể chuyện bằng dữ liệu.",
+    "canonical_codes": [
+      "DOMK_DATA_ANALYTICS_GOV",
+      "PL_SQL",
+      "TOOL_OFFICE_BI"
+    ],
+    "feature_keys": [
+      "skills.domain_knowledge",
+      "skills.programming_languages",
+      "skills.tools"
+    ],
+    "target_roles": [
+      "SPEC_DATA",
+      "SPEC_PRODUCT_BA_PM"
+    ],
+    "keywords": [
+      "google data analytics",
+      "phân tích dữ liệu",
+      "sql analytics",
+      "data visualization",
+      "bi"
+    ],
+    "level": "beginner",
+    "resource_type": "course",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Chuyên đề gồm: Foundations of Data; Ask Questions to Make Data-Driven Decisions; Prepare Data for Exploration; Process Data from Dirty to Clean; Analyze Data; Share Data Through Visualization; Google Data Analytics Capstone.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "coursera-google-cybersecurity",
+    "title": "Google Cybersecurity Professional Certificate",
+    "provider_name": "Google / Coursera",
+    "url": "https://www.coursera.org/professional-certificates/google-cybersecurity",
+    "relevance_note": "Chứng chỉ an ninh mạng chuẩn Google hỗ trợ nền tảng SIEM, quản lý rủi ro, SOC và định hướng thi CompTIA Security+.",
+    "canonical_codes": [
+      "DOMK_PENTEST_SOC",
+      "FOUND_SECURITY_STANDARDS",
+      "TOOL_SECURITY_OPS",
+      "PCERT_COMPTIA_SEC"
+    ],
+    "feature_keys": [
+      "skills.domain_knowledge",
+      "skills.foundations",
+      "skills.tools",
+      "certifications.professional"
+    ],
+    "target_roles": [
+      "SPEC_SECURITY",
+      "SPEC_NETWORK"
+    ],
+    "keywords": [
+      "google cybersecurity",
+      "an ninh mạng",
+      "soc",
+      "siem",
+      "comptia security+"
+    ],
+    "level": "beginner",
+    "resource_type": "certification",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Chuyên đề gồm: Foundations of Cybersecurity; Manage Security Risks; Networks and Network Security; Tools of the Trade (Linux & SQL); Assets, Threats, and Vulnerabilities; Detection and Response; Automate Cybersecurity Tasks with Python.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "coursera-google-ux-design",
+    "title": "Google UX Design Professional Certificate",
+    "provider_name": "Google / Coursera",
+    "url": "https://www.coursera.org/professional-certificates/google-ux-design",
+    "relevance_note": "Lộ trình thiết kế UI/UX từ nghiên cứu người dùng, wireframe, prototype trên Figma đến kiểm thử khả dụng.",
+    "canonical_codes": [
+      "FOUND_UI_UX_DESIGN",
+      "TOOL_FIGMA"
+    ],
+    "feature_keys": [
+      "skills.foundations",
+      "skills.tools"
+    ],
+    "target_roles": [
+      "SPEC_UI_UX_DESIGN",
+      "SPEC_FRONTEND"
+    ],
+    "keywords": [
+      "google ux design",
+      "thiết kế ui ux",
+      "figma",
+      "wireframe",
+      "prototyping"
+    ],
+    "level": "beginner",
+    "resource_type": "course",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Chuyên đề gồm: Foundations of UX Design; Start the UX Design Process (Empathize, Define, Ideate); Build Wireframes and Low-Fidelity Prototypes; Conduct UX Research; Create High-Fidelity Designs and Prototypes in Figma; Design a User Experience for Social Good.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "coursera-google-project-mgmt",
+    "title": "Google Project Management Professional Certificate",
+    "provider_name": "Google / Coursera",
+    "url": "https://www.coursera.org/professional-certificates/google-project-management",
+    "relevance_note": "Khóa chứng chỉ quản trị dự án bài bản theo Waterfall & Agile/Scrum, quản lý rủi ro và bổ trợ nền tảng thi PMP.",
+    "canonical_codes": [
+      "DOMK_IT_PM_GOV",
+      "FOUND_AGILE_SCRUM",
+      "PCERT_PMP"
+    ],
+    "feature_keys": [
+      "skills.domain_knowledge",
+      "skills.foundations",
+      "certifications.professional"
+    ],
+    "target_roles": [
+      "SPEC_PRODUCT_BA_PM"
+    ],
+    "keywords": [
+      "google project management",
+      "quản lý dự án",
+      "agile scrum",
+      "pmp",
+      "project planning"
+    ],
+    "level": "beginner",
+    "resource_type": "certification",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Chuyên đề gồm: Foundations of Project Management; Project Initiation; Project Planning; Project Execution; Agile Project Management; Capstone Applying Project Management in the Real World.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "coursera-google-it-support",
+    "title": "Google IT Support Professional Certificate",
+    "provider_name": "Google / Coursera",
+    "url": "https://www.coursera.org/professional-certificates/google-it-support",
+    "relevance_note": "Củng cố kiến thức mạng máy tính, hệ điều hành Linux/Windows, quản trị hệ thống và bảo mật hạ tầng cơ bản.",
+    "canonical_codes": [
+      "DOMK_SYS_NETWORK",
+      "FOUND_NETWORKING",
+      "TOOL_LINUX"
+    ],
+    "feature_keys": [
+      "skills.domain_knowledge",
+      "skills.foundations",
+      "skills.tools"
+    ],
+    "target_roles": [
+      "SPEC_NETWORK",
+      "SPEC_DEVOPS_CLOUD"
+    ],
+    "keywords": [
+      "google it support",
+      "quản trị hệ thống",
+      "mạng máy tính",
+      "linux",
+      "sysadmin"
+    ],
+    "level": "beginner",
+    "resource_type": "course",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Chuyên đề gồm: Technical Support Fundamentals; The Bits and Bytes of Computer Networking; Operating Systems and You; System Administration and IT Infrastructure Services; IT Security Defense.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "coursera-ibm-devops-swe",
+    "title": "IBM DevOps and Software Engineering Professional Certificate",
+    "provider_name": "IBM / Coursera",
+    "url": "https://www.coursera.org/professional-certificates/devops-and-software-engineering",
+    "relevance_note": "Lộ trình DevOps thực hành: Docker, Kubernetes, CI/CD, kiến trúc microservices, giám sát và kiểm thử tự động.",
+    "canonical_codes": [
+      "DOMK_CICD_DEVOPS",
+      "TOOL_DOCKER",
+      "TOOL_K8S",
+      "FOUND_MICROSERVICES"
+    ],
+    "feature_keys": [
+      "skills.domain_knowledge",
+      "skills.tools",
+      "skills.foundations"
+    ],
+    "target_roles": [
+      "SPEC_DEVOPS_CLOUD",
+      "SPEC_BACKEND"
+    ],
+    "keywords": [
+      "ibm devops",
+      "cicd",
+      "docker kubernetes",
+      "microservices",
+      "khóa học devops"
+    ],
+    "level": "intermediate",
+    "resource_type": "course",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Chuyên đề gồm: Introduction to DevOps; Cloud Computing; Agile Development & Scrum; Hands-on Linux Commands; Containers with Docker, Kubernetes & OpenShift; Microservices & Serverless; CI/CD; Monitoring and Observability.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "coursera-dlai-mlops",
+    "title": "Machine Learning in Production (DeepLearning.AI)",
+    "provider_name": "DeepLearning.AI / Coursera",
+    "url": "https://www.coursera.org/learn/introduction-to-machine-learning-in-production",
+    "relevance_note": "Khóa học cốt lõi về triển khai mô hình ML vào production, theo dõi drift, thiết lập baseline và quản lý dữ liệu.",
+    "canonical_codes": [
+      "DOMK_MLOPS_LLMOPS",
+      "FOUND_ML_DL"
+    ],
+    "feature_keys": [
+      "skills.domain_knowledge",
+      "skills.foundations"
+    ],
+    "target_roles": [
+      "SPEC_AI_ML",
+      "SPEC_DEVOPS_CLOUD"
+    ],
+    "keywords": [
+      "mlops",
+      "ml in production",
+      "deeplearning.ai",
+      "triển khai mô hình ai",
+      "data drift"
+    ],
+    "level": "intermediate",
+    "resource_type": "course",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Nội dung gồm: Overview of the ML Lifecycle and Deployment; Selecting and Training a Model; Error Analysis and Performance Auditing; Data-centric AI Development; Scoping Project Requirements.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "coursera-dlai-genai-llms",
+    "title": "Generative AI with Large Language Models",
+    "provider_name": "DeepLearning.AI & AWS / Coursera",
+    "url": "https://www.coursera.org/learn/generative-ai-with-llms",
+    "relevance_note": "Kiến thức thực chiến về vòng đời LLM: kiến trúc Transformer, prompt engineering, fine-tuning (LoRA/PEFT), RLHF và đánh giá.",
+    "canonical_codes": [
+      "DOMK_GENAI_LLM",
+      "DOMK_FINETUNE",
+      "DOMK_PROMPT_ENG",
+      "DOMK_GENAI_EVAL"
+    ],
+    "feature_keys": [
+      "skills.domain_knowledge"
+    ],
+    "target_roles": [
+      "SPEC_AI_ML"
+    ],
+    "keywords": [
+      "generative ai",
+      "llm",
+      "fine-tuning",
+      "rlhf",
+      "lora",
+      "peft",
+      "đánh giá llm"
+    ],
+    "level": "intermediate",
+    "resource_type": "course",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Nội dung gồm: Generative AI Use Cases and Transformer Architecture; Prompt Engineering & In-Context Learning; Fine-tuning LLMs with PEFT/LoRA; Evaluation Metrics (ROUGE/BLEU); RLHF and Aligning Models; LLM Deployment & Optimization.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "coursera-dlai-nlp",
+    "title": "Natural Language Processing Specialization",
+    "provider_name": "DeepLearning.AI / Coursera",
+    "url": "https://www.coursera.org/specializations/natural-language-processing",
+    "relevance_note": "Chuyên đề NLP bài bản từ phân loại văn bản, xác suất, chuỗi (LSTM/GRU) đến cơ chế Attention và Transformer.",
+    "canonical_codes": [
+      "FOUND_NLP_CORE",
+      "FOUND_ML_DL"
+    ],
+    "feature_keys": [
+      "skills.foundations"
+    ],
+    "target_roles": [
+      "SPEC_AI_ML"
+    ],
+    "keywords": [
+      "nlp specialization",
+      "xử lý ngôn ngữ tự nhiên",
+      "deeplearning.ai nlp",
+      "attention",
+      "transformer"
+    ],
+    "level": "intermediate",
+    "resource_type": "course",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Chuyên đề gồm: NLP with Classification and Vector Spaces; NLP with Probabilistic Models; NLP with Sequence Models; NLP with Attention Models (Transformers, BERT, T5).",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "coursera-dlai-data-eng",
+    "title": "DeepLearning.AI Data Engineering Professional Certificate",
+    "provider_name": "DeepLearning.AI & AWS / Coursera",
+    "url": "https://www.coursera.org/professional-certificates/data-engineering",
+    "relevance_note": "Lộ trình Data Engineering hiện đại cùng AWS: thu thập dữ liệu, data modeling, ETL/ELT, orchestration và data warehouse.",
+    "canonical_codes": [
+      "DOMK_DATA_ENG_ETL",
+      "FOUND_DATA_MODELING",
+      "DB_DATA_WAREHOUSE",
+      "CLD_AWS"
+    ],
+    "feature_keys": [
+      "skills.domain_knowledge",
+      "skills.foundations",
+      "skills.databases",
+      "skills.cloud_platforms"
+    ],
+    "target_roles": [
+      "SPEC_DATA"
+    ],
+    "keywords": [
+      "data engineering",
+      "etl pipeline",
+      "data warehouse",
+      "aws data",
+      "kỹ sư dữ liệu"
+    ],
+    "level": "intermediate",
+    "resource_type": "course",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Chuyên đề gồm: Introduction to Data Engineering; Source Systems, Data Ingestion, and Pipelines; Data Storage and Queries; Data Modeling, Transformation, and Serving.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "coursera-aws-solutions-arch",
+    "title": "AWS Cloud Solutions Architect Professional Certificate",
+    "provider_name": "Amazon Web Services / Coursera",
+    "url": "https://www.coursera.org/professional-certificates/aws-cloud-solutions-architect",
+    "relevance_note": "Thiết kế kiến trúc cloud chịu lỗi, tối ưu chi phí và bảo mật trên AWS; chuẩn bị trực tiếp cho chứng chỉ AWS SAA.",
+    "canonical_codes": [
+      "CLD_AWS",
+      "PCERT_AWS",
+      "FOUND_SYSTEM_DESIGN",
+      "DOMK_CLOUD_APP_SEC"
+    ],
+    "feature_keys": [
+      "skills.cloud_platforms",
+      "certifications.professional",
+      "skills.foundations",
+      "skills.domain_knowledge"
+    ],
+    "target_roles": [
+      "SPEC_DEVOPS_CLOUD",
+      "SPEC_SOLUTION_ARCH"
+    ],
+    "keywords": [
+      "aws solutions architect",
+      "chứng chỉ aws",
+      "cloud architecture",
+      "kiến trúc aws"
+    ],
+    "level": "intermediate",
+    "resource_type": "certification",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Chuyên đề gồm: AWS Cloud Technical Essentials; Architecting Solutions on AWS; Building Data Lakes on AWS; Exam Prep AWS Certified Solutions Architect – Associate.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "coursera-duke-java-swe",
+    "title": "Java Programming and Software Engineering Fundamentals",
+    "provider_name": "Duke University / Coursera",
+    "url": "https://www.coursera.org/specializations/java-programming",
+    "relevance_note": "Chuyên đề nền tảng Java, tư duy OOP, cấu trúc dữ liệu cơ bản và quy trình giải quyết bài toán phần mềm.",
+    "canonical_codes": [
+      "PL_JAVA",
+      "FOUND_OOP",
+      "FOUND_DSA"
+    ],
+    "feature_keys": [
+      "skills.programming_languages",
+      "skills.foundations"
+    ],
+    "target_roles": [
+      "SPEC_BACKEND",
+      "SPEC_SOFTWARE_ENG"
+    ],
+    "keywords": [
+      "java coursera",
+      "duke java",
+      "lập trình hướng đối tượng java",
+      "oop java"
+    ],
+    "level": "beginner",
+    "resource_type": "course",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Chuyên đề gồm: Programming Foundations with JavaScript, HTML and CSS; Java Programming Solving Problems with Software; Arrays, Lists, and Structured Data; Principles of Software Design; Build a Recommendation System.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "coursera-duke-rust",
+    "title": "Rust Programming Specialization",
+    "provider_name": "Duke University / Coursera",
+    "url": "https://www.coursera.org/specializations/rust-programming",
+    "relevance_note": "Thực hành ngôn ngữ Rust từ ownership/borrowing, xử lý lỗi an toàn đến concurrency và công cụ hệ thống.",
+    "canonical_codes": [
+      "PL_RUST",
+      "FOUND_OS_CONCURRENCY"
+    ],
+    "feature_keys": [
+      "skills.programming_languages",
+      "skills.foundations"
+    ],
+    "target_roles": [
+      "SPEC_BACKEND",
+      "SPEC_SOFTWARE_ENG"
+    ],
+    "keywords": [
+      "rust coursera",
+      "rust programming",
+      "lập trình rust",
+      "ownership concurrency"
+    ],
+    "level": "intermediate",
+    "resource_type": "course",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Chuyên đề gồm: Rust Fundamentals; Data Engineering with Rust; Python and Rust with Linux Command Line Tools; Rust for Large Language Model Operations (LLMOps).",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "coursera-uci-go",
+    "title": "Programming with Google Go Specialization",
+    "provider_name": "UC Irvine / Coursera",
+    "url": "https://www.coursera.org/specializations/google-golang",
+    "relevance_note": "Khóa học Go (Golang) chuyên sâu về interface, hàm, goroutines, channels và lập trình đồng thời.",
+    "canonical_codes": [
+      "PL_GO",
+      "FOUND_OS_CONCURRENCY"
+    ],
+    "feature_keys": [
+      "skills.programming_languages",
+      "skills.foundations"
+    ],
+    "target_roles": [
+      "SPEC_BACKEND",
+      "SPEC_DEVOPS_CLOUD"
+    ],
+    "keywords": [
+      "golang coursera",
+      "google go",
+      "lập trình go",
+      "goroutines",
+      "channels"
+    ],
+    "level": "intermediate",
+    "resource_type": "course",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Chuyên đề gồm: Getting Started with Go; Functions, Methods, and Interfaces in Go; Concurrency in Go (Goroutines, Channels, Synchronization).",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "coursera-umn-software-testing",
+    "title": "Software Testing and Automation Specialization",
+    "provider_name": "University of Minnesota / Coursera",
+    "url": "https://www.coursera.org/specializations/software-testing-automation",
+    "relevance_note": "Nền tảng kiểm thử phần mềm hộp đen/hộp trắng, viết test tự động, kiểm thử Web/Mobile và bổ trợ thi ISTQB.",
+    "canonical_codes": [
+      "FOUND_TESTING_BASICS",
+      "DOMK_QA_AUTOMATION",
+      "PCERT_ISTQB"
+    ],
+    "feature_keys": [
+      "skills.foundations",
+      "skills.domain_knowledge",
+      "certifications.professional"
+    ],
+    "target_roles": [
+      "SPEC_QA_TEST",
+      "SPEC_SOFTWARE_ENG"
+    ],
+    "keywords": [
+      "software testing",
+      "kiểm thử tự động",
+      "qa automation",
+      "black-box white-box",
+      "istqb"
+    ],
+    "level": "intermediate",
+    "resource_type": "course",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Chuyên đề gồm: Introduction to Software Testing; Black-box and White-box Testing; Introduction to Automated Analysis; Web and Mobile Testing with Selenium.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "coursera-uva-product-mgmt",
+    "title": "Digital Product Management Specialization",
+    "provider_name": "University of Virginia / Coursera",
+    "url": "https://www.coursera.org/specializations/uva-darden-digital-product-management",
+    "relevance_note": "Tư duy quản trị sản phẩm số hiện đại: khám phá nhu cầu khách hàng, thử nghiệm giả thuyết, Agile và lộ trình sản phẩm.",
+    "canonical_codes": [
+      "DOMK_PRODUCT_MGMT",
+      "FOUND_AGILE_SCRUM",
+      "FOUND_BA_MODELING"
+    ],
+    "feature_keys": [
+      "skills.domain_knowledge",
+      "skills.foundations"
+    ],
+    "target_roles": [
+      "SPEC_PRODUCT_BA_PM"
+    ],
+    "keywords": [
+      "product management",
+      "quản trị sản phẩm",
+      "product discovery",
+      "agile product",
+      "ba pm"
+    ],
+    "level": "intermediate",
+    "resource_type": "course",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Chuyên đề gồm: Digital Product Management Modern Fundamentals; Agile Meets Design Thinking; Hypothesis-Driven Development; Managing an Agile Team.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "coursera-atlassian-jira",
+    "title": "Agile with Atlassian Jira",
+    "provider_name": "Atlassian / Coursera",
+    "url": "https://www.coursera.org/learn/agile-atlassian-jira",
+    "relevance_note": "Khóa học chính thức từ Atlassian hướng dẫn tạo board Scrum/Kanban, quản lý sprint, backlog và tích hợp Confluence.",
+    "canonical_codes": [
+      "TOOL_JIRA",
+      "FOUND_AGILE_SCRUM",
+      "TOOL_CONFLUENCE"
+    ],
+    "feature_keys": [
+      "skills.tools",
+      "skills.foundations"
+    ],
+    "target_roles": [
+      "SPEC_PRODUCT_BA_PM",
+      "SPEC_SOFTWARE_ENG"
+    ],
+    "keywords": [
+      "jira atlassian",
+      "confluence",
+      "scrum board",
+      "quản lý sprint",
+      "agile jira"
+    ],
+    "level": "beginner",
+    "resource_type": "course",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Nội dung gồm: Agile Methodologies & Scrum vs Kanban; Creating Boards, Epics, Stories & Sprints in Jira; Workflows, Automation Rules, Dashboards & Reporting; Collaboration with Confluence.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "coursera-isc2-cc",
+    "title": "ISC2 Certified in Cybersecurity (CC) Specialization",
+    "provider_name": "ISC2 / Coursera",
+    "url": "https://www.coursera.org/specializations/certified-in-cybersecurity",
+    "relevance_note": "Khóa chính thức từ ISC2 (đơn vị cấp CISSP) về kiểm soát truy cập, ứng phó sự cố, bảo mật mạng và quản trị an ninh.",
+    "canonical_codes": [
+      "PCERT_CISSP",
+      "FOUND_SECURITY_STANDARDS",
+      "DOMK_CLOUD_APP_SEC"
+    ],
+    "feature_keys": [
+      "certifications.professional",
+      "skills.foundations",
+      "skills.domain_knowledge"
+    ],
+    "target_roles": [
+      "SPEC_SECURITY"
+    ],
+    "keywords": [
+      "isc2",
+      "cissp",
+      "certified in cybersecurity",
+      "bảo mật thông tin",
+      "incident response"
+    ],
+    "level": "beginner",
+    "resource_type": "certification",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Chuyên đề gồm: Security Principles; Incident Response, Business Continuity & Disaster Recovery; Access Controls Concepts; Network Security; Security Operations.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "coursera-ucdavis-sql-ds",
+    "title": "Learn SQL Basics for Data Science Specialization",
+    "provider_name": "UC Davis / Coursera",
+    "url": "https://www.coursera.org/specializations/learn-sql-basics-data-science",
+    "relevance_note": "Thực hành SQL từ cơ bản đến nâng cao cho phân tích dữ liệu, xử lý truy vấn phức tạp, A/B testing và mô hình hóa dữ liệu.",
+    "canonical_codes": [
+      "PL_SQL",
+      "FOUND_DATA_MODELING",
+      "DOMK_DATA_ANALYTICS_GOV"
+    ],
+    "feature_keys": [
+      "skills.programming_languages",
+      "skills.foundations",
+      "skills.domain_knowledge"
+    ],
+    "target_roles": [
+      "SPEC_DATA",
+      "SPEC_BACKEND"
+    ],
+    "keywords": [
+      "sql basics",
+      "sql data science",
+      "học sql",
+      "data wrangling",
+      "a/b testing"
+    ],
+    "level": "beginner",
+    "resource_type": "course",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Chuyên đề gồm: SQL for Data Science; Data Wrangling, Analysis and AB Testing with SQL; Distributed Computing with Spark SQL; SQL for Data Science Capstone Project.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-bytebytego-sd101",
+    "title": "ByteByteGo System Design 101 (Visual Guides)",
+    "provider_name": "ByteByteGoHq / GitHub",
+    "url": "https://github.com/ByteByteGoHq/system-design-101",
+    "relevance_note": "Tổng hợp sơ đồ trực quan dễ hiểu về kiến trúc hệ thống, API gateway, caching, microservices và thông lượng cao.",
+    "canonical_codes": [
+      "FOUND_SYSTEM_DESIGN",
+      "FOUND_MICROSERVICES",
+      "FOUND_REST_API"
+    ],
+    "feature_keys": [
+      "skills.foundations"
+    ],
+    "target_roles": [
+      "SPEC_BACKEND",
+      "SPEC_SOLUTION_ARCH"
+    ],
+    "keywords": [
+      "system design 101",
+      "bytebytego",
+      "thiết kế hệ thống",
+      "microservices visual",
+      "api gateway"
+    ],
+    "level": "intermediate",
+    "resource_type": "guide",
+    "language": "en",
+    "source_origin": "github_awesome",
+    "content_summary": "Mục chính: Communication Protocols (REST, GraphQL, gRPC); Caching & CDN; Message Queues; Database Sharding & Replication; Microservices & API Gateway; Payment & Security Architecture.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-design-patterns-humans",
+    "title": "Design Patterns for Humans",
+    "provider_name": "nilbuild / GitHub",
+    "url": "https://github.com/nilbuild/design-patterns-for-humans",
+    "relevance_note": "Giải thích ngắn gọn các mẫu thiết kế hướng đối tượng (Creational, Structural, Behavioral) kèm ví dụ đời thường dễ nhớ.",
+    "canonical_codes": [
+      "FOUND_DESIGN_PATTERNS",
+      "FOUND_OOP",
+      "FOUND_SOLID"
+    ],
+    "feature_keys": [
+      "skills.foundations"
+    ],
+    "target_roles": [
+      "SPEC_SOFTWARE_ENG",
+      "SPEC_BACKEND"
+    ],
+    "keywords": [
+      "design patterns",
+      "mẫu thiết kế",
+      "oop",
+      "solid",
+      "creational structural behavioral"
+    ],
+    "level": "beginner",
+    "resource_type": "guide",
+    "language": "en",
+    "source_origin": "github_awesome",
+    "content_summary": "Mục chính: Creational (Factory, Builder, Singleton); Structural (Adapter, Decorator, Facade, Proxy); Behavioral (Observer, Strategy, Command, Chain of Responsibility).",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-clean-code-js",
+    "title": "Clean Code JavaScript",
+    "provider_name": "ryanmcdermott / GitHub",
+    "url": "https://github.com/ryanmcdermott/clean-code-javascript",
+    "relevance_note": "Chuyển thể nguyên tắc SOLID, đặt tên, tách hàm và xử lý lỗi sạch sang JavaScript thực tiễn.",
+    "canonical_codes": [
+      "FOUND_SOLID",
+      "FOUND_CLEAN_CODE",
+      "PL_JAVASCRIPT"
+    ],
+    "feature_keys": [
+      "skills.foundations",
+      "skills.programming_languages"
+    ],
+    "target_roles": [
+      "SPEC_FRONTEND",
+      "SPEC_BACKEND",
+      "SPEC_FULLSTACK"
+    ],
+    "keywords": [
+      "clean code javascript",
+      "solid principles",
+      "nguyên tắc solid",
+      "best practices js"
+    ],
+    "level": "intermediate",
+    "resource_type": "guide",
+    "language": "en",
+    "source_origin": "github_awesome",
+    "content_summary": "Mục chính: Variables & Naming; Functions & Parameters; Objects & Data Structures; Classes & SOLID (SRP, OCP, LSP, ISP, DIP); Testing; Concurrency; Error Handling.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-node-best-practices",
+    "title": "Node.js Best Practices (Production Checklist)",
+    "provider_name": "goldbergyoni / GitHub",
+    "url": "https://github.com/goldbergyoni/nodebestpractices",
+    "relevance_note": "Cẩm nang thực chiến chuyên sâu về cấu trúc dự án Node.js, xử lý lỗi, bảo mật, kiểm thử và tối ưu hiệu năng production.",
+    "canonical_codes": [
+      "FW_NODEJS",
+      "FOUND_REST_API",
+      "FOUND_SECURITY_STANDARDS"
+    ],
+    "feature_keys": [
+      "skills.frameworks",
+      "skills.foundations"
+    ],
+    "target_roles": [
+      "SPEC_BACKEND",
+      "SPEC_FULLSTACK"
+    ],
+    "keywords": [
+      "node best practices",
+      "nodejs production",
+      "bảo mật nodejs",
+      "architecture nodejs"
+    ],
+    "level": "advanced",
+    "resource_type": "guide",
+    "language": "en",
+    "source_origin": "github_awesome",
+    "content_summary": "Mục chính: Project Structure Practices; Error Handling Practices; Code Style; Testing & Overall Quality; Going to Production; Security Best Practices; Performance Best Practices; Docker Practices.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-js-algorithms",
+    "title": "JavaScript Algorithms and Data Structures",
+    "provider_name": "trekhleb / GitHub",
+    "url": "https://github.com/trekhleb/javascript-algorithms",
+    "relevance_note": "Kho cài đặt và giải thích chi tiết cấu trúc dữ liệu cùng thuật toán bằng JavaScript phục vụ luyện tập DSA.",
+    "canonical_codes": [
+      "FOUND_DSA",
+      "PL_JAVASCRIPT"
+    ],
+    "feature_keys": [
+      "skills.foundations",
+      "skills.programming_languages"
+    ],
+    "target_roles": [
+      "SPEC_FRONTEND",
+      "SPEC_SOFTWARE_ENG"
+    ],
+    "keywords": [
+      "javascript algorithms",
+      "dsa javascript",
+      "cấu trúc dữ liệu giải thuật",
+      "leetcode js"
+    ],
+    "level": "intermediate",
+    "resource_type": "practice",
+    "language": "en",
+    "source_origin": "github_awesome",
+    "content_summary": "Mục chính: Data Structures (Linked List, Heap, Trie, Graph, Tree); Algorithms by Topic (Sorting, Search, Graph, Dynamic Programming, Backtracking, String).",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-the-algorithms-python",
+    "title": "The Algorithms — Python",
+    "provider_name": "TheAlgorithms / GitHub",
+    "url": "https://github.com/TheAlgorithms/Python",
+    "relevance_note": "Kho mã nguồn mở đồ sộ gồm các bài cài đặt cấu trúc dữ liệu và thuật toán tham khảo bằng Python.",
+    "canonical_codes": [
+      "FOUND_DSA",
+      "PL_PYTHON"
+    ],
+    "feature_keys": [
+      "skills.foundations",
+      "skills.programming_languages"
+    ],
+    "target_roles": [
+      "SPEC_SOFTWARE_ENG",
+      "SPEC_AI_ML",
+      "SPEC_BACKEND"
+    ],
+    "keywords": [
+      "the algorithms python",
+      "dsa python",
+      "thuật toán python",
+      "luyện giải thuật"
+    ],
+    "level": "intermediate",
+    "resource_type": "practice",
+    "language": "en",
+    "source_origin": "github_awesome",
+    "content_summary": "Mục chính: Data Structures (Trees, Graphs, Queues, Hashing); Dynamic Programming; Greedy; Backtracking; Searches & Sorts; Graphs & Shortest Path.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-type-challenges",
+    "title": "Type Challenges — TypeScript Type-Level Practice",
+    "provider_name": "type-challenges / GitHub",
+    "url": "https://github.com/type-challenges/type-challenges",
+    "relevance_note": "Bộ bài tập nâng cao (Easy → Extreme) giúp làm chủ Generics, Conditional Types, Mapped Types và Infer trong TypeScript.",
+    "canonical_codes": [
+      "PL_TYPESCRIPT"
+    ],
+    "feature_keys": [
+      "skills.programming_languages"
+    ],
+    "target_roles": [
+      "SPEC_FRONTEND",
+      "SPEC_FULLSTACK",
+      "SPEC_BACKEND"
+    ],
+    "keywords": [
+      "type challenges",
+      "typescript generics",
+      "bài tập typescript",
+      "advanced typescript"
+    ],
+    "level": "advanced",
+    "resource_type": "practice",
+    "language": "en",
+    "source_origin": "github_awesome",
+    "content_summary": "Mục chính: Warm-up; Easy (Pick, Readonly, Awaited); Medium (DeepReadonly, Chainable, PromiseAll); Hard & Extreme Type-level Utilities.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-ms-ai-agents-beginners",
+    "title": "Microsoft AI Agents for Beginners (18 Lessons)",
+    "provider_name": "Microsoft / GitHub",
+    "url": "https://github.com/microsoft/ai-agents-for-beginners",
+    "relevance_note": "Khóa học thực hành 18 bài miễn phí từ Microsoft về thiết kế AI Agent, tool calling, memory, RAG và hệ đa tác tử (multi-agent).",
+    "canonical_codes": [
+      "DOMK_AI_AGENT",
+      "FW_AGENT_ORCHESTRATION",
+      "DOMK_GENAI_LLM"
+    ],
+    "feature_keys": [
+      "skills.domain_knowledge",
+      "skills.frameworks"
+    ],
+    "target_roles": [
+      "SPEC_AI_ML"
+    ],
+    "keywords": [
+      "ai agents for beginners",
+      "microsoft ai agents",
+      "multi-agent",
+      "tool calling",
+      "agentic rag"
+    ],
+    "level": "beginner",
+    "resource_type": "course",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Mục chính: Intro to AI Agents; Agentic Frameworks; Tool Use Design Pattern; Agentic RAG; Planning & Multi-Agent Patterns; Metacognition; AI Agents in Production & Security.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-k8s-the-hard-way",
+    "title": "Kubernetes The Hard Way",
+    "provider_name": "kelseyhightower / GitHub",
+    "url": "https://github.com/kelseyhightower/kubernetes-the-hard-way",
+    "relevance_note": "Bài thực hành kinh điển tự dựng cụm Kubernetes từ đầu (không script ẩn) để hiểu sâu PKI, etcd, control plane và luyện thi CKA.",
+    "canonical_codes": [
+      "TOOL_K8S",
+      "PCERT_CKA"
+    ],
+    "feature_keys": [
+      "skills.tools",
+      "certifications.professional"
+    ],
+    "target_roles": [
+      "SPEC_DEVOPS_CLOUD"
+    ],
+    "keywords": [
+      "kubernetes the hard way",
+      "cka prep",
+      "thực hành kubernetes",
+      "k8s cluster internals"
+    ],
+    "level": "advanced",
+    "resource_type": "practice",
+    "language": "en",
+    "source_origin": "github_awesome",
+    "content_summary": "Mục chính: Provisioning Compute; Certificate Authority & TLS; Kubeconfig Files; Bootstrapping etcd Cluster; Control Plane; Worker Nodes; Pod Network Routes; Smoke Test.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-owasp-cheatsheet",
+    "title": "OWASP Cheat Sheet Series",
+    "provider_name": "OWASP / GitHub",
+    "url": "https://github.com/OWASP/CheatSheetSeries",
+    "relevance_note": "Bộ hướng dẫn bảo mật ứng dụng chuẩn OWASP về xác thực, JWT/OAuth, chống SQLi/XSS/CSRF, phân quyền và cloud security.",
+    "canonical_codes": [
+      "FOUND_SECURITY_STANDARDS",
+      "DOMK_CLOUD_APP_SEC",
+      "DOMK_PENTEST_SOC",
+      "FOUND_AUTH_WEB"
+    ],
+    "feature_keys": [
+      "skills.foundations",
+      "skills.domain_knowledge"
+    ],
+    "target_roles": [
+      "SPEC_SECURITY",
+      "SPEC_BACKEND"
+    ],
+    "keywords": [
+      "owasp cheat sheet",
+      "bảo mật web",
+      "jwt security",
+      "sql injection",
+      "xss csrf"
+    ],
+    "level": "intermediate",
+    "resource_type": "guide",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Mục chính: Authentication & Session Management; Authorization & Access Control; REST/API Security; SQL Injection Prevention; XSS & CSRF; Secrets Management; Docker & Kubernetes Security.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-pallets-flask",
+    "title": "Flask — Official Python Micro-framework Repository",
+    "provider_name": "Pallets / GitHub",
+    "url": "https://github.com/pallets/flask",
+    "relevance_note": "Mã nguồn và hướng dẫn chính thức của Flask cho xây dựng web app/REST API gọn nhẹ bằng Python.",
+    "canonical_codes": [
+      "FW_FLASK",
+      "PL_PYTHON"
+    ],
+    "feature_keys": [
+      "skills.frameworks",
+      "skills.programming_languages"
+    ],
+    "target_roles": [
+      "SPEC_BACKEND"
+    ],
+    "keywords": [
+      "flask",
+      "pallets flask",
+      "python flask api",
+      "micro framework python"
+    ],
+    "level": "beginner",
+    "resource_type": "docs",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Mục chính: Installation & Quickstart; Routing, Blueprints & Application Factory; Jinja Templates; Request/Response Context; Testing Flask Apps; Deployment.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-appium-appium",
+    "title": "Appium — Cross-Platform Mobile Automation Repository",
+    "provider_name": "Appium / GitHub",
+    "url": "https://github.com/appium/appium",
+    "relevance_note": "Repo chính thức của Appium phục vụ kiểm thử tự động ứng dụng di động iOS/Android/hybrid theo chuẩn WebDriver.",
+    "canonical_codes": [
+      "FW_APPIUM",
+      "DOMK_QA_AUTOMATION"
+    ],
+    "feature_keys": [
+      "skills.frameworks",
+      "skills.domain_knowledge"
+    ],
+    "target_roles": [
+      "SPEC_QA_TEST",
+      "SPEC_MOBILE"
+    ],
+    "keywords": [
+      "appium",
+      "mobile test automation",
+      "kiểm thử mobile",
+      "webdriver"
+    ],
+    "level": "intermediate",
+    "resource_type": "docs",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Mục chính: Architecture & Drivers (UiAutomator2, XCUITest); Quickstart; Capabilities & Locators; Plugins & Extensions; Automated Mobile Testing Workflows.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-apache-jmeter",
+    "title": "Apache JMeter — Official Load & Performance Testing",
+    "provider_name": "Apache Software Foundation / GitHub",
+    "url": "https://github.com/apache/jmeter",
+    "relevance_note": "Công cụ mã nguồn mở chuẩn để kiểm thử tải (load testing), đo hiệu năng API/web và phân tích điểm nghẽn.",
+    "canonical_codes": [
+      "FW_JMETER",
+      "DOMK_QA_AUTOMATION"
+    ],
+    "feature_keys": [
+      "skills.frameworks",
+      "skills.domain_knowledge"
+    ],
+    "target_roles": [
+      "SPEC_QA_TEST"
+    ],
+    "keywords": [
+      "jmeter",
+      "apache jmeter",
+      "load testing",
+      "kiểm thử hiệu năng",
+      "stress test"
+    ],
+    "level": "intermediate",
+    "resource_type": "docs",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Mục chính: Building Test Plans; Thread Groups & Samplers (HTTP, JDBC); Listeners & Reporting; CLI Non-GUI Execution; Distributed Load Testing.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-hibernate-orm",
+    "title": "Hibernate ORM — Official Java Persistence Repository",
+    "provider_name": "Hibernate / GitHub",
+    "url": "https://github.com/hibernate/hibernate-orm",
+    "relevance_note": "Repo chính thức của Hibernate/JPA cho ánh xạ đối tượng–quan hệ, HQL/JPQL, tối ưu query và quản lý transaction trong Java.",
+    "canonical_codes": [
+      "FW_JPA_HIBERNATE",
+      "PL_JAVA"
+    ],
+    "feature_keys": [
+      "skills.frameworks",
+      "skills.programming_languages"
+    ],
+    "target_roles": [
+      "SPEC_BACKEND"
+    ],
+    "keywords": [
+      "hibernate",
+      "jpa",
+      "java orm",
+      "spring data jpa",
+      "persistence"
+    ],
+    "level": "intermediate",
+    "resource_type": "docs",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Mục chính: Jakarta Persistence (JPA) Mapping; Entity Relationships & Fetching (N+1); HQL/Criteria Queries; Second-Level Caching; Transactions & Batch Processing.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-dotnet-efcore",
+    "title": "Entity Framework Core — Official .NET ORM",
+    "provider_name": ".NET Foundation / GitHub",
+    "url": "https://github.com/dotnet/efcore",
+    "relevance_note": "Repo chính thức của EF Core cho .NET: LINQ queries, change tracking, schema migrations và tối ưu hiệu năng truy vấn.",
+    "canonical_codes": [
+      "FW_ENTITY_FRAMEWORK",
+      "PL_CSHARP",
+      "FW_DOTNET"
+    ],
+    "feature_keys": [
+      "skills.frameworks",
+      "skills.programming_languages"
+    ],
+    "target_roles": [
+      "SPEC_BACKEND"
+    ],
+    "keywords": [
+      "entity framework",
+      "ef core",
+      "dotnet orm",
+      "linq",
+      "migrations"
+    ],
+    "level": "intermediate",
+    "resource_type": "docs",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Mục chính: DbContext & Modeling; LINQ Query Translation; Migrations & Schema Evolution; Change Tracking & Concurrency; Performance Tuning.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-honojs-hono",
+    "title": "Hono — Ultrafast Web Standards Framework",
+    "provider_name": "HonoJS / GitHub",
+    "url": "https://github.com/honojs/hono",
+    "relevance_note": "Repo chính thức của Hono: framework TypeScript siêu nhẹ chạy trên Cloudflare Workers, Bun, Deno và Node.js.",
+    "canonical_codes": [
+      "FW_REMIX_HONO",
+      "PL_TYPESCRIPT"
+    ],
+    "feature_keys": [
+      "skills.frameworks",
+      "skills.programming_languages"
+    ],
+    "target_roles": [
+      "SPEC_BACKEND",
+      "SPEC_FULLSTACK"
+    ],
+    "keywords": [
+      "hono",
+      "honojs",
+      "edge framework",
+      "typescript api",
+      "cloudflare workers"
+    ],
+    "level": "intermediate",
+    "resource_type": "docs",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Mục chính: Routing & Middleware; Validators (Zod integration); RPC Mode; Adapters (Node.js, Bun, Deno, Cloudflare Workers); OpenAPI & Testing.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-sveltejs-svelte",
+    "title": "Svelte — Official Repository & Documentation",
+    "provider_name": "Svelte / GitHub",
+    "url": "https://github.com/sveltejs/svelte",
+    "relevance_note": "Mã nguồn và hướng dẫn chính thức của Svelte (reactive frontend compiler) kèm cú pháp Runes và ecosystem SvelteKit.",
+    "canonical_codes": [
+      "FW_REMIX_HONO",
+      "PL_JAVASCRIPT"
+    ],
+    "feature_keys": [
+      "skills.frameworks",
+      "skills.programming_languages"
+    ],
+    "target_roles": [
+      "SPEC_FRONTEND"
+    ],
+    "keywords": [
+      "svelte",
+      "sveltekit",
+      "reactive frontend",
+      "frontend framework"
+    ],
+    "level": "intermediate",
+    "resource_type": "docs",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Mục chính: Component Syntax & Reactivity (Runes); Props & State Management; Transitions & Animations; Server-Side Rendering & SvelteKit Integration.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-tokio-rs-tokio",
+    "title": "Tokio — Asynchronous Runtime for Rust",
+    "provider_name": "Tokio / GitHub",
+    "url": "https://github.com/tokio-rs/tokio",
+    "relevance_note": "Runtime bất đồng bộ chuẩn của hệ sinh thái Rust cho lập trình mạng hiệu năng cao, async/await, tasks và timers.",
+    "canonical_codes": [
+      "FW_TOKIO_RUST",
+      "PL_RUST",
+      "FOUND_OS_CONCURRENCY"
+    ],
+    "feature_keys": [
+      "skills.frameworks",
+      "skills.programming_languages",
+      "skills.foundations"
+    ],
+    "target_roles": [
+      "SPEC_BACKEND",
+      "SPEC_SOFTWARE_ENG"
+    ],
+    "keywords": [
+      "tokio",
+      "rust async",
+      "async runtime",
+      "lập trình bất đồng bộ rust"
+    ],
+    "level": "advanced",
+    "resource_type": "docs",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Mục chính: Async I/O & TCP/UDP Networking; Task Spawning & Work-Stealing Scheduler; Channels & Synchronization; Timers & Graceful Shutdown; Ecosystem (Axum, Tonic).",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-apache-echarts",
+    "title": "Apache ECharts — Interactive Data Visualization",
+    "provider_name": "Apache Software Foundation / GitHub",
+    "url": "https://github.com/apache/echarts",
+    "relevance_note": "Thư viện biểu đồ tương tác mạnh mẽ cho web frontend và dashboard phân tích dữ liệu (line, bar, map, heatmap).",
+    "canonical_codes": [
+      "FW_DATA_VIZ_JS",
+      "PL_JAVASCRIPT"
+    ],
+    "feature_keys": [
+      "skills.frameworks",
+      "skills.programming_languages"
+    ],
+    "target_roles": [
+      "SPEC_FRONTEND",
+      "SPEC_DATA"
+    ],
+    "keywords": [
+      "echarts",
+      "apache echarts",
+      "data visualization js",
+      "biểu đồ web",
+      "d3 echarts"
+    ],
+    "level": "intermediate",
+    "resource_type": "docs",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Mục chính: Chart Types (Line, Bar, Pie, Scatter, Heatmap, Graph); Dataset & Option Config; Responsive Sizing; Dynamic Streaming Updates; Custom Themes.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-symfony-symfony",
+    "title": "Symfony — Official PHP Web Framework",
+    "provider_name": "Symfony / GitHub",
+    "url": "https://github.com/symfony/symfony",
+    "relevance_note": "Repo chính thức của Symfony PHP với hệ thống components chuẩn doanh nghiệp, Dependency Injection, Console và Routing.",
+    "canonical_codes": [
+      "FW_PHPUNIT_SYMFONY",
+      "PL_PHP"
+    ],
+    "feature_keys": [
+      "skills.frameworks",
+      "skills.programming_languages"
+    ],
+    "target_roles": [
+      "SPEC_BACKEND"
+    ],
+    "keywords": [
+      "symfony",
+      "php symfony",
+      "symfony components",
+      "phpunit"
+    ],
+    "level": "intermediate",
+    "resource_type": "docs",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Mục chính: HttpKernel & Routing; DependencyInjection Container; Doctrine Integration; Security & Voters; Messenger & Async Queues; Testing with PHPUnit.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-vitejs-vite",
+    "title": "Vite — Next Generation Frontend Build Tooling",
+    "provider_name": "Vite / GitHub",
+    "url": "https://github.com/vitejs/vite",
+    "relevance_note": "Công cụ build/dev server chuẩn hiện đại cho React/Vue/TS với HMR siêu nhanh, cấu hình plugin và bundling Rollup.",
+    "canonical_codes": [
+      "TOOL_BUILD_PACK"
+    ],
+    "feature_keys": [
+      "skills.tools"
+    ],
+    "target_roles": [
+      "SPEC_FRONTEND",
+      "SPEC_FULLSTACK"
+    ],
+    "keywords": [
+      "vite",
+      "vitejs",
+      "build tool",
+      "bundler",
+      "webpack vite"
+    ],
+    "level": "beginner",
+    "resource_type": "docs",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Mục chính: Dev Server & HMR; Config & Environment Variables; Plugin API; Production Build & Code Splitting; SSR & Library Mode.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-timescaledb",
+    "title": "TimescaleDB — Time-Series Database on PostgreSQL",
+    "provider_name": "Timescale / GitHub",
+    "url": "https://github.com/timescale/timescaledb",
+    "relevance_note": "Extension PostgreSQL chuyên cho dữ liệu chuỗi thời gian (IoT, logs, metrics) với hypertables, nén và continuous aggregates.",
+    "canonical_codes": [
+      "DB_TIMESERIES",
+      "DB_POSTGRES"
+    ],
+    "feature_keys": [
+      "skills.databases"
+    ],
+    "target_roles": [
+      "SPEC_DATA",
+      "SPEC_BACKEND"
+    ],
+    "keywords": [
+      "timescaledb",
+      "time series database",
+      "dữ liệu chuỗi thời gian",
+      "postgresql extension"
+    ],
+    "level": "intermediate",
+    "resource_type": "docs",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Mục chính: Hypertables & Chunk Partitioning; Continuous Aggregates; Compression & Retention Policies; SQL Time-Series Analytics Functions.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-apache-cassandra",
+    "title": "Apache Cassandra — Distributed NoSQL Database",
+    "provider_name": "Apache Software Foundation / GitHub",
+    "url": "https://github.com/apache/cassandra",
+    "relevance_note": "Cơ sở dữ liệu NoSQL phân tán khả năng mở rộng tuyến tính, chịu lỗi cao và ngôn ngữ truy vấn CQL.",
+    "canonical_codes": [
+      "DB_CASSANDRA"
+    ],
+    "feature_keys": [
+      "skills.databases"
+    ],
+    "target_roles": [
+      "SPEC_DATA",
+      "SPEC_BACKEND"
+    ],
+    "keywords": [
+      "cassandra",
+      "apache cassandra",
+      "nosql phân tán",
+      "cql",
+      "scylladb"
+    ],
+    "level": "advanced",
+    "resource_type": "docs",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Mục chính: Distributed Ring Architecture; Replication & Tunable Consistency; Partition Keys & Data Modeling; CQL Queries; Compaction & Read/Write Path.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-grafana-k6",
+    "title": "Grafana k6 — Modern Load Testing Tool",
+    "provider_name": "Grafana Labs / GitHub",
+    "url": "https://github.com/grafana/k6",
+    "relevance_note": "Repo chính thức của k6: viết kịch bản load testing bằng JavaScript/TypeScript, đặt ngưỡng SLO/SLA và tích hợp CI/CD.",
+    "canonical_codes": [
+      "FW_K6_LOCUST",
+      "DOMK_QA_AUTOMATION"
+    ],
+    "feature_keys": [
+      "skills.frameworks",
+      "skills.domain_knowledge"
+    ],
+    "target_roles": [
+      "SPEC_QA_TEST",
+      "SPEC_DEVOPS_CLOUD"
+    ],
+    "keywords": [
+      "k6",
+      "grafana k6",
+      "load testing",
+      "performance testing",
+      "kiểm thử tải"
+    ],
+    "level": "intermediate",
+    "resource_type": "practice",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Mục chính: Writing JS/TS Test Scripts; Virtual Users & Ramping Stages; Thresholds & Checks; Metrics Output (Prometheus/Grafana); Running k6 in CI.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-argocd",
+    "title": "Argo CD — Declarative GitOps CD for Kubernetes",
+    "provider_name": "Argo Project / GitHub",
+    "url": "https://github.com/argoproj/argo-cd",
+    "relevance_note": "Công cụ GitOps triển khai tự động cho Kubernetes: đồng bộ manifest từ Git, rollback nhanh và theo dõi drift.",
+    "canonical_codes": [
+      "TOOL_ARGOCD",
+      "TOOL_K8S",
+      "DOMK_CICD_DEVOPS"
+    ],
+    "feature_keys": [
+      "skills.tools",
+      "skills.domain_knowledge"
+    ],
+    "target_roles": [
+      "SPEC_DEVOPS_CLOUD"
+    ],
+    "keywords": [
+      "argocd",
+      "argo cd",
+      "gitops",
+      "kubernetes cd",
+      "triển khai tự động"
+    ],
+    "level": "intermediate",
+    "resource_type": "docs",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Mục chính: GitOps Principles; Application & ApplicationSet CRDs; Sync Policies & Auto-Heal; Helm/Kustomize Integration; RBAC & SSO.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-helm",
+    "title": "Helm — The Kubernetes Package Manager",
+    "provider_name": "CNCF / Helm / GitHub",
+    "url": "https://github.com/helm/helm",
+    "relevance_note": "Trình quản lý gói chuẩn của Kubernetes giúp đóng gói YAML thành Chart, quản lý phiên bản release và tái sử dụng cấu hình.",
+    "canonical_codes": [
+      "TOOL_HELM",
+      "TOOL_K8S"
+    ],
+    "feature_keys": [
+      "skills.tools"
+    ],
+    "target_roles": [
+      "SPEC_DEVOPS_CLOUD"
+    ],
+    "keywords": [
+      "helm",
+      "helm charts",
+      "kubernetes package manager",
+      "devops helm"
+    ],
+    "level": "intermediate",
+    "resource_type": "docs",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Mục chính: Helm Charts Structure; Go Templates & Values Overrides; Install/Upgrade/Rollback Releases; Chart Repositories & Dependencies.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-prisma-orm",
+    "title": "Prisma ORM — Type-Safe TypeScript Database Toolkit",
+    "provider_name": "Prisma / GitHub",
+    "url": "https://github.com/prisma/orm",
+    "relevance_note": "Mã nguồn Prisma ORM cho Node.js/TypeScript: schema khai báo trực quan, Prisma Client type-safe và Prisma Migrate.",
+    "canonical_codes": [
+      "FW_PRISMA",
+      "PL_TYPESCRIPT"
+    ],
+    "feature_keys": [
+      "skills.frameworks",
+      "skills.programming_languages"
+    ],
+    "target_roles": [
+      "SPEC_BACKEND",
+      "SPEC_FULLSTACK"
+    ],
+    "keywords": [
+      "prisma",
+      "prisma orm",
+      "typescript orm",
+      "prisma migrate"
+    ],
+    "level": "beginner",
+    "resource_type": "docs",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Mục chính: Prisma Schema Modeling; Type-Safe Query Builder; Prisma Migrate Workflow; Transactions & Relations; Performance & Connection Pooling.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-typeorm",
+    "title": "TypeORM — TypeScript & JavaScript ORM",
+    "provider_name": "TypeORM / GitHub",
+    "url": "https://github.com/typeorm/typeorm",
+    "relevance_note": "ORM phổ biến trong hệ sinh thái NestJS/Node.js hỗ trợ decorator entity, QueryBuilder, migration và đa CSDL SQL.",
+    "canonical_codes": [
+      "FW_TYPEORM",
+      "PL_TYPESCRIPT"
+    ],
+    "feature_keys": [
+      "skills.frameworks",
+      "skills.programming_languages"
+    ],
+    "target_roles": [
+      "SPEC_BACKEND",
+      "SPEC_FULLSTACK"
+    ],
+    "keywords": [
+      "typeorm",
+      "nestjs typeorm",
+      "typescript orm",
+      "querybuilder"
+    ],
+    "level": "intermediate",
+    "resource_type": "docs",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Mục chính: Entities & Decorators; Relations (OneToMany, ManyToMany); Repository & QueryBuilder; Migrations & Transactions; Multi-DB Support (Postgres, MySQL, Oracle).",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-socketio",
+    "title": "Socket.IO — Realtime Bidirectional Communication",
+    "provider_name": "Socket.IO / GitHub",
+    "url": "https://github.com/socketio/socket.io",
+    "relevance_note": "Thư viện realtime chuẩn cho Node.js và trình duyệt: phòng chat (rooms), namespaces, tự kết nối lại và Redis adapter.",
+    "canonical_codes": [
+      "FW_SOCKETIO",
+      "FW_NODEJS"
+    ],
+    "feature_keys": [
+      "skills.frameworks"
+    ],
+    "target_roles": [
+      "SPEC_BACKEND",
+      "SPEC_FULLSTACK"
+    ],
+    "keywords": [
+      "socket.io",
+      "websocket",
+      "realtime nodejs",
+      "rooms namespaces"
+    ],
+    "level": "intermediate",
+    "resource_type": "docs",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Mục chính: Events & Acknowledgements; Rooms & Namespaces; Middleware & Auth; Reconnection & Delivery Guarantees; Scaling with Redis Adapter.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-scrapy",
+    "title": "Scrapy — Fast Python Web Crawling Framework",
+    "provider_name": "Scrapy / GitHub",
+    "url": "https://github.com/scrapy/scrapy",
+    "relevance_note": "Framework crawl dữ liệu web mạnh mẽ bằng Python với Spider bất đồng bộ, CSS/XPath selector và item pipelines.",
+    "canonical_codes": [
+      "FW_SCRAPY_BS4",
+      "PL_PYTHON"
+    ],
+    "feature_keys": [
+      "skills.frameworks",
+      "skills.programming_languages"
+    ],
+    "target_roles": [
+      "SPEC_DATA",
+      "SPEC_BACKEND"
+    ],
+    "keywords": [
+      "scrapy",
+      "web scraping python",
+      "crawler python",
+      "beautifulsoup"
+    ],
+    "level": "intermediate",
+    "resource_type": "docs",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Mục chính: Spiders & Requests/Responses; Selectors (XPath/CSS); Item Loaders & Pipelines; Downloader Middlewares; Concurrency & Throttling.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-kafka-tutorials",
+    "title": "Confluent Apache Kafka Tutorials & Recipes",
+    "provider_name": "Confluent / GitHub",
+    "url": "https://github.com/confluentinc/kafka-tutorials",
+    "relevance_note": "Kho bài thực hành Apache Kafka với code chạy được cho producer/consumer, Kafka Streams, ksqlDB và kiến trúc event-driven.",
+    "canonical_codes": [
+      "DB_KAFKA",
+      "DOMK_DATA_ENG_ETL"
+    ],
+    "feature_keys": [
+      "skills.databases",
+      "skills.domain_knowledge"
+    ],
+    "target_roles": [
+      "SPEC_BACKEND",
+      "SPEC_DATA"
+    ],
+    "keywords": [
+      "kafka tutorials",
+      "confluent kafka",
+      "event-driven",
+      "streaming data",
+      "apache kafka"
+    ],
+    "level": "intermediate",
+    "resource_type": "practice",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Mục chính: Creating Topics & Producers/Consumers; Joining & Filtering Streams; Windowed Aggregations; Serialization (Avro/JSON Schema); Error Handling & DLQ.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-rabbitmq-tutorials",
+    "title": "RabbitMQ Official Tutorials (Multi-Language)",
+    "provider_name": "RabbitMQ / GitHub",
+    "url": "https://github.com/rabbitmq/rabbitmq-tutorials",
+    "relevance_note": "Bộ hướng dẫn thực hành chính thức cho hàng đợi tin nhắn RabbitMQ qua Python, Node.js, Java, Go và C#.",
+    "canonical_codes": [
+      "DB_RABBITMQ"
+    ],
+    "feature_keys": [
+      "skills.databases"
+    ],
+    "target_roles": [
+      "SPEC_BACKEND"
+    ],
+    "keywords": [
+      "rabbitmq tutorials",
+      "message queue",
+      "amqp",
+      "work queues",
+      "pub sub"
+    ],
+    "level": "beginner",
+    "resource_type": "practice",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Mục chính: Hello World; Work Queues; Publish/Subscribe (Fanout); Routing (Direct); Topics; RPC Pattern; Publisher Confirms.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-llama-index",
+    "title": "LlamaIndex — Document Processing & RAG Framework",
+    "provider_name": "LlamaIndex / GitHub",
+    "url": "https://github.com/run-llama/llama_index",
+    "relevance_note": "Mã nguồn chính thức của LlamaIndex cho xây dựng pipeline ingestion, chunking, hybrid retrieval và agentic workflows.",
+    "canonical_codes": [
+      "FW_LLAMAINDEX",
+      "DOMK_RAG",
+      "DOMK_AI_AGENT"
+    ],
+    "feature_keys": [
+      "skills.frameworks",
+      "skills.domain_knowledge"
+    ],
+    "target_roles": [
+      "SPEC_AI_ML"
+    ],
+    "keywords": [
+      "llamaindex",
+      "rag framework",
+      "document indexing",
+      "ai workflows"
+    ],
+    "level": "intermediate",
+    "resource_type": "docs",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Mục chính: Data Connectors & Loaders; Chunking & Node Parsers; Vector/Keyword Indices; Query Engines & Rerankers; Workflows & Agents; Evaluation.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-chroma",
+    "title": "Chroma — Open-Source Embedding & AI Search Database",
+    "provider_name": "Chroma / GitHub",
+    "url": "https://github.com/chroma-core/chroma",
+    "relevance_note": "Cơ sở dữ liệu vector mã nguồn mở gọn nhẹ, dễ nhúng vào ứng dụng RAG và prototype AI cục bộ.",
+    "canonical_codes": [
+      "DB_CHROMA",
+      "DOMK_RAG"
+    ],
+    "feature_keys": [
+      "skills.databases",
+      "skills.domain_knowledge"
+    ],
+    "target_roles": [
+      "SPEC_AI_ML"
+    ],
+    "keywords": [
+      "chroma",
+      "chromadb",
+      "vector database",
+      "rag embedding db"
+    ],
+    "level": "beginner",
+    "resource_type": "docs",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Mục chính: Collections & Documents; Embedding Functions; Metadata Filtering; Persistent & Client/Server Modes; Integration with LangChain & LlamaIndex.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-pinecone-examples",
+    "title": "Pinecone Vector DB — Hands-On Jupyter Examples",
+    "provider_name": "Pinecone / GitHub",
+    "url": "https://github.com/pinecone-io/examples",
+    "relevance_note": "Bộ notebook thực hành chính thức của Pinecone về tìm kiếm ngữ nghĩa, hybrid search, reranking và kiến trúc RAG.",
+    "canonical_codes": [
+      "DB_PINECONE",
+      "DOMK_RAG"
+    ],
+    "feature_keys": [
+      "skills.databases",
+      "skills.domain_knowledge"
+    ],
+    "target_roles": [
+      "SPEC_AI_ML"
+    ],
+    "keywords": [
+      "pinecone",
+      "pinecone rag",
+      "vector search notebooks",
+      "hybrid search"
+    ],
+    "level": "intermediate",
+    "resource_type": "practice",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Mục chính: Quickstart Indexing & Querying; Semantic & Hybrid Search (Dense + Sparse); RAG Chatbots with Reranking; Namespaces & Metadata Filtering.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-elastic-kibana",
+    "title": "Elastic Kibana — Log Analytics & ELK Observability",
+    "provider_name": "Elastic / GitHub",
+    "url": "https://github.com/elastic/kibana",
+    "relevance_note": "Nền tảng trực quan hóa log, metrics và cảnh báo trung tâm trong bộ ELK Stack (Elasticsearch + Logstash + Kibana).",
+    "canonical_codes": [
+      "TOOL_ELK_STACK",
+      "DB_ELASTICSEARCH"
+    ],
+    "feature_keys": [
+      "skills.tools",
+      "skills.databases"
+    ],
+    "target_roles": [
+      "SPEC_DEVOPS_CLOUD",
+      "SPEC_BACKEND"
+    ],
+    "keywords": [
+      "elk stack",
+      "kibana",
+      "logstash",
+      "elasticsearch observability",
+      "log analytics"
+    ],
+    "level": "intermediate",
+    "resource_type": "docs",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Mục chính: Discover & KQL Queries; Dashboards & Lens Visualizations; Elastic Observability (Logs/APM); Alerting Rules; Index Lifecycle Management.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
+  },
+  {
+    "id": "gh-opentelemetry",
+    "title": "OpenTelemetry — Official Docs & Observability Guides",
+    "provider_name": "CNCF / OpenTelemetry / GitHub",
+    "url": "https://github.com/open-telemetry/opentelemetry.io",
+    "relevance_note": "Tài liệu nguồn mở chuẩn OpenTelemetry về thu thập distributed tracing, metrics và logs trên đa ngôn ngữ.",
+    "canonical_codes": [
+      "TOOL_OPENTELEMETRY"
+    ],
+    "feature_keys": [
+      "skills.tools"
+    ],
+    "target_roles": [
+      "SPEC_DEVOPS_CLOUD",
+      "SPEC_BACKEND"
+    ],
+    "keywords": [
+      "opentelemetry",
+      "otel",
+      "distributed tracing",
+      "observability",
+      "metrics logs"
+    ],
+    "level": "intermediate",
+    "resource_type": "docs",
+    "language": "en",
+    "source_origin": "curated_official",
+    "content_summary": "Mục chính: Core Concepts (Traces, Metrics, Logs); Language Instrumentation SDKs; OpenTelemetry Collector; Auto-Instrumentation; Exporters & Context Propagation.",
+    "verified_at": "2026-12-22",
+    "http_status": 200
   }
 ]

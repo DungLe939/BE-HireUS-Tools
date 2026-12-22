@@ -78,13 +78,16 @@ LLM_TIMEOUT_MS=90000
 | `DEEPSEEK_API_KEY` | `sk-...` | Khóa xác thực bí mật cấp từ DeepSeek Platform, gửi qua header `Authorization: Bearer ...`. |
 | `DEEPSEEK_BASE_URL` | `https://api.deepseek.com` | URL gốc chuẩn OpenAI của DeepSeek (`https://api.deepseek.com/anthropic` nếu dùng chuẩn Anthropic). |
 | `DEEPSEEK_MODEL` | `deepseek-flash` \| `deepseek-v4-pro` | Tên model mặc định khi gọi `DeepSeekProvider` (bộ chuyển đổi DeepSeek). |
+| `DEEPSEEK_FALLBACK_API_KEY` | `sk-...` | Khóa API tùy chọn cho đầu cuối DeepSeek dự phòng khi nguồn chính (ví dụ ScaleRouter) lỗi `402`/`429`/timeout. |
+| `DEEPSEEK_FALLBACK_BASE_URL` | `https://api.deepseek.com` | URL gốc API của đầu cuối DeepSeek dự phòng. |
+| `DEEPSEEK_FALLBACK_MODEL` | `deepseek-flash` | Slug model riêng của đầu cuối dự phòng (không truyền nhầm slug nguồn chính sang nguồn dự phòng). |
 | `LLM_TIMEOUT_MS` | `90000` | Thời gian ngắt kết nối (timeout) cho mỗi yêu cầu HTTP bằng `AbortSignal.timeout`. |
 
 ### 3.2. Cách hoạt động của 3 chế độ `LLM_PROVIDER`
 
-- **`deepseek`** *(mặc định)*: Chỉ gọi `DeepSeekProvider` (bộ chuyển đổi DeepSeek).
+- **`deepseek`** *(mặc định)*: Chỉ gọi `DeepSeekProvider` (thử nguồn chính `DEEPSEEK_*`; nếu lỗi và có `DEEPSEEK_FALLBACK_*` thì chuyển sang dự phòng).
 - **`gemini`**: Chỉ gọi `GeminiProvider` (bộ chuyển đổi Gemini / Vertex AI).
-- **`auto`**: Thử `DeepSeekProvider` trước nếu đã cấu hình đủ `DEEPSEEK_API_KEY` và `DEEPSEEK_BASE_URL`; nếu DeepSeek chưa cấu hình hoặc gọi thất bại (lỗi `402`/`429`, lỗi mạng, timeout), hệ thống tự động chuyển sang `GeminiProvider` và **xóa `options.model` riêng của DeepSeek** để Gemini dùng đúng `GEMINI_MODEL` của mình.
+- **`auto`**: Chuỗi dự phòng 3 tầng **`DEEPSEEK_*` (chính, ví dụ ScaleRouter) → `DEEPSEEK_FALLBACK_*` (dự phòng, ví dụ DeepSeek gốc) → `GEMINI_*`**. Khi chuyển tầng, hệ thống luôn dùng đúng slug model của tầng đích và **xóa `options.model` riêng** để không gửi sai tên mô hình.
 
 ---
 

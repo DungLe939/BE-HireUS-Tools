@@ -45,7 +45,7 @@ Vì định dạng JSON không hỗ trợ comment trực tiếp, ý nghĩa từn
 | `level` | `string` | Cấp độ tài liệu: `beginner`, `intermediate`, `advanced` hoặc `all`. |
 | `resource_type` | `string` | 7 loại tài liệu: `docs`, `course`, `book`, `practice`, `certification`, `roadmap` hoặc `guide`. |
 | `language` | `string` | Ngôn ngữ nội dung: `vi`, `en` hoặc `bilingual`. |
-| `source_origin` | `string` | Nguồn thu thập (`curated_official`, `ms_learn`, `roadmap_sh`, `official_sitemap`, `official_llms_txt`, `free_programming_books`). |
+| `source_origin` | `string` | Nguồn thu thập (`curated_official`, `ms_learn`, `roadmap_sh`, `official_sitemap`, `official_llms_txt`, `github_awesome`, `free_programming_books`). |
 | `content_summary` | `string` | Mô tả và mục lục chính (`<meta description>` + `<h1>/<h2>/<h3>`) trích từ trang web thật để làm giàu vector embedding. |
 | `verified_at` | `string` | Ngày kiểm chứng URL gần nhất (`YYYY-MM-DD`). |
 | `http_status` | `integer` | Mã HTTP thực tế khi kiểm chứng (`200`). |
