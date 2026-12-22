@@ -501,11 +501,19 @@ components:
             sourceType:
               type: string
               enum: [system_cv, uploaded_pdf]
+            uploadedCvId:
+              type: string
+              format: uuid
+              nullable: true
+              description: ID tệp CV PDF gốc trong uploaded_cvs (nếu có) để xem trước trực tiếp qua GET /job-matching/cvs/{id}/file
             title:
               type: string
             specialization:
               type: string
               nullable: true
+            rawText:
+              type: string
+              description: Toàn văn CV trích xuất tại thời điểm phân tích để đối chiếu và tô sáng bằng chứng trên giao diện
             createdAt:
               type: string
               format: date-time
@@ -571,6 +579,9 @@ components:
     MatchingResult:
       type: object
       nullable: true
+      description: >-
+        Kết quả chấm điểm khớp CV–JD. Công thức 2.0.0 chấm nhị phân Đạt (1) / Chưa đạt (0),
+        đồng trọng số (Số tiêu chí đạt / Tổng số tiêu chí) và bỏ trần 79% (finalScore = rawScore).
       required:
         - rawScore
         - finalScore
@@ -621,6 +632,9 @@ components:
             - other
         displayLabel:
           type: string
+        requirementDescription:
+          type: string
+          nullable: true
         logicOperator:
           type: string
           enum: [SINGLE, AND, OR]
@@ -645,6 +659,9 @@ components:
           type: number
           enum: [0, 0.25, 0.5, 1]
           nullable: true
+          description: >-
+            Công thức 2.0.0 chỉ sinh nhị phân {0, 1} (0 = Chưa đạt, 1 = Đạt);
+            giá trị 0.25 và 0.5 được giữ trong enum để đọc tương thích các phiên 1.0.0 cũ.
         assessmentExplanation:
           type: string
           nullable: true
@@ -676,6 +693,9 @@ components:
           type: number
           enum: [0, 0.25, 0.5, 1]
           nullable: true
+          description: >-
+            Công thức 2.0.0 chỉ sinh nhị phân {0, 1} (0 = Chưa đạt, 1 = Đạt);
+            giá trị 0.25 và 0.5 được giữ trong enum để đọc tương thích các phiên 1.0.0 cũ.
         sortOrder:
           type: integer
         evidences:

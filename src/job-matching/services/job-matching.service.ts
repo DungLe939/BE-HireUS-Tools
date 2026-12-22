@@ -301,6 +301,7 @@ export class JobMatchingService {
       return this.runEphemeralAnalysis({
         cvTitle,
         cvRawText,
+        uploadedCvId: dto.uploadedCvId ?? null,
         jdSourceType,
         jdRawText,
         fallbackJdTitle: dto.title ?? null,
@@ -674,13 +675,13 @@ export class JobMatchingService {
 
   /**
    * Lấy chi tiết đầy đủ một phiên phân tích thuộc tài khoản hiện tại (`GET /job-matching/analyses/:id`).
+   * Tối ưu round-trip DB: đọc trực tiếp trước; chỉ chạy phục hồi phiên treo khi bản ghi đang `extracting`/`matching`.
    */
   async getAnalysisDetail(
     userId: string,
     analysisId: string,
   ): Promise<AnalysisDetailDto> {
-    await this.recoverStaleForUser(userId);
-    const internal = await this.repository.getAnalysisDetailByUser(
+    let internal = await this.repository.getAnalysisDetailByUser(
       analysisId,
       userId,
     );
@@ -689,6 +690,24 @@ export class JobMatchingService {
         'Không tìm thấy phiên phân tích thuộc tài khoản hiện tại.',
       );
     }
+
+    // Chỉ chạy quét khôi phục phiên treo khi bản ghi hiện tại đang ở trạng thái dở dang (`extracting`/`matching`),
+    // tránh phát sinh thêm query UPDATE/SELECT thừa ở mọi lượt xem phiên đã hoàn tất (`matched`, `incompatible_domain`...).
+    if (
+      internal.detail.status === 'extracting' ||
+      internal.detail.status === 'matching'
+    ) {
+      await this.recoverStaleForUser(userId);
+      // Đọc lại bản ghi sau khi phục hồi để trả ngay trạng thái lỗi mới nhất (nếu vừa bị đánh dấu treo).
+      const refreshed = await this.repository.getAnalysisDetailByUser(
+        analysisId,
+        userId,
+      );
+      if (refreshed) {
+        internal = refreshed;
+      }
+    }
+
     return internal.detail;
   }
 
@@ -776,6 +795,7 @@ export class JobMatchingService {
   private async runEphemeralAnalysis(params: {
     cvTitle: string;
     cvRawText: string;
+    uploadedCvId: string | null;
     jdSourceType: 'text' | 'pdf' | 'image';
     jdRawText: string;
     fallbackJdTitle: string | null;
@@ -811,8 +831,10 @@ export class JobMatchingService {
       cvSnapshot: {
         id: randomUUID(),
         sourceType: 'uploaded_pdf',
+        uploadedCvId: params.uploadedCvId,
         title: params.cvTitle,
         specialization: overrides.cvSpecialization ?? null,
+        rawText: params.cvRawText,
         createdAt: nowIso,
       },
       jobDescription: {
@@ -973,6 +995,7 @@ export class JobMatchingService {
       id: randomUUID(),
       category: req.category,
       displayLabel: req.displayLabel,
+      requirementDescription: req.requirementDescription ?? null,
       logicOperator: req.logicOperator,
       importance: req.importance,
       jdSection: req.jdSection,

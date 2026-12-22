@@ -40,12 +40,22 @@ Vì định dạng JSON không hỗ trợ comment trực tiếp, ý nghĩa từn
 | `relevance_note` | `string` | Giải thích ngắn gọn bằng tiếng Việt lý do tài liệu giúp bù đắp kỹ năng còn thiếu. |
 | `canonical_codes` | `string[]` | Danh sách mã chuẩn hóa trong Knowledge Base (ví dụ `["FW_NESTJS"]`) dùng để lọc ưu tiên ở Tầng 1. |
 | `feature_keys` | `string[]` | Nhóm thuộc tính trong KB (ví dụ `["skills.frameworks"]` hoặc tiền tố nhóm `"languages."`) dùng ở Tầng 2. |
+| `target_roles` | `string[]` | Danh sách chuyên môn đích (`SPEC_*` trong KB, ví dụ `["SPEC_AI_ML", "SPEC_BACKEND"]`) để ưu tiên theo Role. |
 | `keywords` | `string[]` | Từ khóa mở rộng Việt/Anh giúp cải thiện độ chính xác khi tìm kiếm ngữ nghĩa ở Tầng 3. |
+| `level` | `string` | Cấp độ tài liệu: `beginner`, `intermediate`, `advanced` hoặc `all`. |
+| `resource_type` | `string` | 7 loại tài liệu: `docs`, `course`, `book`, `practice`, `certification`, `roadmap` hoặc `guide`. |
+| `language` | `string` | Ngôn ngữ nội dung: `vi`, `en` hoặc `bilingual`. |
+| `source_origin` | `string` | Nguồn thu thập (`curated_official`, `ms_learn`, `roadmap_sh`, `official_sitemap`, `official_llms_txt`, `free_programming_books`). |
+| `content_summary` | `string` | Mô tả và mục lục chính (`<meta description>` + `<h1>/<h2>/<h3>`) trích từ trang web thật để làm giàu vector embedding. |
+| `verified_at` | `string` | Ngày kiểm chứng URL gần nhất (`YYYY-MM-DD`). |
+| `http_status` | `integer` | Mã HTTP thực tế khi kiểm chứng (`200`). |
+
+> Nguồn dữ liệu sạch này được thu thập, kiểm tra link sống `200 OK` và xuất bản từ repo độc lập tại `.private/skill-gap-rag-crawler/`.
 
 ## 3. Luồng truy xuất RAG (`POST /resources/search`)
 
-1. **Tầng 1 — Khớp mã chuẩn KB:** Nếu request có `canonicalCode`, lọc các bản ghi có `canonical_codes` chứa mã đó và xếp hạng theo độ tương đồng vector với `label`.
-2. **Tầng 2 — Mở rộng cùng nhóm thuộc tính:** Nếu chưa đủ `limit`, truy vấn trong phạm vi `featureKey` và tiền tố nhóm (ví dụ `languages.`) với ngưỡng `RAG_SCORE_THRESHOLD`.
+1. **Tầng 1 — Khớp mã chuẩn KB:** Nếu request có `canonicalCode`, lọc các bản ghi có `canonical_codes` chứa mã đó, ưu tiên đa dạng `resource_type` (`docs`, `course`, `roadmap`...) và xếp hạng theo vector similarity với `label`. Khi bật `RAG_STRICT_CANONICAL_MATCH=true` (mặc định) và Tầng 1 đã có ít nhất 1 tài liệu, hệ thống dừng tại đây để tránh nhồi lệch công nghệ khác.
+2. **Tầng 2 — Mở rộng cùng nhóm thuộc tính:** Khi không có `canonicalCode` (hoặc Tầng 1 chưa có tài liệu), truy vấn trong phạm vi `featureKey` và tiền tố nhóm (ví dụ `languages.`) với ngưỡng `RAG_SCORE_THRESHOLD` (mặc định `0.55`).
 3. **Tầng 3 — Tìm kiếm ngữ nghĩa toàn cục:** Nếu vẫn thiếu (hoặc gặp kỹ năng mới chưa nằm trong KB), tìm kiếm ngữ nghĩa trên toàn bộ collection Qdrant.
 4. **Hậu kiểm:** Khử trùng theo `url`, kiểm tra định dạng `https?://`, cắt độ dài `title` (≤ 300) và `providerName` (≤ 150) đúng với `AdaptiveLearningResourceProvider`.
 

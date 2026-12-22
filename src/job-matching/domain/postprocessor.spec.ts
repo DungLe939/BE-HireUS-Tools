@@ -563,6 +563,139 @@ describe('postprocessor (Hậu kiểm LLM & gom đơn vị yêu cầu)', () => {
       const redisUnit = units.find((u) => u.unitId === 'f_redis');
       expect(redisUnit?.dbLogicOperator).toBe('SINGLE');
     });
+
+    // Kiểm tra loại work.*, SOFT_GROWTH_MINDSET, khẩu hiệu clean code sang excluded và hạ SOFT_COMMUNICATION về preferred.
+    it('loại điều kiện làm việc, 5 thái độ chung, clean code và hạ trần kỹ năng mềm quan trọng về preferred', () => {
+      const jdText =
+        'Làm việc full-time, yêu cầu Clean Architecture, clean code, growth mindset và giao tiếp tốt.';
+      const llmJson = JSON.stringify({
+        facts: [
+          {
+            id: 'f_ft',
+            feature_key: 'work.employment_type',
+            value: 'full_time',
+            importance: 'required',
+            source: { section: 'requirements', quote: 'full-time' },
+          },
+          {
+            id: 'f_growth',
+            feature_key: 'soft_skills.core',
+            canonical_id: 'SOFT_GROWTH_MINDSET',
+            value: 'growth mindset',
+            importance: 'required',
+            source: { section: 'requirements', quote: 'growth mindset' },
+          },
+          {
+            id: 'f_clean',
+            feature_key: 'skills.foundations',
+            canonical_id: 'FOUND_CLEAN_CODE',
+            value: { name: 'clean code' },
+            importance: 'required',
+            source: { section: 'requirements', quote: 'clean code' },
+          },
+          {
+            id: 'f_arch',
+            feature_key: 'skills.foundations',
+            canonical_id: 'FOUND_CLEAN_CODE',
+            value: { name: 'Clean Architecture' },
+            importance: 'required',
+            source: { section: 'requirements', quote: 'Clean Architecture' },
+          },
+          {
+            id: 'f_comm',
+            feature_key: 'soft_skills.core',
+            canonical_id: 'SOFT_COMMUNICATION',
+            value: 'giao tiếp tốt',
+            importance: 'required',
+            source: { section: 'requirements', quote: 'giao tiếp tốt' },
+          },
+        ],
+        groups: [],
+      });
+
+      const jdResult = postprocessJdExtraction(llmJson, jdText, kbService);
+      const { units, excluded } = buildRequirementUnits(jdResult, kbService);
+
+      // Xác minh 3 trường hợp: `work.*`, `SOFT_GROWTH_MINDSET`, khẩu hiệu `"clean code"` bị đẩy vào `excluded`;
+      // `Clean Architecture` giữ mức `required`; còn `SOFT_COMMUNICATION` bị hạ trần xuống `preferred`.
+      expect(excluded.map((e) => e.fact.id)).toEqual([
+        'f_ft',
+        'f_growth',
+        'f_clean',
+      ]);
+      expect(units.map((u) => u.unitId)).toEqual(['f_arch', 'f_comm']);
+      expect(units[0].importance).toBe('required');
+      expect(units[1].importance).toBe('preferred');
+    });
+
+    // Kiểm tra rút gọn tiêu đề ngắn + tách/dịch mô tả tiếng Việt và loại experience.duration not_required.
+    it('rút gọn displayLabel ngắn gọn, giữ requirementDescription tiếng Việt và loại kinh nghiệm not_required', () => {
+      const jdText = [
+        '8+ years of relevant frontend development work experience.',
+        'We assess seniority through analytical judgment, ownership, and results rather than a fixed number of years.',
+        'Clear written and verbal communication with technical and non-technical audiences.',
+        'Demonstrated ability to design resilient distributed event-driven payment workflows.',
+      ].join('\n');
+
+      const llmJson = JSON.stringify({
+        facts: [
+          {
+            id: 'f_exp_8y',
+            feature_key: 'experience.duration',
+            value: { amount: 8, unit: 'year', requirement_mode: 'required', scope_raw: 'relevant frontend development work experience' },
+            importance: 'required',
+            source: { section: 'requirements', quote: '8+ years of relevant frontend development work experience.' },
+          },
+          {
+            id: 'f_exp_not_req',
+            feature_key: 'experience.duration',
+            value: { amount: null, unit: null, requirement_mode: 'not_required', scope_raw: 'We assess seniority through analytical judgment, ownership, and results rather than a fixed number of years.' },
+            importance: 'unspecified',
+            source: { section: 'requirements', quote: 'We assess seniority through analytical judgment, ownership, and results rather than a fixed number of years.' },
+          },
+          {
+            id: 'f_comm_long',
+            feature_key: 'soft_skills.core',
+            canonical_id: 'SOFT_COMMUNICATION',
+            value: 'Clear written and verbal communication with technical and non-technical audiences.',
+            importance: 'required',
+            source: { section: 'requirements', quote: 'Clear written and verbal communication with technical and non-technical audiences.' },
+          },
+          {
+            id: 'f_arch_llm_vi',
+            feature_key: 'skills.foundations',
+            value: { name: 'Demonstrated ability to design resilient distributed event-driven payment workflows.' },
+            title_vi: 'Kiến trúc thanh toán phân tán',
+            desc_vi: 'Có kinh nghiệm thiết kế luồng thanh toán phân tán hướng sự kiện chịu lỗi cao.',
+            importance: 'required',
+            source: { section: 'requirements', quote: 'Demonstrated ability to design resilient distributed event-driven payment workflows.' },
+          },
+        ],
+        groups: [],
+      });
+
+      const jdResult = postprocessJdExtraction(llmJson, jdText, kbService);
+      const { units, excluded } = buildRequirementUnits(jdResult, kbService);
+
+      // Kiểm chứng 4 kỳ vọng: (1) loại `not_required`; (2) rút gọn số năm kinh nghiệm;
+      // (3) đổi `SOFT_COMMUNICATION` sang tiêu đề ngắn tiếng Việt; (4) ưu tiên `title_vi`/`desc_vi` do LLM sinh.
+      expect(excluded.map((e) => e.fact.id)).toEqual(['f_exp_not_req']);
+      expect(units.map((u) => u.unitId)).toEqual(['f_exp_8y', 'f_comm_long', 'f_arch_llm_vi']);
+
+      const byId = new Map(units.map((u) => [u.unitId, u]));
+      expect(byId.get('f_exp_8y')?.displayLabel).toBe('Kinh nghiệm Frontend 8+ năm');
+      expect(byId.get('f_exp_8y')?.requirementDescription).toContain('8');
+
+      expect(byId.get('f_comm_long')?.displayLabel).toBe('Giao tiếp & Trình bày');
+      expect(byId.get('f_comm_long')?.requirementDescription).toBe(
+        'Clear written and verbal communication with technical and non-technical audiences.',
+      );
+
+      expect(byId.get('f_arch_llm_vi')?.displayLabel).toBe('Kiến trúc thanh toán phân tán');
+      expect(byId.get('f_arch_llm_vi')?.requirementDescription).toBe(
+        'Có kinh nghiệm thiết kế luồng thanh toán phân tán hướng sự kiện chịu lỗi cao.',
+      );
+    });
   });
 
   describe('Hậu kiểm hồ sơ CV (postprocessCvExtraction)', () => {

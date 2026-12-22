@@ -5,20 +5,29 @@ import { sanitizeLlmErrorMessage } from './llm.provider';
 // Token DI cho nhà cung cấp tài liệu học tập chính thống phục vụ phân hệ Skill Gap.
 export const LEARNING_RESOURCE_PROVIDER = Symbol('LEARNING_RESOURCE_PROVIDER');
 
-// Truy vấn tìm tài liệu học tập theo mã chuẩn KB (canonicalCode), featureKey và nhãn yêu cầu.
+// Truy vấn tìm tài liệu học tập theo mã chuẩn KB (canonicalCode), featureKey, ngữ cảnh JD và vai trò đích.
 export interface LearningResourceQuery {
   featureKey: string;
   canonicalCode?: string | null;
   label: string;
+  // Trích dẫn yêu cầu gốc từ JD giúp RAG vector search khớp đúng Deep Link chuyên sâu.
+  jdQuote?: string | null;
+  // Mã chuyên môn của JD (ví dụ SPEC_AI_ML, SPEC_DEVOPS_CLOUD) để ưu tiên sách/khóa học/chứng chỉ đúng Role.
+  targetRole?: string | null;
   limit?: number;
 }
 
-// Một tài liệu học tập hợp lệ để lưu vào bảng public.recommended_links.
+// Một tài liệu học tập hợp lệ để lưu vào bảng public.recommended_links (kèm metadata nội bộ cho prompt LLM).
 export interface LearningResourceItem {
   title: string;
   providerName: string;
   url: string;
   relevanceNote: string;
+  // Các trường tùy chọn trả về từ FastAPI RAG để LLM bám sát mục lục thật và loại tài liệu (không lưu thêm vào DB).
+  level?: string | null;
+  resourceType?: string | null;
+  language?: string | null;
+  contentSummary?: string | null;
 }
 
 // Giao diện trừu tượng cho phép hoán đổi giữa RAG Qdrant/FastAPI và danh mục kiểm chứng cục bộ.
@@ -616,9 +625,11 @@ export class AdaptiveLearningResourceProvider
         method: 'POST',
         headers,
         body: JSON.stringify({
-          featureKey: query.featureKey,
-          canonicalCode: query.canonicalCode ?? null,
-          label: query.label,
+          featureKey: query.featureKey, // Nhóm thuộc tính KB (Tầng 2)
+          canonicalCode: query.canonicalCode ?? null, // Mã chuẩn KB (Tầng 1)
+          label: query.label, // Nhãn kỹ năng/điều kiện còn thiếu
+          jdQuote: query.jdQuote ?? null, // Trích dẫn JD giúp tìm trúng Deep Link
+          targetRole: query.targetRole ?? null, // Mã vai trò SPEC_* ưu tiên tài liệu theo Role
           limit,
         }),
         signal: AbortSignal.timeout(timeoutMs),
@@ -675,6 +686,29 @@ export class AdaptiveLearningResourceProvider
         continue;
       }
 
+      // Đọc các trường làm giàu tùy chọn (snake_case hoặc camelCase) để truyền cho LLM ở SkillGapService.
+      const level =
+        typeof record.level === 'string' && record.level.trim()
+          ? record.level.trim()
+          : null;
+      const resourceType =
+        typeof record.resourceType === 'string' && record.resourceType.trim()
+          ? record.resourceType.trim()
+          : typeof record.resource_type === 'string' &&
+              record.resource_type.trim()
+            ? record.resource_type.trim()
+            : null;
+      const language =
+        typeof record.language === 'string' && record.language.trim()
+          ? record.language.trim()
+          : null;
+      const rawSummary =
+        typeof record.contentSummary === 'string'
+          ? record.contentSummary.trim()
+          : typeof record.content_summary === 'string'
+            ? record.content_summary.trim()
+            : '';
+
       validItems.push({
         title: title.slice(0, 300),
         providerName: providerName.slice(0, 150),
@@ -682,6 +716,10 @@ export class AdaptiveLearningResourceProvider
         relevanceNote:
           relevanceNote ||
           `Tài liệu tham khảo trực tiếp cho yêu cầu '${query.label}'.`,
+        ...(level ? { level } : {}),
+        ...(resourceType ? { resourceType } : {}),
+        ...(language ? { language } : {}),
+        ...(rawSummary ? { contentSummary: rawSummary.slice(0, 500) } : {}),
       });
 
       if (validItems.length >= limit) {

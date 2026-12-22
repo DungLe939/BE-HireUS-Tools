@@ -98,6 +98,9 @@ describe('KbLoaderService', () => {
     it('getScoringRole trả về đúng vai trò chấm điểm cho từng nhóm', () => {
       expect(kbService.getScoringRole('job.specializations')).toBe('job_context_only');
       expect(kbService.getScoringRole('conditions.age')).toBe('source_record_only');
+      // Nhóm điều kiện làm việc (`work.*`) chỉ ghi nhận nguồn, không đưa vào mẫu số tính điểm.
+      expect(kbService.getScoringRole('work.employment_type')).toBe('source_record_only');
+      expect(kbService.getScoringRole('work.commitment')).toBe('source_record_only');
       expect(kbService.getScoringRole('skills.tools')).toBe('requirement');
       expect(kbService.getScoringRole('education.gpa')).toBe('requirement');
       expect(kbService.getScoringRole('feature.khong.ton.tai')).toBe('unknown');

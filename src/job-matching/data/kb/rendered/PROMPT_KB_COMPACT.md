@@ -85,7 +85,7 @@
 - `soft_skills.leadership` (string[]): Kỹ năng lãnh đạo, quản lý đội nhóm, giao việc, điều phối nhiều nhóm và ra quyết định quản trị.
   IDs: `LEAD_TEAM_MGMT`(Lãnh đạo/Quản lý đội nhóm/Team Management), `LEAD_DELEGATION`(Giao việc/Kiểm soát kết quả/Điều phối nhiều nhóm), `LEAD_MENTORING`(Mentoring/Coaching/Technical Mentoring)
 
-### `work_condition` (`scoring_role=requirement`)
+### `work_condition` (`scoring_role=source_record_only`)
 - `work.employment_type` (enum[]) · enum=`full_time|part_time|other`: Chế độ thời lượng làm việc theo toàn thời gian, bán thời gian hoặc khác.
   IDs: `EMP_FULL_TIME`(full time/fulltime/full-time), `EMP_PART_TIME`(part time/parttime/part-time), `EMP_OTHER`(linh hoạt buổi/theo ca/theo dự án)
 - `work.arrangement` (enum[]) · enum=`onsite|remote|hybrid|other`: Hình thức làm việc trực tiếp tại văn phòng/khách hàng, làm việc từ xa hoặc kết hợp linh hoạt.

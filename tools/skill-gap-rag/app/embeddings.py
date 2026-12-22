@@ -2,17 +2,28 @@
 
 from __future__ import annotations
 
-# Các kiểu tĩnh hỗ trợ giao diện trừu tượng giữa model thật và mock embedder trong unit test
-from typing import Any, Mapping, Protocol, Sequence
+# Các kiểu tĩnh hỗ trợ giao diện trừu tượng giữa model thật và mock embedder.
+from typing import (
+    # Đối tượng bất kỳ (ví dụ SentenceTransformer nạp động lúc chạy).
+    Any,
+    # Kiểu dict chỉ đọc giúp tránh sửa nhầm dữ liệu bản ghi gốc.
+    Mapping,
+    # Hợp đồng giao diện (giống interface TS/Java) cho các lớp cài đặt.
+    Protocol,
+    # Kiểu danh sách chỉ đọc (list, tuple) truyền vào hàm.
+    Sequence,
+)
 
 
 class EmbeddingProvider(Protocol):
-    """Giao diện chuẩn cho bộ sinh embedding phục vụ tách rời logic khi kiểm thử.
+    """Giao diện chuẩn cho bộ sinh embedding phục vụ tách rời khi kiểm thử.
 
-    Mọi cài đặt (thật bằng SentenceTransformer hoặc giả lập trong unittest) đều phải cung cấp
-    `embed_query` cho câu truy vấn và `embed_passages` cho danh sách tài liệu lập chỉ mục.
+    Mọi cài đặt (model thật hoặc mock trong unittest) đều cần `embed_query`
+    cho câu truy vấn và `embed_passages` cho danh sách tài liệu lập chỉ mục.
+    Dấu `...` báo cho Python biết đây chỉ là khuôn mẫu, cài đặt ở lớp con.
     """
 
+    # `@property` cho phép đọc như biến (`embedder.model_name`).
     @property
     def model_name(self) -> str:
         """Tên mô hình embedding đang dùng."""
@@ -38,47 +49,52 @@ class EmbeddingProvider(Protocol):
 
 
 def resolve_torch_device(preferred: str = "auto") -> str:
-    """Tự động chọn thiết bị GPU (CUDA / Apple MPS) khi khả dụng, mặc định lùi về CPU.
+    """Tự động chọn GPU (CUDA / Apple MPS) khi khả dụng, mặc định về CPU.
 
-    Thứ tự ưu tiên khi `preferred='auto'`: `cuda` (GPU Colab/server) -> `mps` (GPU Apple Silicon)
-    -> `cpu`. Không ép cứng `cuda` để cùng một mã nguồn chạy được cả trên máy Mac không có NVIDIA GPU.
+    Thứ tự ưu tiên khi `preferred='auto'`: `cuda` (GPU Colab/server) -> `mps`
+    (Apple Silicon) -> `cpu`. Không ép cứng `cuda` để chạy tốt trên máy Mac.
     """
     normalized = (preferred or "auto").strip().lower()
-    # Nếu người dùng chỉ định rõ thiết bị (ví dụ 'cpu' để tiết kiệm VRAM), tôn trọng tuyệt đối.
+    # Nếu người dùng chỉ định rõ thiết bị (vd 'cpu'), tôn trọng tuyệt đối.
     if normalized != "auto":
         return normalized
 
     try:
-        # Import `torch` bên trong hàm để các file chỉ cần hàm phụ trợ không bị lỗi nếu thiếu PyTorch.
+        # Import `torch` trong hàm để tránh lỗi nếu môi trường thiếu PyTorch.
         import torch
 
         if torch.cuda.is_available():
             return "cuda"
-        # Kiểm tra thêm `getattr` vì một số bản PyTorch build tối giản không có thuộc tính `backends.mps`.
-        if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+        # Dùng `getattr` vì bản PyTorch tối giản có thể thiếu `backends.mps`.
+        if (
+            getattr(torch.backends, "mps", None)
+            and torch.backends.mps.is_available()
+        ):
             return "mps"
     except Exception:
-        # Mọi lỗi phát hiện GPU (driver cũ, thiếu thư viện...) đều lùi an toàn về CPU.
+        # Mọi lỗi phát hiện GPU (driver cũ, thiếu thư viện...) đều về CPU.
         pass
     return "cpu"
 
 
 def build_resource_embedding_text(record: Mapping[str, Any]) -> str:
-    """Ghép siêu dữ liệu tài liệu thành đoạn mô tả giàu ngữ nghĩa để lập chỉ mục vector.
+    """Ghép siêu dữ liệu tài liệu thành đoạn mô tả giàu ngữ nghĩa để nhúng.
 
-    Không chỉ nhúng mỗi `title`, hàm ghép cả tên nhà cung cấp, mã chuẩn KB, khóa nhóm feature,
-    từ khóa song ngữ Việt–Anh và ghi chú liên quan để tìm kiếm ngữ nghĩa khớp tốt hơn với JD.
+    Không chỉ nhúng mỗi `title`, hàm ghép cả nhà cung cấp, mã chuẩn KB,
+    feature keys, vai trò đích, từ khóa Việt-Anh và tóm tắt nội dung thật.
 
-    Ví dụ bản ghi `FW_NESTJS` sẽ tạo thành văn bản nhiều dòng:
-    `Title: NestJS Official Documentation\\nProvider: NestJS\\nCanonical codes: FW_NESTJS\\n...`
+    Ví dụ bản ghi `FW_NESTJS` sẽ tạo văn bản nhiều dòng:
+    `Title: NestJS Official Documentation\\nProvider: NestJS\\n...`
     """
     title = str(record.get("title") or "").strip()
-    # Hỗ trợ cả hai quy ước khóa snake_case (trong JSON) và camelCase (khi nhận từ payload API).
-    provider = str(record.get("provider_name") or record.get("providerName") or "").strip()
+    # Hỗ trợ cả hai quy ước snake_case (JSON) và camelCase (payload API).
+    provider = str(
+        record.get("provider_name") or record.get("providerName") or ""
+    ).strip()
     relevance = str(
         record.get("relevance_note") or record.get("relevanceNote") or ""
     ).strip()
-    # Lọc bỏ chuỗi rỗng ở các trường danh sách để không tạo ra dòng nhãn thừa kiểu 'Keywords: '.
+    # Lọc bỏ chuỗi rỗng ở các trường danh sách tránh sinh dòng nhãn thừa.
     canonical_codes = [
         str(code).strip()
         for code in (record.get("canonical_codes") or [])
@@ -89,42 +105,64 @@ def build_resource_embedding_text(record: Mapping[str, Any]) -> str:
         for key in (record.get("feature_keys") or [])
         if str(key).strip()
     ]
+    target_roles = [
+        str(role).strip().upper()
+        for role in (record.get("target_roles") or [])
+        if str(role).strip()
+    ]
     keywords = [
         str(kw).strip()
         for kw in (record.get("keywords") or [])
         if str(kw).strip()
     ]
+    # Bổ sung metadata làm giàu (`level`, `resource_type`, `language`,
+    # `content_summary`) để vector phản ánh cả mục lục trang tài liệu thật.
+    level = str(record.get("level") or "").strip()
+    resource_type = str(record.get("resource_type") or "").strip()
+    language = str(record.get("language") or "").strip()
+    content_summary = str(record.get("content_summary") or "").strip()
 
+    codes_str = ", ".join(canonical_codes)
+    keys_str = ", ".join(feature_keys)
+    roles_str = ", ".join(target_roles)
+    keywords_str = ", ".join(keywords)
     parts = [
         f"Title: {title}" if title else "",
         f"Provider: {provider}" if provider else "",
-        f"Canonical codes: {', '.join(canonical_codes)}" if canonical_codes else "",
-        f"Feature keys: {', '.join(feature_keys)}" if feature_keys else "",
-        f"Keywords: {', '.join(keywords)}" if keywords else "",
+        f"Type: {resource_type}" if resource_type else "",
+        f"Level: {level}" if level else "",
+        f"Language: {language}" if language else "",
+        f"Canonical codes: {codes_str}" if canonical_codes else "",
+        f"Feature keys: {keys_str}" if feature_keys else "",
+        f"Target roles: {roles_str}" if target_roles else "",
+        f"Keywords: {keywords_str}" if keywords else "",
         f"Note: {relevance}" if relevance else "",
+        f"Summary: {content_summary}" if content_summary else "",
     ]
-    # Chỉ nối các dòng có nội dung thật để vector không bị nhiễu bởi dòng trống.
+    # Chỉ nối các dòng có nội dung thật để vector không bị nhiễu dòng trống.
     return "\n".join(part for part in parts if part)
 
 
 class SentenceTransformerEmbedder:
-    """Wrapper dùng SentenceTransformer (tự thêm prefix `query:`/`passage:` với họ E5).
+    """Wrapper SentenceTransformer (tự gắn prefix `query:`/`passage:` họ E5).
 
-    Mô hình chỉ được tải vào RAM/VRAM khi có lệnh nhúng đầu tiên (lazy-load) nhằm giữ cho
-    quá trình import module nhanh và không làm nặng unit test khi chưa cần suy luận thật.
+    Mô hình chỉ tải vào RAM/VRAM ở lần nhúng đầu (lazy-load) để việc import
+    module nhanh và không làm nặng unit test khi chưa cần suy luận thật.
     """
 
     def __init__(
+        # Tên model trên Hugging Face dùng mặc định nếu không cấu hình.
         self,
         model_name: str = "intfloat/multilingual-e5-small",
+        # Thiết bị chạy ('auto', 'cuda', 'mps' hoặc 'cpu').
         device: str = "auto",
     ) -> None:
         self._model_name = model_name
-        # Chốt sẵn thiết bị đích ngay lúc khởi tạo để `/health` báo được trước hoặc sau khi load.
+        # Chốt thiết bị ngay lúc khởi tạo để `/health` báo được cả khi chưa nạp.
         self._device = resolve_torch_device(device)
-        # Lưu tham chiếu mô hình đã nạp; giữ `None` tới khi `_ensure_loaded()` được gọi lần đầu.
+        # Tham chiếu model đã nạp; giữ `None` cho tới lần gọi đầu tiên.
         self._model: Any = None
-        # Bộ nhớ đệm số chiều vector để không phải dò lại mỗi lần tạo collection Qdrant.
+        # Đệm số chiều vector để không dò lại mỗi lần tạo collection Qdrant.
         self._dimension: int | None = None
 
     @property
@@ -141,8 +179,8 @@ class SentenceTransformerEmbedder:
     def dimension(self) -> int:
         """Trả kích thước vector của mô hình sau khi nạp.
 
-        Một số model tùy biến trả về `None` từ `get_sentence_embedding_dimension()`;
-        khi đó hàm tự mã hóa một chuỗi ngắn để đo chính xác độ dài vector đầu ra.
+        Một số model trả `None` từ `get_sentence_embedding_dimension()`; khi đó
+        hàm tự mã hóa một chuỗi ngắn để đo chính xác độ dài vector đầu ra.
         """
         model = self._ensure_loaded()
         if self._dimension is None:
@@ -153,42 +191,52 @@ class SentenceTransformerEmbedder:
         return self._dimension
 
     def _uses_e5_prefix(self) -> bool:
-        """Kiểm tra model có thuộc họ E5 cần tiền tố 'query:' và 'passage:' hay không.
+        """Kiểm tra model có thuộc họ E5 cần tiền tố 'query:'/'passage:'.
 
-        Các mô hình họ `intfloat/*e5*` được huấn luyện bất đối xứng: thiếu hai tiền tố này
-        sẽ làm tụt chất lượng độ tương đồng COSINE đáng kể.
+        Họ `intfloat/*e5*` được huấn luyện bất đối xứng: thiếu tiền tố sẽ làm
+        tụt độ chính xác COSINE đáng kể.
         """
         lowered = self._model_name.lower()
         return "e5" in lowered
 
     def _ensure_loaded(self) -> Any:
-        """Nạp lazy mô hình SentenceTransformer một lần duy nhất trong vòng đời tiến trình."""
+        """Nạp lazy SentenceTransformer một lần duy nhất trong tiến trình."""
         if self._model is None:
             from sentence_transformers import SentenceTransformer
 
-            self._model = SentenceTransformer(self._model_name, device=self._device)
+            # Tải trọng số từ Hugging Face (nếu chưa cache) và đưa lên thiết bị.
+            self._model = SentenceTransformer(
+                # Tên hoặc đường dẫn cục bộ tới mô hình embedding.
+                self._model_name,
+                # Đưa model lên GPU ('cuda'/'mps') hoặc 'cpu'.
+                device=self._device,
+            )
         return self._model
 
     def embed_query(self, text: str) -> list[float]:
         """Sinh vector chuẩn hóa L2 cho câu truy vấn tìm tài liệu.
 
-        Bật `normalize_embeddings=True` để tích vô hướng khớp chuẩn độ đo COSINE trên Qdrant.
+        Bật `normalize_embeddings=True` để tích vô hướng khớp độ đo COSINE.
         """
         model = self._ensure_loaded()
         cleaned = (text or "").strip()
-        # Ví dụ với `multilingual-e5-small`: 'NestJS | FW_NESTJS' -> 'query: NestJS | FW_NESTJS'.
+        # Ví dụ E5: 'NestJS | FW_NESTJS' -> 'query: NestJS | FW_NESTJS'.
         formatted = f"query: {cleaned}" if self._uses_e5_prefix() else cleaned
+        # Biến chuỗi truy vấn thành mảng số thực để gửi sang Qdrant so khớp.
         vector = model.encode(
+            # Chuỗi truy vấn đã gắn tiền tố `query:` (nếu là họ E5).
             formatted,
+            # Chuẩn hóa độ dài vector về 1 (L2) để tính COSINE chính xác.
             normalize_embeddings=True,
+            # Tắt thanh tiến trình vì chỉ mã hóa 1 câu rất nhanh.
             show_progress_bar=False,
         )
-        # Ép từng phần tử về `float` thuần Python để Pydantic/QdrantClient serialize JSON an toàn.
+        # Ép từng phần tử về `float` thuần Python để serialize JSON an toàn.
         return [float(x) for x in vector.tolist()]
 
     def embed_passages(self, texts: Sequence[str]) -> list[list[float]]:
-        """Sinh vector chuẩn hóa L2 hàng loạt cho danh sách đoạn mô tả tài liệu."""
-        # Trả danh sách rỗng sớm để không gọi `model.encode([])` dễ gây lỗi ở một số bản thư viện.
+        """Sinh vector chuẩn hóa L2 hàng loạt cho danh sách tài liệu."""
+        # Trả rỗng sớm để tránh gọi `model.encode([])` dễ lỗi ở một số bản.
         if not texts:
             return []
         model = self._ensure_loaded()
@@ -196,9 +244,13 @@ class SentenceTransformerEmbedder:
             f"passage: {t.strip()}" if self._uses_e5_prefix() else t.strip()
             for t in texts
         ]
+        # Mã hóa đồng loạt danh sách mô tả tài liệu thành ma trận vector.
         vectors = model.encode(
+            # Danh sách văn bản đã gắn tiền tố `passage:` (nếu là họ E5).
             formatted,
+            # Chuẩn hóa L2 đồng bộ với vector truy vấn ở `embed_query`.
             normalize_embeddings=True,
+            # Không in thanh tiến trình làm rối log uvicorn.
             show_progress_bar=False,
         )
         return [[float(val) for val in row] for row in vectors.tolist()]

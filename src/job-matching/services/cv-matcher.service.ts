@@ -18,6 +18,8 @@ import {
 } from '../domain/prompt-builder';
 import {
   buildOverallExplanationVi,
+  getLowSignalExcludeReason,
+  NON_SCORABLE_ROLES,
   scoreConfirmedAssessments,
 } from '../domain/scorer';
 import type {
@@ -50,14 +52,23 @@ const ALIGNMENT_PRIORITY: Record<AlignmentStatus, number> = {
   unknown: 0,
 };
 
-// Thứ tự ưu tiên chọn tiêu đề công việc / tên công ty từ facts bóc tách của JD.
-const ALLOWED_FULFILLMENT_NUMBERS = new Set<number>([0, 0.25, 0.5, 1]);
+// Công thức 2.0.0 chỉ chấp nhận 2 mức nhị phân: 0 (Chưa đạt) và 1 (Đạt).
+const ALLOWED_FULFILLMENT_NUMBERS = new Set<number>([0, 1]);
 
 // Hạn mức max_tokens riêng cho bước bóc tách JD dài nhằm tránh bị cắt JSON giữa chừng (finish_reason = 'length').
 const JD_EXTRACTION_MAX_TOKENS = 16_384;
 
-// Các nhóm kỹ năng/chứng chỉ định danh thực thể chặt: mức 0.25 bắt buộc quote chứa đúng tên công nghệ/alias chuẩn.
-const STRICT_ENTITY_025_FEATURES = new Set<string>([
+// Các thang điểm GPA hợp lệ dùng để quy đổi tỷ lệ tuyến tính (thang 4 / thang 10 / thang 100).
+const ALLOWED_GPA_SCALES = new Set<number>([4, 10, 100]);
+
+// Sai số dung sai nhỏ khi so sánh nhân chéo số thực GPA để tránh lệch biểu diễn nhị phân (0.1 + 0.2).
+const GPA_COMPARE_EPSILON = 1e-9;
+
+// Các nhóm yêu cầu kỹ năng/kinh nghiệm/dự án bắt buộc có bằng chứng thực hành (quy tắc Chặt: Skills/Header không tính Đạt).
+const PRACTICAL_EVIDENCE_PREFIXES = ['skills.', 'experience.', 'projects.'] as const;
+
+// Các nhóm kỹ năng/chứng chỉ định danh thực thể chặt: khi chấm Đạt (1) bắt buộc quote chứa đúng tên công nghệ/alias chuẩn.
+const STRICT_ENTITY_FEATURES = new Set<string>([
   'skills.programming_languages',
   'skills.frameworks',
   'skills.databases',
@@ -152,7 +163,7 @@ export interface ParallelExtractionResult {
   alignment: AlignmentEvaluationOutput;
 }
 
-// Kết quả đối chiếu bằng chứng và chấm điểm chính thức trên máy chủ (`BigInt` + trần 79%).
+// Kết quả đối chiếu bằng chứng và chấm điểm chính thức trên máy chủ (`BigInt`, nhị phân Đạt/Chưa đạt).
 export interface MatchAndScoreResult {
   scoreResult: ScoreComputationResult;
   overallExplanation: string;
@@ -164,10 +175,10 @@ export interface MatchAndScoreResult {
 /**
  * Dịch vụ điều phối AI bóc tách CV/JD và đối chiếu bằng chứng từng tiêu chí (JM-F02, JM-F03).
  *
- * Bảo đảm các nguyên tắc bất biến:
- * - LLM chỉ bóc tách thông tin, đề xuất mức đáp ứng `{0, 0.25, 0.5, 1}` và trích dẫn nguyên văn.
- * - Mọi trích dẫn > 0% phải vượt qua hậu kiểm `verifyQuoteInSource` trên văn bản CV gốc.
- * - Máy chủ tự tính điểm bằng phân số chính xác `BigInt` (`scoreConfirmedAssessments`) và áp trần 79% (`BR-JM-05`).
+ * Bảo đảm các nguyên tắc bất biến (công thức 2.0.0 — cập nhật 18/12/2026):
+ * - LLM chỉ bóc tách thông tin, đề xuất mức đáp ứng nhị phân `{0, 1}` và trích dẫn nguyên văn.
+ * - Mọi trích dẫn Đạt (`1`) phải vượt qua hậu kiểm `verifyQuoteInSource` và quy tắc Chặt (không tự tính Đạt nếu chỉ liệt kê ở Skills/Header).
+ * - Máy chủ tự tính điểm bằng phân số chính xác `BigInt` (`scoreConfirmedAssessments`) theo tỷ lệ Đạt / Tổng (đồng trọng số, không trần 79%).
  */
 @Injectable()
 export class CvMatcherService {
@@ -417,8 +428,31 @@ export class CvMatcherService {
 
     for (const req of confirmedRequirements) {
       const llmItem = llmByUnitId.get(req.id);
-      const outcome = this.evaluateRequirementOutcome(req, llmItem, cvText);
+      const outcome = this.evaluateRequirementOutcome(
+        req,
+        llmItem,
+        cvText,
+        cvProfile,
+      );
       requirementOutcomes.push(outcome);
+
+      // Khi /retry phiên cũ còn lưu work.* hoặc tiêu chí ngoài trọng tâm, bỏ qua khỏi công thức để tránh lỗi InvalidAssessmentError.
+      const isNonScorableLegacyReq =
+        req.conditions.length > 0 &&
+        req.conditions.every(
+          (cond) =>
+            NON_SCORABLE_ROLES.has(this.kbLoader.getScoringRole(cond.featureKey)) ||
+            Boolean(
+              getLowSignalExcludeReason({
+                featureKey: cond.featureKey,
+                canonicalId: cond.canonicalCode,
+                label: cond.conditionLabel || req.displayLabel,
+              }),
+            ),
+        );
+      if (isNonScorableLegacyReq) {
+        continue;
+      }
 
       assessments.push({
         id: req.id,
@@ -446,7 +480,7 @@ export class CvMatcherService {
       scoreResult,
       overallExplanation,
       confirmedInputHash,
-      scoringVersion: '1.0.0',
+      scoringVersion: '2.0.0',
       requirementOutcomes,
     };
   }
@@ -458,6 +492,7 @@ export class CvMatcherService {
     return units.map((unit, idx) => ({
       category: unit.category,
       displayLabel: unit.displayLabel,
+      requirementDescription: unit.requirementDescription ?? null,
       logicOperator: unit.dbLogicOperator,
       importance: unit.importance,
       jdSection: unit.jdSection,
@@ -483,18 +518,31 @@ export class CvMatcherService {
     }));
   }
 
-  // Hậu kiểm mức đáp ứng và trích dẫn CV cho từng yêu cầu đã xác nhận; hạ về 0 nếu thiếu quote thật trong CV.
+  // Hậu kiểm mức đáp ứng và trích dẫn CV cho từng yêu cầu đã xác nhận; hạ về 0 nếu thiếu quote thật trong CV
+  // và tự động quy đổi GPA khác thang đo (4 / 10 / 100) ở tầng xác định để tránh đánh oan.
   private evaluateRequirementOutcome(
     req: MatchingRequirementDto,
     llmItem: Record<string, unknown> | undefined,
     cvText: string,
+    cvProfile: CvProfile | null = null,
   ): RequirementMatchOutcomeInput {
+    // Kiểm tra quy đổi GPA xác định trước khi phụ thuộc hoàn toàn vào đánh giá định tính của LLM.
+    const gpaOverride = this.evaluateDeterministicGpaOutcome(
+      req,
+      llmItem,
+      cvText,
+      cvProfile,
+    );
+    if (gpaOverride) {
+      return gpaOverride;
+    }
+
     if (!llmItem) {
       return {
         requirementId: req.id,
         fulfillment: 0,
         assessmentExplanation:
-          'AI chưa trả kết quả đối chiếu cho tiêu chí này; mặc định 0% để người dùng kiểm tra lại.',
+          'AI chưa trả kết quả đối chiếu cho tiêu chí này; mặc định Chưa đạt để người dùng kiểm tra lại.',
         conditionOutcomes: req.conditions.map((cond) => ({
           conditionId: cond.id,
           fulfillment: 0,
@@ -510,33 +558,57 @@ export class CvMatcherService {
     let cvSection: CvSection = verified
       ? normalizeCvSection(llmItem.cv_section, 'other')
       : 'other';
+    // Giữ lại trích dẫn đối chứng hợp lệ ngay cả khi Chưa đạt (vd: thiếu năm kinh nghiệm, kỹ năng chỉ nằm ở mục Skills).
+    let keepEvidence = Boolean(verified);
 
-    // Bất biến BR-JM-04: mọi mức đáp ứng > 0 bắt buộc có trích dẫn nguyên văn tồn tại trong văn bản CV gốc.
-    if (safeFulfillment > 0 && !verified) {
+    // Bất biến kiểm chứng: mọi mức Đạt (1) bắt buộc có trích dẫn nguyên văn hợp lệ và vượt qua hậu kiểm quy tắc Chặt.
+    if (safeFulfillment === 1 && !verified) {
       safeFulfillment = 0;
+      keepEvidence = false;
       reason = reason
-        ? `${reason} (Hệ thống hạ về 0% vì thiếu trích dẫn nguyên văn hợp lệ trong CV.)`
-        : 'Chưa có trích dẫn nguyên văn hợp lệ từ CV để chứng minh mức đáp ứng > 0%.';
-    } else if (safeFulfillment === 0.25 && verified) {
-      // Hậu kiểm riêng cho mức 0.25: chặn dùng tên riêng ở header, lý do tự phủ nhận hoặc kỹ năng khác tên.
-      const invalid025Reason = this.detectUnrelated025Evidence(
+        ? `${reason} (Hệ thống đánh dấu Chưa đạt vì thiếu trích dẫn nguyên văn hợp lệ trong CV.)`
+        : 'Chưa có trích dẫn nguyên văn hợp lệ từ CV để xác nhận Đạt.';
+    } else if (verified) {
+      // Lọc bỏ các trích dẫn sai thực thể, lấy tên ở header, hoặc bị lý do tự phủ nhận là hoàn toàn không có.
+      const unrelatedReason = this.detectUnrelatedQuoteEvidence(
         req,
         verified.quote,
         cvSection,
         reason,
       );
-      if (invalid025Reason) {
+      if (unrelatedReason) {
+        keepEvidence = false;
+        if (safeFulfillment === 1) {
+          safeFulfillment = 0;
+          cvSection = 'other';
+          reason = reason
+            ? `${reason} (Hệ thống đánh dấu Chưa đạt vì ${unrelatedReason}.)`
+            : `Chưa đủ bằng chứng Đạt trong CV (${unrelatedReason}).`;
+        }
+      } else if (
+        safeFulfillment === 1 &&
+        this.isSkillsListOnlyForPracticalReq(
+          req,
+          cvSection,
+          llmItem.evidence_type,
+        )
+      ) {
+        // Quy tắc Chặt: hạ về Chưa đạt nhưng vẫn giữ nguyên cvSection/quote thật (ví dụ mục Skills) để hiển thị đối chứng.
         safeFulfillment = 0;
-        cvSection = 'other';
+        keepEvidence = true;
+        const listOnlyReason =
+          'kỹ năng chỉ mới liệt kê ở mục Skills/Header, chưa có bằng chứng thực hành trong dự án hoặc kinh nghiệm';
         reason = reason
-          ? `${reason} (Hệ thống hạ về 0% vì ${invalid025Reason}.)`
-          : `Chưa có bằng chứng hợp lệ trong CV (${invalid025Reason}).`;
+          ? `${reason} (Hệ thống đánh dấu Chưa đạt vì ${listOnlyReason}.)`
+          : `Chưa đủ bằng chứng Đạt trong CV (${listOnlyReason}).`;
       }
-    } else if (!reason) {
+    }
+
+    if (!reason) {
       reason =
-        safeFulfillment > 0
-          ? 'Đã tìm thấy bằng chứng phù hợp trong nội dung CV.'
-          : 'Chưa tìm thấy bằng chứng đáp ứng tiêu chí này trong CV.';
+        safeFulfillment === 1
+          ? 'Đã tìm thấy bằng chứng thực tế phù hợp trong nội dung CV.'
+          : 'Chưa tìm thấy bằng chứng thực hành hoặc đáp ứng ngưỡng trong CV.';
     }
 
     const primaryFeatureKey = req.conditions[0]?.featureKey ?? 'other';
@@ -544,11 +616,10 @@ export class CvMatcherService {
       llmItem.evidence_type,
       cvSection,
       primaryFeatureKey,
-      safeFulfillment,
     );
 
     const evidenceList =
-      safeFulfillment > 0 && verified
+      keepEvidence && verified
         ? [
             {
               cvSection,
@@ -570,12 +641,21 @@ export class CvMatcherService {
       });
     } else if (req.conditions.length > 1) {
       if (safeFulfillment === 0) {
-        // Khi cả nhóm OR/EXAMPLE không đạt nhánh nào, đặt toàn bộ điều kiện nhánh về 0.
+        // Khi cả nhóm OR/EXAMPLE chưa đạt, vẫn gắn bằng chứng đối chứng (nếu có) vào nhánh gần nhất để UI đối chiếu cạnh JD.
+        const attachedCondId =
+          evidenceList.length > 0
+            ? this.selectBestBranchCondition(
+                req.conditions,
+                llmItem,
+                verified?.quote ?? '',
+                reason,
+              ).id
+            : null;
         for (const cond of req.conditions) {
           conditionOutcomes.push({
             conditionId: cond.id,
             fulfillment: 0,
-            evidences: [],
+            evidences: cond.id === attachedCondId ? evidenceList : [],
           });
         }
       } else {
@@ -668,9 +748,34 @@ export class CvMatcherService {
     return [];
   }
 
-  // Kiểm tra các trường hợp LLM chấm nhầm 0.25 với trích dẫn vô nghĩa (tên riêng ở header),
-  // lý do tự phủ nhận hoàn toàn bằng chứng, hoặc đánh đồng công nghệ/ngoại ngữ không có trong quote.
-  private detectUnrelated025Evidence(
+  // Kiểm tra riêng nhóm yêu cầu cần thực hành nhưng bằng chứng chỉ mới liệt kê ở mục Skills/Header (không loại bỏ quote để còn đối chứng).
+  private isSkillsListOnlyForPracticalReq(
+    req: MatchingRequirementDto,
+    cvSection: CvSection,
+    rawEvidenceType: unknown,
+  ): boolean {
+    // Quy tắc Chặt (quyết định 18/12/2026): kỹ năng/kinh nghiệm/dự án chỉ liệt kê tên ở Skills/Header chưa tính Đạt.
+    // Không áp dụng cho evidence.* (link GitHub ở header), languages.*, education.* hay certifications.*.
+    const requiresPracticalEvidence =
+      req.conditions.length > 0 &&
+      req.conditions.every((cond) =>
+        PRACTICAL_EVIDENCE_PREFIXES.some((prefix) =>
+          cond.featureKey.startsWith(prefix),
+        ),
+      );
+    const rawEvStr =
+      typeof rawEvidenceType === 'string' ? rawEvidenceType.trim() : '';
+    const isListOnlyEvidence =
+      cvSection === 'skills' ||
+      cvSection === 'header' ||
+      rawEvStr === 'skills_list_only' ||
+      rawEvStr === 'keyword_only';
+    return requiresPracticalEvidence && isListOnlyEvidence;
+  }
+
+  // Hậu kiểm trích dẫn không liên quan/sai thực thể (dùng cho cả Đạt lẫn Chưa đạt để không giữ nhầm quote lạc đề):
+  // chặn tên riêng ở header, lý do tự phủ nhận hoàn toàn không có thông tin, và lệch công nghệ/ngoại ngữ.
+  private detectUnrelatedQuoteEvidence(
     req: MatchingRequirementDto,
     quote: string,
     cvSection: CvSection,
@@ -684,7 +789,7 @@ export class CvMatcherService {
       return 'trích dẫn ở header chỉ là tên ứng viên, không phải bằng chứng kỹ năng/ngoại ngữ';
     }
 
-    // 2. Chặn khi lý do tự khẳng định chưa nêu kỹ năng/bằng chứng nhưng vẫn ép điểm 0.25.
+    // 2. Chặn khi lý do tự khẳng định chưa nêu kỹ năng/bằng chứng nhưng vẫn gắn quote không phù hợp.
     if (
       /^(?:(?:cv|ứng viên|hồ sơ)\s+)?(?:hoàn toàn\s+)?không\s+(?:có bằng chứng|nêu(?:\s+(?:trình độ|rõ|thông tin))?|đề cập|nhắc đến)\b/i.test(
         normReason,
@@ -751,10 +856,10 @@ export class CvMatcherService {
       return null;
     }
 
-    // 4. Kiểm tra nhóm kỹ năng/chứng chỉ thực thể chặt: quote 0.25 phải chứa đúng tên công nghệ/alias của ít nhất một nhánh.
+    // 4. Kiểm tra nhóm kỹ năng/chứng chỉ thực thể chặt: quote phải chứa đúng tên công nghệ/alias của ít nhất một nhánh.
     const allStrictEntityConds =
       req.conditions.length > 0 &&
-      req.conditions.every((c) => STRICT_ENTITY_025_FEATURES.has(c.featureKey));
+      req.conditions.every((c) => STRICT_ENTITY_FEATURES.has(c.featureKey));
     if (allStrictEntityConds) {
       let checkedAnyTerm = false;
 
@@ -928,7 +1033,351 @@ export class CvMatcherService {
     return bestCond;
   }
 
-  // Ép giá trị fulfillment từ LLM về đúng 4 mức hợp lệ {0, 0.25, 0.5, 1}, chặn boolean và số ngoài tập chuẩn.
+  // Đọc cặp (điểm số, thang điểm) GPA từ một chuỗi văn bản có chứa phân số `/4`, `/10`, `/100` hoặc nhãn `GPA`/`CPA`.
+  private parseGpaScoreAndScale(
+    text: string | null | undefined,
+  ): { score: number; scale: number } | null {
+    if (typeof text !== 'string') {
+      return null;
+    }
+    const cleaned = text.trim();
+    if (!cleaned) {
+      return null;
+    }
+
+    // 1. Ưu tiên mẫu có thang điểm tường minh (`/4`, `/10`, `/100`, tránh khớp nhầm ngày tháng kiểu `05/10/2024`).
+    const explicitScaleRegex =
+      /(\d+(?:[.,]\d+)?)\s*\/\s*(4(?:\.0+)?|10(?:\.0+)?|100(?:\.0+)?)(?![\d/])/g;
+    for (const match of cleaned.matchAll(explicitScaleRegex)) {
+      const score = Number(match[1].replace(',', '.'));
+      const scale = Math.round(Number(match[2]));
+      if (
+        Number.isFinite(score) &&
+        ALLOWED_GPA_SCALES.has(scale) &&
+        score > 0 &&
+        score <= scale
+      ) {
+        return { score, scale };
+      }
+    }
+
+    // 2. Fallback khi chuỗi nêu rõ từ khóa GPA/CPA nhưng không ghi mẫu số (ví dụ "GPA >= 3.0").
+    const implicitMatch = cleaned.match(
+      /(?:\bgpa\b|\bcpa\b)[^\d\n]{0,20}?(\d+(?:[.,]\d+)?)/i,
+    );
+    if (implicitMatch) {
+      const score = Number(implicitMatch[1].replace(',', '.'));
+      if (!Number.isFinite(score) || score <= 0 || score > 100) {
+        return null;
+      }
+      const inferredScale = score <= 4 ? 4 : score <= 10 ? 10 : 100;
+      return { score, scale: inferredScale };
+    }
+
+    return null;
+  }
+
+  // Trích xuất và xác minh nguyên văn thông tin GPA từ `cvProfile.gpa` hoặc văn bản CV gốc `cvText`.
+  private resolveVerifiedCvGpa(
+    cvProfile: CvProfile | null,
+    llmQuote: unknown,
+    cvText: string,
+  ): {
+    score: number;
+    scale: number;
+    quote: string;
+    spanStart: number;
+    spanEnd: number;
+  } | null {
+    // 1. Ưu tiên đọc từ `cvProfile.gpa` đã được bóc tách cấu trúc nếu trích dẫn khớp nguyên văn trong CV.
+    if (cvProfile?.gpa) {
+      const { score, scale, quote } = cvProfile.gpa;
+      const resolvedScale =
+        scale !== null && scale !== undefined
+          ? Math.round(scale)
+          : score <= 4
+            ? 4
+            : score <= 10
+              ? 10
+              : score <= 100
+                ? 100
+                : 0;
+      const verified = verifyQuoteInSource(cvText, quote);
+      if (
+        verified &&
+        Number.isFinite(score) &&
+        ALLOWED_GPA_SCALES.has(resolvedScale) &&
+        score > 0 &&
+        score <= resolvedScale
+      ) {
+        return {
+          score,
+          scale: resolvedScale,
+          quote: verified.quote,
+          spanStart: verified.spanStart,
+          spanEnd: verified.spanEnd,
+        };
+      }
+    }
+
+    // 2. Fallback từ trích dẫn `llmItem.cv_quote` (trường hợp `/retry` hoặc test truyền `cvProfile = null`).
+    const verifiedLlmQuote = verifyQuoteInSource(cvText, llmQuote);
+    if (verifiedLlmQuote) {
+      const parsedFromLlm = this.parseGpaScoreAndScale(verifiedLlmQuote.quote);
+      if (parsedFromLlm) {
+        return {
+          ...parsedFromLlm,
+          quote: verifiedLlmQuote.quote,
+          spanStart: verifiedLlmQuote.spanStart,
+          spanEnd: verifiedLlmQuote.spanEnd,
+        };
+      }
+    }
+
+    // 3. Fallback cuối: quét từng dòng chứa `GPA`/`CPA` trong văn bản CV gốc để không bỏ sót bằng chứng thật.
+    for (const rawLine of cvText.split(/\r?\n/)) {
+      if (!/\b(?:gpa|cpa)\b/i.test(rawLine)) {
+        continue;
+      }
+      const parsedLine = this.parseGpaScoreAndScale(rawLine);
+      if (!parsedLine) {
+        continue;
+      }
+      const verifiedLine = verifyQuoteInSource(cvText, rawLine.trim());
+      if (verifiedLine) {
+        return {
+          ...parsedLine,
+          quote: verifiedLine.quote,
+          spanStart: verifiedLine.spanStart,
+          spanEnd: verifiedLine.spanEnd,
+        };
+      }
+    }
+
+    return null;
+  }
+
+  // Định dạng điểm GPA sau quy đổi tối đa 2 chữ số thập phân (vd 3.756 -> "3.76", 3.0 -> "3").
+  private formatGpaNumber(value: number): string {
+    return Number(value.toFixed(2)).toString();
+  }
+
+  // Tạo câu giải thích tiếng Việt kèm kết quả Đạt/Chưa đạt xác định khi so sánh GPA (có hỗ trợ quy đổi 4 / 10 / 100).
+  private evaluateSingleGpaCondition(
+    cond: RequirementConditionDto,
+    req: MatchingRequirementDto,
+    cvGpa: {
+      score: number;
+      scale: number;
+      quote: string;
+      spanStart: number;
+      spanEnd: number;
+    },
+  ): { isMet: boolean; explanation: string } | null {
+    const candidates = [
+      cond.targetValueText,
+      cond.conditionLabel,
+      req.displayLabel,
+      req.jdQuote,
+    ];
+    let jdGpa: { score: number; scale: number } | null = null;
+    for (const text of candidates) {
+      jdGpa = this.parseGpaScoreAndScale(text);
+      if (jdGpa) {
+        break;
+      }
+    }
+    if (!jdGpa) {
+      return null;
+    }
+
+    // So sánh nhân chéo tránh sai số dấu phẩy động: (cvScore / cvScale) >= (jdScore / jdScale).
+    const isMet =
+      cvGpa.score * jdGpa.scale + GPA_COMPARE_EPSILON >=
+      jdGpa.score * cvGpa.scale;
+    const cvScoreStr = this.formatGpaNumber(cvGpa.score);
+    const jdScoreStr = this.formatGpaNumber(jdGpa.score);
+
+    const explanation =
+      cvGpa.scale !== jdGpa.scale
+        ? `GPA ${cvScoreStr}/${cvGpa.scale} (quy đổi tương đương ${this.formatGpaNumber((cvGpa.score / cvGpa.scale) * jdGpa.scale)}/${jdGpa.scale}) ${isMet ? 'đạt' : 'chưa đạt'} ngưỡng yêu cầu ${jdScoreStr}/${jdGpa.scale}.`
+        : `GPA ${cvScoreStr}/${cvGpa.scale} ${isMet ? 'đạt' : 'chưa đạt'} ngưỡng yêu cầu ${jdScoreStr}/${jdGpa.scale}.`;
+
+    return { isMet, explanation };
+  }
+
+  // Đối chiếu GPA xác định cho yêu cầu `education.gpa` (bao gồm cả nhóm thuần GPA lẫn nhánh GPA trong nhóm OR).
+  private evaluateDeterministicGpaOutcome(
+    req: MatchingRequirementDto,
+    llmItem: Record<string, unknown> | undefined,
+    cvText: string,
+    cvProfile: CvProfile | null,
+  ): RequirementMatchOutcomeInput | null {
+    const gpaConds = req.conditions.filter(
+      (cond) => cond.featureKey === 'education.gpa',
+    );
+    if (gpaConds.length === 0) {
+      return null;
+    }
+
+    const cvGpa = this.resolveVerifiedCvGpa(
+      cvProfile,
+      llmItem?.cv_quote,
+      cvText,
+    );
+    if (!cvGpa) {
+      return null;
+    }
+
+    const isPureGpaReq = gpaConds.length === req.conditions.length;
+    if (isPureGpaReq) {
+      const evaluated = req.conditions
+        .map((cond) => ({
+          cond,
+          evalRes: this.evaluateSingleGpaCondition(cond, req, cvGpa),
+        }))
+        .filter(
+          (
+            item,
+          ): item is {
+            cond: RequirementConditionDto;
+            evalRes: { isMet: boolean; explanation: string };
+          } => item.evalRes !== null,
+        );
+      if (evaluated.length === 0) {
+        return null;
+      }
+
+      // Với nhóm OR chỉ cần 1 điều kiện GPA đạt; với SINGLE/AND cần mọi điều kiện GPA đạt.
+      const isMet =
+        req.logicOperator === 'OR'
+          ? evaluated.some((e) => e.evalRes.isMet)
+          : evaluated.length === req.conditions.length &&
+            evaluated.every((e) => e.evalRes.isMet);
+
+      const evidenceItem = {
+        cvSection: 'education' as CvSection,
+        evidenceType: 'formal_credential' as EvidenceType,
+        cvQuote: cvGpa.quote,
+        spanStart: cvGpa.spanStart,
+        spanEnd: cvGpa.spanEnd,
+      };
+      const evalByCondId = new Map(
+        evaluated.map((e) => [e.cond.id, e.evalRes]),
+      );
+      const winningCond =
+        evaluated.find((e) => e.evalRes.isMet) ?? evaluated[0];
+
+      if (req.conditions.length === 1) {
+        return {
+          requirementId: req.id,
+          fulfillment: isMet ? 1 : 0,
+          assessmentExplanation: winningCond.evalRes.explanation,
+          conditionOutcomes: [
+            {
+              conditionId: req.conditions[0].id,
+              fulfillment: isMet ? 1 : 0,
+              // Luôn giữ trích dẫn GPA thật từ CV ngay cả khi dưới ngưỡng để người dùng đối chiếu cạnh yêu cầu JD.
+              evidences: [evidenceItem],
+            },
+          ],
+        };
+      }
+
+      if (req.logicOperator === 'OR') {
+        return {
+          requirementId: req.id,
+          fulfillment: isMet ? 1 : 0,
+          assessmentExplanation: winningCond.evalRes.explanation,
+          conditionOutcomes: req.conditions.map((cond) => {
+            if (!isMet) {
+              return {
+                conditionId: cond.id,
+                fulfillment: 0,
+                evidences: cond.id === winningCond.cond.id ? [evidenceItem] : [],
+              };
+            }
+            if (cond.id === winningCond.cond.id) {
+              return {
+                conditionId: cond.id,
+                fulfillment: 1,
+                evidences: [evidenceItem],
+              };
+            }
+            return { conditionId: cond.id, fulfillment: null, evidences: [] };
+          }),
+        };
+      }
+
+      // Nhóm AND: giữ kết quả từng nhánh con để minh bạch điều kiện nào đạt/chưa đạt, đồng thời gắn ít nhất 1 bằng chứng GPA để đối chứng.
+      const anyAndMet = req.conditions.some(
+        (cond) => evalByCondId.get(cond.id)?.isMet ?? false,
+      );
+      return {
+        requirementId: req.id,
+        fulfillment: isMet ? 1 : 0,
+        assessmentExplanation: evaluated
+          .map((e) => e.evalRes.explanation)
+          .join(' '),
+        conditionOutcomes: req.conditions.map((cond) => {
+          const branchMet = evalByCondId.get(cond.id)?.isMet ?? false;
+          const attachForCompare =
+            !anyAndMet && cond.id === winningCond.cond.id;
+          return {
+            conditionId: cond.id,
+            fulfillment: branchMet ? 1 : 0,
+            evidences: branchMet || attachForCompare ? [evidenceItem] : [],
+          };
+        }),
+      };
+    }
+
+    // Nhóm OR trộn `education.gpa` với tiêu chí khác: chỉ chủ động nâng lên Đạt khi nhánh GPA đạt (không hạ oan nhánh khác).
+    if (req.logicOperator === 'OR') {
+      const llmFulfillment = llmItem
+        ? this.normalizeFulfillmentValue(llmItem.fulfillment)
+        : 0;
+      const hasVerifiedLlmQuote =
+        llmFulfillment === 1 &&
+        Boolean(verifyQuoteInSource(cvText, llmItem?.cv_quote));
+      // Nhóm OR trộn `education.gpa` với tiêu chí khác: chỉ chủ động nâng lên Đạt khi nhánh GPA đạt.
+      // Nếu LLM đã xác minh quote hợp lệ cho nhánh khác (ví dụ đạt bằng thành tích học tập) thì giữ nguyên.
+      if (hasVerifiedLlmQuote) {
+        return null;
+      }
+
+      for (const cond of gpaConds) {
+        const evalRes = this.evaluateSingleGpaCondition(cond, req, cvGpa);
+        if (evalRes?.isMet) {
+          const evidenceItem = {
+            cvSection: 'education' as CvSection,
+            evidenceType: 'formal_credential' as EvidenceType,
+            cvQuote: cvGpa.quote,
+            spanStart: cvGpa.spanStart,
+            spanEnd: cvGpa.spanEnd,
+          };
+          return {
+            requirementId: req.id,
+            fulfillment: 1,
+            assessmentExplanation: evalRes.explanation,
+            conditionOutcomes: req.conditions.map((item) =>
+              item.id === cond.id
+                ? {
+                    conditionId: item.id,
+                    fulfillment: 1,
+                    evidences: [evidenceItem],
+                  }
+                : { conditionId: item.id, fulfillment: null, evidences: [] },
+            ),
+          };
+        }
+      }
+    }
+
+    return null;
+  }
+
+  // Ép giá trị fulfillment từ LLM về đúng 2 mức nhị phân {0, 1}; mọi giá trị khác (kể cả 0.25, 0.5) đều thành 0.
   private normalizeFulfillmentValue(raw: unknown): FulfillmentLevel {
     if (typeof raw === 'boolean' || raw === null || raw === undefined) {
       return 0;
@@ -940,12 +1389,14 @@ export class CvMatcherService {
     return 0;
   }
 
-  // Suy luận loại bằng chứng `cv_evidences.evidence_type` dựa trên đầu ra LLM, phân vùng CV và loại feature.
+  // Suy luận loại bằng chứng `cv_evidences.evidence_type` theo thứ tự ưu tiên:
+  // (1) nhãn tường minh từ LLM; (2) bằng cấp/chứng chỉ (`formal_credential`);
+  // (3) mục `skills`/`header` (`keyword_only`, dùng để chặn chấm Đạt ở quy tắc Chặt);
+  // (4) mặc định `practical_contribution` cho trích dẫn từ dự án/kinh nghiệm thực tế.
   private resolveEvidenceType(
     rawEvidenceType: unknown,
     cvSection: CvSection,
     featureKey: string,
-    fulfillment: FulfillmentLevel,
   ): EvidenceType {
     if (typeof rawEvidenceType === 'string' && rawEvidenceType.trim()) {
       return mapEvidenceTypeToDb(rawEvidenceType.trim());
@@ -959,7 +1410,7 @@ export class CvMatcherService {
     ) {
       return 'formal_credential';
     }
-    if (cvSection === 'skills' || cvSection === 'header' || fulfillment === 0.25) {
+    if (cvSection === 'skills' || cvSection === 'header') {
       return 'keyword_only';
     }
     return 'practical_contribution';

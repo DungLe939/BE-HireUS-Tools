@@ -95,6 +95,10 @@ describe('AdaptiveLearningResourceProvider', () => {
             provider_name: 'Qdrant',
             url: 'https://qdrant.tech/documentation/',
             relevance_note: 'Tài liệu chuẩn về vector database.',
+            level: 'intermediate',
+            resource_type: 'docs',
+            language: 'en',
+            content_summary: 'Vector Search, Payload Filtering & HNSW Indexing',
           },
         ],
       }),
@@ -113,6 +117,8 @@ describe('AdaptiveLearningResourceProvider', () => {
       featureKey: 'skills.databases',
       canonicalCode: 'DB_QDRANT',
       label: 'Qdrant',
+      jdQuote: 'Thiết kế Qdrant vector search và payload filtering',
+      targetRole: 'SPEC_AI_ML',
       limit: 3,
     });
 
@@ -127,13 +133,28 @@ describe('AdaptiveLearningResourceProvider', () => {
       'X-API-Key': 'rag-secret-key-123',
       'ngrok-skip-browser-warning': 'true',
     });
+    // Xác minh body POST gửi sang dịch vụ RAG giữ nguyên khóa camelCase gồm `jdQuote` và `targetRole`.
+    expect(JSON.parse(String(init.body))).toEqual({
+      featureKey: 'skills.databases',
+      canonicalCode: 'DB_QDRANT',
+      label: 'Qdrant',
+      jdQuote: 'Thiết kế Qdrant vector search và payload filtering',
+      targetRole: 'SPEC_AI_ML',
+      limit: 3,
+    });
 
+    // Xác minh provider ánh xạ đầy đủ metadata làm giàu (`level`, `resourceType`, `language`, `contentSummary`)
+    // từ snake_case của FastAPI sang camelCase cho `SkillGapService` đưa vào prompt LLM.
     expect(result).toEqual([
       {
         title: 'Qdrant Vector Database Documentation',
         providerName: 'Qdrant',
         url: 'https://qdrant.tech/documentation/',
         relevanceNote: 'Tài liệu chuẩn về vector database.',
+        level: 'intermediate',
+        resourceType: 'docs',
+        language: 'en',
+        contentSummary: 'Vector Search, Payload Filtering & HNSW Indexing',
       },
     ]);
   });

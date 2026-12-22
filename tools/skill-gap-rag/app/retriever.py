@@ -1,33 +1,44 @@
-"""Luồng truy xuất RAG kết hợp lọc mã chuẩn KB và tìm kiếm ngữ nghĩa cho Skill Gap."""
+"""Luồng truy xuất RAG lọc mã chuẩn KB và tìm ngữ nghĩa cho Skill Gap."""
 
 from __future__ import annotations
 
-# Các thư viện chuẩn phục vụ đọc JSON hạt giống, kiểm tra URL bằng regex và khai báo kiểu
+# Các thư viện chuẩn phục vụ đọc JSON hạt giống, kiểm tra URL và kiểu tĩnh.
+# Đọc tệp dữ liệu tài liệu học tập verified_resources.json.
 import json
+# Nhận đường dẫn tệp dữ liệu dạng đối tượng Path.
 from pathlib import Path
+# Kiểm tra định dạng URL hợp lệ trước khi trả về cho NestJS lưu DB.
 import re
+# Kiểu tĩnh giúp tách giao diện kho vector khỏi Qdrant thật.
 from typing import Any, Mapping, Protocol, Sequence
 
-# Giao diện trừu tượng của bộ sinh vector embedding (dùng chung cho cả model thật và fake embedder trong test)
+# Giao diện trừu tượng của bộ sinh vector embedding (dùng chung thật/mock).
 from app.embeddings import EmbeddingProvider
 
-# Biểu thức kiểm tra URL khớp đúng ràng buộc CHECK của bảng `public.recommended_links`
-# và `VALID_HTTP_URL_REGEX` bên phía NestJS (`learning-resource.provider.ts`):
-# - Bắt buộc bắt đầu bằng `http://` hoặc `https://`, theo sau bởi tên miền không chứa khoảng trắng/`/`/`?`/`#`.
-# - Ví dụ hợp lệ: `https://docs.nestjs.com/`, `http://localhost:8000/docs`.
-# - Ví dụ bị từ chối: `javascript:alert(1)`, `ftp://example.com`, `docs.nestjs.com` (thiếu scheme).
-VALID_HTTP_URL_REGEX = re.compile(r"^https?://[^\s/?#]+([/?#]\S*)?$", re.IGNORECASE)
+# Regex URL khớp đúng CHECK của bảng `public.recommended_links` và phía NestJS:
+# - Bắt buộc bắt đầu bằng `http://` hoặc `https://` kèm tên miền hợp lệ.
+# - Hợp lệ: `https://docs.nestjs.com/`, `http://localhost:8000/docs`.
+# - Bị từ chối: `javascript:alert(1)`, `ftp://example.com`, `docs.nestjs.com`.
+VALID_HTTP_URL_REGEX = re.compile(
+    r"^https?://[^\s/?#]+([/?#]\S*)?$",
+    re.IGNORECASE,
+)
 
 
 class VectorStoreProtocol(Protocol):
-    """Giao diện kho vector dùng trong `SkillGapRetriever` (cho phép mock trong unit test)."""
+    """Giao diện kho vector dùng trong `SkillGapRetriever` để dễ mock test."""
 
     def search(
         self,
+        # Vector câu truy vấn cần tìm.
         query_vector: Sequence[float],
+        # Số kết quả tối đa mong muốn.
         limit: int,
+        # Lọc theo mã chuẩn KB (nếu có).
         canonical_code: str | None = None,
+        # Lọc theo nhóm feature (nếu có).
         feature_keys: Sequence[str] | None = None,
+        # Ngưỡng điểm tối thiểu (`None` nếu bỏ qua ngưỡng).
         score_threshold: float | None = None,
     ) -> Sequence[Any]:
         """Tìm danh sách hit phù hợp từ kho vector."""
@@ -35,9 +46,9 @@ class VectorStoreProtocol(Protocol):
 
 
 def load_resource_records(data_path: Path) -> list[dict[str, Any]]:
-    """Đọc tệp JSON chứa danh mục tài liệu học tập chính thống đã kiểm duyệt.
+    """Đọc tệp JSON chứa danh mục tài liệu học tập chính thống đã duyệt.
 
-    Báo lỗi rõ ràng nếu tệp không tồn tại hoặc không phải mảng JSON để dừng sớm lúc ingest/startup.
+    Báo lỗi rõ ràng nếu thiếu tệp hoặc không phải mảng JSON để dừng sớm.
     """
     if not data_path.is_file():
         raise FileNotFoundError(
@@ -46,24 +57,26 @@ def load_resource_records(data_path: Path) -> list[dict[str, Any]]:
     with data_path.open("r", encoding="utf-8") as handle:
         data = json.load(handle)
     if not isinstance(data, list):
-        raise ValueError("Tệp verified_resources.json phải chứa một mảng JSON.")
-    # Chỉ giữ các phần tử dạng object/dict và sao chép nông thành dict chuẩn Python.
+        raise ValueError(
+            "Tệp verified_resources.json phải chứa một mảng JSON."
+        )
+    # Chỉ giữ các phần tử dạng object/dict và sao chép nông sang dict chuẩn.
     return [dict(item) for item in data if isinstance(item, Mapping)]
 
 
 def build_feature_key_candidates(feature_key: str) -> list[str]:
-    """Tạo danh sách khóa feature ứng viên gồm khóa chi tiết và tiền tố nhóm cấp 1.
+    """Tạo danh sách khóa feature ứng viên gồm khóa chi tiết và tiền tố nhóm.
 
-    Ví dụ: với `feature_key = "languages.english"`, hàm trả về `["languages.english", "languages."]`.
-    Lý do: kho tài liệu có cả bản ghi gắn cụ thể theo feature lẫn bản ghi dùng chung cho cả nhóm
-    (như `languages.`, `certifications.`, `soft_skills.`). Khi tìm Tầng 2 cần khớp được cả hai.
+    Ví dụ: `languages.english` -> `["languages.english", "languages."]`.
+    Lý do: kho tài liệu có cả bản ghi gắn cụ thể lẫn bản ghi dùng chung cho
+    cả nhóm (`languages.`, `certifications.`, `soft_skills.`).
     """
     normalized = (feature_key or "").strip().lower()
     if not normalized:
         return []
     candidates = [normalized]
     if "." in normalized:
-        # Cắt lấy phần tiền tố trước dấu chấm đầu tiên kèm dấu `.` (ví dụ `'skills.frameworks'` -> `'skills.'`).
+        # Cắt lấy tiền tố trước dấu chấm đầu kèm dấu `.`.
         group_prefix = f"{normalized.split('.', 1)[0]}."
         if group_prefix not in candidates:
             candidates.append(group_prefix)
@@ -71,35 +84,47 @@ def build_feature_key_candidates(feature_key: str) -> list[str]:
 
 
 def build_search_query_text(
+    # Nhãn mô tả kỹ năng/yêu cầu còn thiếu (ví dụ 'NestJS').
     label: str,
+    # Khóa nhóm thuộc tính KB để bổ sung ngữ cảnh truy vấn.
     feature_key: str = "",
+    # Mã chuẩn KB nếu có (ví dụ 'FW_NESTJS').
     canonical_code: str | None = None,
+    # Trích dẫn nguyên văn yêu cầu JD giúp khớp Deep Link chuyên sâu.
+    jd_quote: str | None = None,
+    # Mã chuyên môn đích của JD (ví dụ 'SPEC_AI_ML').
+    target_role: str | None = None,
 ) -> str:
-    """Tổng hợp câu truy vấn ngữ nghĩa từ nhãn yêu cầu, mã chuẩn KB và nhóm thuộc tính.
-
-    Ví dụ: `label='NestJS'`, `canonical_code='FW_NESTJS'`, `feature_key='skills.frameworks'`
-    -> `'NestJS | FW_NESTJS | skills frameworks'`, giúp embedding hiểu cả ngữ cảnh nhóm kỹ năng.
-    """
+    """Tổng hợp truy vấn ngữ nghĩa từ nhãn, trích dẫn JD, role và mã KB."""
     parts = [label.strip()]
+    if jd_quote and jd_quote.strip():
+        # Lấy tối đa 300 ký tự đầu của trích dẫn JD để tránh làm loãng vector.
+        cleaned_quote = " ".join(jd_quote.split())[:300]
+        if cleaned_quote.lower() != label.strip().lower():
+            parts.append(cleaned_quote)
     if canonical_code and canonical_code.strip():
         parts.append(canonical_code.strip().upper())
+    if target_role and target_role.strip():
+        parts.append(target_role.strip().upper())
     if feature_key and feature_key.strip():
-        # Thay `.` và `_` bằng khoảng trắng để tokenizer tách từ tự nhiên hơn.
+        # Đổi `.` và `_` thành khoảng trắng để tokenizer tách từ tự nhiên.
         parts.append(feature_key.strip().replace(".", " ").replace("_", " "))
     return " | ".join(p for p in parts if p)
 
 
 def sanitize_resource_item(
+    # Bản ghi tài liệu thô lấy từ payload Qdrant hoặc nguồn dữ liệu.
     raw: Mapping[str, Any],
+    # Nhãn gốc dùng điền ghi chú mặc định nếu thiếu `relevance_note`.
     fallback_label: str,
 ) -> dict[str, str] | None:
-    """Chuẩn hóa và kiểm tra điều kiện hợp lệ của một bản ghi tài liệu trước khi trả về NestJS.
+    """Chuẩn hóa và kiểm tra hợp lệ một bản ghi trước khi trả về NestJS.
 
-    Trả về `None` nếu thiếu `title`, thiếu `providerName` hoặc `url` không vượt qua `VALID_HTTP_URL_REGEX`.
-    Tự động cắt `title` tối đa 300 ký tự và `providerName` tối đa 150 ký tự để khớp DB PostgreSQL.
+    Trả `None` nếu thiếu `title`, thiếu `providerName` hoặc `url` sai regex.
+    Tự cắt `title <= 300` và `providerName <= 150` khớp DB PostgreSQL.
     """
     title = str(raw.get("title") or "").strip()
-    # Chấp nhận cả key camelCase lẫn snake_case từ payload Qdrant hoặc nguồn dữ liệu khác.
+    # Chấp nhận cả key camelCase lẫn snake_case từ payload Qdrant.
     provider_name = str(
         raw.get("providerName") or raw.get("provider_name") or ""
     ).strip()
@@ -111,71 +136,115 @@ def sanitize_resource_item(
     if not title or not provider_name or not VALID_HTTP_URL_REGEX.match(url):
         return None
 
-    return {
+    result: dict[str, str] = {
         "title": title[:300],
         "providerName": provider_name[:150],
         "url": url,
-        # Nếu bản ghi thiếu ghi chú liên quan, điền câu mặc định bám theo nhãn yêu cầu của người dùng.
+        # Thiếu ghi chú liên quan thì điền câu mặc định bám theo nhãn gốc.
         "relevanceNote": (
             relevance_note
             or f"Tài liệu tham khảo trực tiếp cho yêu cầu '{fallback_label}'."
         ),
     }
 
+    # Đính kèm metadata làm giàu nếu có để LLM bên NestJS gợi ý sát mục lục.
+    level = str(raw.get("level") or "").strip().lower()
+    resource_type = str(
+        raw.get("resourceType") or raw.get("resource_type") or ""
+    ).strip().lower()
+    language = str(raw.get("language") or "").strip().lower()
+    content_summary = str(
+        raw.get("contentSummary") or raw.get("content_summary") or ""
+    ).strip()
+
+    if level:
+        result["level"] = level
+    if resource_type:
+        result["resourceType"] = resource_type
+    if language:
+        result["language"] = language
+    if content_summary:
+        result["contentSummary"] = content_summary[:500]
+
+    return result
+
 
 class SkillGapRetriever:
-    """Bộ điều phối truy xuất tài liệu học tập 3 tầng: mã chuẩn KB -> nhóm feature -> ngữ nghĩa toàn cục.
+    """Bộ điều phối truy xuất 3 tầng: mã KB -> feature -> ngữ nghĩa toàn cục.
 
-    Tách riêng khỏi FastAPI và QdrantClient cụ thể để kiểm thử đơn vị nhanh bằng fake embedder/store.
+    Tách riêng khỏi FastAPI và QdrantClient để unit test nhanh bằng mock.
     """
 
     def __init__(
         self,
+        # Bộ biến đổi chuỗi kỹ năng thành vector số (`embed_query`).
         embedder: EmbeddingProvider,
+        # Kho vector Qdrant đang lưu tài liệu học tập đã nhúng.
         store: VectorStoreProtocol,
-        score_threshold: float = 0.35,
+        # Ngưỡng điểm tương đồng tối thiểu [0.0, 1.0] cho Tầng 2 và Tầng 3.
+        score_threshold: float = 0.55,
+        # True: nếu Tầng 1 có kết quả thì dừng luôn tránh lệch công nghệ.
+        strict_canonical_match: bool = True,
     ) -> None:
+        # Lưu các phụ thuộc để dùng lại cho mọi lượt gọi `search(...)`.
         self.embedder = embedder
         self.store = store
         self.score_threshold = score_threshold
+        self.strict_canonical_match = strict_canonical_match
 
     def search(
         self,
+        # Nhãn yêu cầu còn thiếu cần tìm tài liệu (bắt buộc).
         label: str,
+        # Khóa nhóm thuộc tính trong KB dùng cho Tầng 2 (tùy chọn).
         feature_key: str = "",
+        # Mã chuẩn KB dùng lọc ưu tiên ở Tầng 1 (tùy chọn).
         canonical_code: str | None = None,
+        # Số tài liệu tối đa cần trả về (sẽ kẹp về 1..10).
         limit: int = 3,
+        # Trích dẫn JD gốc giúp tìm trúng Deep Link sát nhu cầu thực tế.
+        jd_quote: str | None = None,
+        # Mã chuyên môn đích (`SPEC_*`) để ưu tiên tài liệu đúng Role.
+        target_role: str | None = None,
     ) -> list[dict[str, str]]:
-        """Tìm tối đa `limit` tài liệu hợp lệ, ưu tiên khớp mã chuẩn rồi mới mở rộng ngữ nghĩa.
+        """Tìm tối đa `limit` tài liệu, ưu tiên mã chuẩn rồi mở rộng nghĩa.
 
-        Luồng tìm kiếm gồm 3 tầng dừng sớm ngay khi gom đủ `clamped_limit` (1..10) mục khác URL:
-        1. Tầng 1 (`canonical_code`): không đặt `score_threshold` để luôn giữ tài liệu chuẩn khớp đúng mã KB.
-        2. Tầng 2 (`feature_keys`): mở rộng cùng nhóm thuộc tính, áp `self.score_threshold` tránh lạc đề.
-        3. Tầng 3 (toàn cục): tìm ngữ nghĩa toàn collection cho kỹ năng mới chưa nằm trong KB.
+        Luồng 3 tầng dừng sớm ngay khi gom đủ `clamped_limit` (1..10) URL:
+        1. Tầng 1 (`canonical_code`): bỏ `score_threshold` để giữ tài liệu KB.
+        2. Tầng 2 (`feature_keys`): cùng nhóm thuộc tính, áp ngưỡng điểm.
+        3. Tầng 3 (toàn cục): tìm ngữ nghĩa toàn collection cho kỹ năng mới.
         """
-        # Kẹp `limit` trong đoạn 1..10 đồng bộ với Pydantic schema và phía NestJS.
+        # Kẹp `limit` trong đoạn 1..10 đồng bộ với Pydantic và NestJS.
         clamped_limit = max(1, min(int(limit), 10))
         cleaned_label = (label or "").strip()
         if not cleaned_label:
             return []
 
+        # Tổng hợp nhãn, trích dẫn JD, vai trò, feature_key và canonical_code.
         query_text = build_search_query_text(
+            # Nhãn kỹ năng đã cắt khoảng trắng hai đầu.
             label=cleaned_label,
+            # Khóa nhóm thuộc tính (ví dụ 'skills.frameworks').
             feature_key=feature_key,
+            # Mã chuẩn KB (ví dụ 'FW_NESTJS') nếu có.
             canonical_code=canonical_code,
+            # Trích dẫn JD để hướng vector search vào đúng Deep Link.
+            jd_quote=jd_quote,
+            # Mã Role mục tiêu để đẩy ngữ cảnh chuyên môn vào truy vấn.
+            target_role=target_role,
         )
-        # Chỉ tính vector truy vấn một lần duy nhất rồi tái sử dụng cho cả 3 tầng tìm kiếm.
+        # Tính vector truy vấn đúng 1 lần rồi tái sử dụng cho cả 3 tầng.
         query_vector = self.embedder.embed_query(query_text)
 
-        # Danh sách kết quả cuối giữ nguyên thứ tự ưu tiên từ Tầng 1 -> Tầng 2 -> Tầng 3.
+        # Kết quả cuối giữ thứ tự ưu tiên từ Tầng 1 -> Tầng 2 -> Tầng 3.
         collected: list[dict[str, str]] = []
-        # Tập URL đã chuẩn hóa chữ thường để khử trùng giữa các tầng (ví dụ HTTPS://DOCS.NESTJS.COM/ trùng https://docs.nestjs.com/).
+        # Tập URL chữ thường khử trùng giữa các tầng (không phân biệt hoa/thường).
         seen_urls: set[str] = set()
 
         def _append_hits(hits: Sequence[Any]) -> None:
-            """Lọc hợp lệ, khử trùng URL và nối thêm vào `collected` cho tới khi đủ `clamped_limit`."""
+            """Lọc hợp lệ, khử trùng URL và nối vào `collected` tới limit."""
             for hit in hits:
-                # Hỗ trợ cả đối tượng có thuộc tính `.payload` (Qdrant hit) lẫn dict thuần trong test/mock.
+                # Hỗ trợ cả đối tượng `.payload` (Qdrant) lẫn dict thuần mock.
                 payload = getattr(hit, "payload", None)
                 if payload is None and isinstance(hit, Mapping):
                     payload = hit.get("payload", hit)
@@ -192,38 +261,102 @@ class SkillGapRetriever:
                 if len(collected) >= clamped_limit:
                     break
 
-        # Tầng 1: Lọc chính xác theo `canonical_code` (nếu có).
-        # Không áp ngưỡng `score_threshold` ở tầng này vì đã có bộ lọc mã chuẩn đảm bảo đúng chủ đề,
-        # tránh trường hợp nhãn JD quá ngắn khiến điểm COSINE thấp hơn ngưỡng mà bỏ sót tài liệu chuẩn.
+        normalized_role = (target_role or "").strip().upper()
+
+        def _prioritize_diverse_hits(hits: Sequence[Any]) -> list[Any]:
+            """Ưu tiên tài liệu khớp `target_role`, phối đa dạng loại.
+
+            Trong nhóm khớp Role rồi nhóm còn lại, lượt 1 lấy mỗi loại
+            (`book`, `course`, `certification`, `practice`, `docs`, `roadmap`,
+            `guide`) một mục điểm cao nhất trước khi lấy tiếp mục cùng loại.
+            """
+            def _extract_payload(hit: Any) -> Mapping[str, Any]:
+                payload = getattr(hit, "payload", None)
+                if payload is None and isinstance(hit, Mapping):
+                    payload = hit.get("payload", hit)
+                return payload if isinstance(payload, Mapping) else {}
+
+            def _diversify(bucket: Sequence[Any]) -> list[Any]:
+                first_per_type: list[Any] = []
+                remaining: list[Any] = []
+                seen_types: set[str] = set()
+                for hit in bucket:
+                    payload = _extract_payload(hit)
+                    raw_type = payload.get("resource_type") or "docs"
+                    rtype = str(raw_type).strip().lower()
+                    if rtype not in seen_types:
+                        seen_types.add(rtype)
+                        first_per_type.append(hit)
+                    else:
+                        remaining.append(hit)
+                return first_per_type + remaining
+
+            if not normalized_role:
+                return _diversify(hits)
+
+            role_matched: list[Any] = []
+            other_hits: list[Any] = []
+            for hit in hits:
+                payload = _extract_payload(hit)
+                roles = {
+                    str(r).strip().upper()
+                    for r in (payload.get("target_roles") or [])
+                    if str(r).strip()
+                }
+                if normalized_role in roles:
+                    role_matched.append(hit)
+                else:
+                    other_hits.append(hit)
+
+            return _diversify(role_matched) + _diversify(other_hits)
+
+        # Tầng 1: Lọc chính xác `canonical_code` (lấy dư 3x để đa dạng hóa),
+        # không đặt `score_threshold` để luôn giữ tài liệu chuẩn đúng mã KB.
         normalized_code = (canonical_code or "").strip().upper()
         if normalized_code:
             tier1_hits = self.store.search(
+                # Vector câu truy vấn đã tính ở trên.
                 query_vector=query_vector,
-                limit=clamped_limit,
+                # Lấy dư để ưu tiên đúng Role và đa dạng loại tài liệu.
+                limit=clamped_limit * 3,
+                # Bắt buộc payload `canonical_codes` chứa mã này.
                 canonical_code=normalized_code,
+                # Không lọc ngưỡng điểm vì đã khớp mã chuẩn KB.
                 score_threshold=None,
             )
-            _append_hits(tier1_hits)
+            _append_hits(_prioritize_diverse_hits(tier1_hits))
 
-        # Tầng 2: Nếu Tầng 1 chưa đủ `clamped_limit`, mở rộng sang các tài liệu cùng `feature_key` hoặc tiền tố nhóm.
-        # Lấy `limit = clamped_limit * 2` để dự phòng trường hợp có bản ghi trùng URL với Tầng 1 bị loại bớt.
+        # Khi `strict_canonical_match=True` và Tầng 1 đã có ít nhất 1 mục,
+        # dừng ngay thay vì tràn Tầng 2/3 tránh gợi ý lệch công nghệ.
+        if self.strict_canonical_match and normalized_code and collected:
+            return collected[:clamped_limit]
+
+        # Tầng 2: Mở rộng cùng `feature_key` hoặc tiền tố nhóm (lấy dư 2x để
+        # bù các mục trùng URL với Tầng 1 bị khử bớt).
         feature_candidates = build_feature_key_candidates(feature_key)
         if len(collected) < clamped_limit and feature_candidates:
             tier2_hits = self.store.search(
+                # Tái sử dụng vector truy vấn đã tính.
                 query_vector=query_vector,
+                # Lấy dư gấp đôi bù trùng URL với Tầng 1.
                 limit=clamped_limit * 2,
+                # Lọc trong nhóm feature (khóa chi tiết và tiền tố nhóm).
                 feature_keys=feature_candidates,
+                # Áp ngưỡng COSINE tối thiểu để tránh gợi ý lạc đề.
                 score_threshold=self.score_threshold,
             )
-            _append_hits(tier2_hits)
+            _append_hits(_prioritize_diverse_hits(tier2_hits))
 
-        # Tầng 3: Nếu vẫn thiếu, tìm ngữ nghĩa trên toàn bộ collection (hữu ích cho kỹ năng mới ngoài KB).
+        # Tầng 3: Nếu vẫn thiếu, tìm ngữ nghĩa toàn collection.
         if len(collected) < clamped_limit:
             tier3_hits = self.store.search(
+                # Tái sử dụng vector truy vấn đã tính.
                 query_vector=query_vector,
+                # Lấy dư gấp đôi bù các mục đã lấy ở Tầng 1 và Tầng 2.
                 limit=clamped_limit * 2,
+                # Chỉ nhận tài liệu đủ gần về ngữ nghĩa trên toàn kho.
                 score_threshold=self.score_threshold,
             )
-            _append_hits(tier3_hits)
+            _append_hits(_prioritize_diverse_hits(tier3_hits))
 
         return collected[:clamped_limit]

@@ -18,10 +18,11 @@ export type ScoringRole =
   | 'source_record_only'
   | 'unknown';
 
-// Mức độ quan trọng của một yêu cầu JD theo BR-JM-03 (trọng số: required=2, preferred=1, unspecified=1).
+// Mức độ quan trọng của một yêu cầu JD (giữ nhãn phân loại Bắt buộc/Ưu tiên; công thức 2.0.0 chấm đồng trọng số 1:1).
 export type ImportanceLevel = 'required' | 'preferred' | 'unspecified';
 
-// Đúng 4 mức đáp ứng hợp lệ duy nhất theo BR-JM-04 (cấm trả các số lẻ khác).
+// Công thức mới (2.0.0) chỉ sinh 2 mức nhị phân {0, 1} (Chưa đạt / Đạt);
+// vẫn giữ `0.25 | 0.5` ở mức kiểu dữ liệu để đọc lại an toàn các phiên 1.0.0 cũ đã lưu trong DB.
 export type FulfillmentLevel = 0 | 0.25 | 0.5 | 1;
 
 // Mức phân loại độ phù hợp theo BR-JM-06 (được tính trước khi làm tròn điểm).
@@ -203,6 +204,9 @@ export interface ExtractedFact {
   importance: ImportanceLevel;
   state: FactState;
   parentGroupId: string | null;
+  // Tiêu đề ngắn (<= ~45 ký tự) và mô tả tiếng Việt do LLM sinh/dịch kèm lúc bóc tách JD.
+  titleVi?: string | null;
+  descVi?: string | null;
   qualifiers: Record<string, unknown> | null;
   source: QuoteSource;
 }

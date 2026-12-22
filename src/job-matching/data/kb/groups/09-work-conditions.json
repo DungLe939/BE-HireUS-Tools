@@ -4,7 +4,7 @@
   "title_vi": "Điều kiện làm việc",
   "title_en": "Work Conditions",
   "purpose_vi": "Chuẩn hóa 5 điều kiện vận hành công việc: lịch toàn thời gian/bán thời gian, hình thức onsite/remote/hybrid, thời gian cam kết thực tập/chương trình, lịch giờ làm việc cụ thể và ngày có thể bắt đầu.",
-  "scoring_role": "requirement",
+  "scoring_role": "source_record_only",
   "features": [
     {
       "key": "work.employment_type",
