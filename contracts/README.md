@@ -4,10 +4,13 @@ Backend owns the contract for each REST API endpoint it exposes. Frontend consum
 that has been reviewed and approved for the relevant feature. The domain requirement remains in
 Docs-HireUS-Tools; this directory is for the technical HTTP interface maintained with Backend.
 
-No OpenAPI document or business endpoint is defined here yet. OpenAPI is the recommended format
-when a concrete REST contract is approved, but Swagger/OpenAPI dependencies are not part of the
-current setup. Do not add placeholder endpoints, DTOs, or schemas to make this directory look
-complete.
+Contract Auth và Profile đã triển khai được ghi tại
+[`auth-profile-v1.md`](./auth-profile-v1.md) (v1.1.0, dùng `users.full_name` + `user_profiles.phone`). Migration SQL tại `database/migrations/003_user_profiles_auth_profile.sql` ở trạng thái review-only, chưa áp dụng lên
+project remote. Contract SeekerBot v1 được ghi tại [`seekerbot-v1.md`](./seekerbot-v1.md).
+Contract CV Builder & Templates đề xuất (Stage 9.3) được ghi tại [`cv-v1.md`](./cv-v1.md), và contract Achievement Library đề xuất (Stage 9.4) được ghi tại [`achievements-v1.md`](./achievements-v1.md), đều đi kèm migration review-only `database/migrations/004_cv_builder_cluster1.sql`.
+
+Backend chưa cấu hình tài liệu OpenAPI. Nhóm có thể chọn OpenAPI sau; không thêm dependency
+Swagger chỉ để sao chép contract này.
 
 For each approved contract change:
 
