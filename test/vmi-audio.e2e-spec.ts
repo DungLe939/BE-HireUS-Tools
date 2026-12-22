@@ -9,6 +9,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { randomUUID } from 'node:crypto';
 import { AppModule } from '../src/app.module';
+import { DatabaseService } from '../src/database/database.service';
 import { TTS_PROVIDER } from '../src/vmi/interfaces/tts-provider.interface';
 import { FakeTtsProvider } from '../src/vmi/providers/fake-tts.provider';
 import { VMI_SESSION_REPOSITORY } from '../src/vmi/interfaces/vmi-session-repository.interface';
@@ -24,7 +25,8 @@ describe('VMI audio (fake providers, no external network)', () => {
   const environment = { ...process.env };
   let logs: jest.SpyInstance;
   beforeAll(async () => {
-    const module = await Test.createTestingModule({ imports: [AppModule] }).overrideProvider(TTS_PROVIDER).useValue(tts).overrideProvider(STT_PROVIDER).useValue(stt).overrideProvider(AI_PROVIDER).useValue(ai).compile();
+    // Giả lập DatabaseService trong bài test E2E VMI dùng bộ nhớ RAM để không phụ thuộc PostgreSQL cục bộ.
+    const module = await Test.createTestingModule({ imports: [AppModule] }).overrideProvider(DatabaseService).useValue({}).overrideProvider(TTS_PROVIDER).useValue(tts).overrideProvider(STT_PROVIDER).useValue(stt).overrideProvider(AI_PROVIDER).useValue(ai).compile();
     app = module.createNestApplication(); await app.init(); repository = app.get(VMI_SESSION_REPOSITORY);
   });
   beforeEach(() => {

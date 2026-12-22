@@ -21,7 +21,9 @@ from starlette.responses import JSONResponse
 
 HARD_MAX_BYTES = 15 * 1024 * 1024
 SAMPLE_RATE = 16000
-DEFAULT_ELIANA_MODEL = "nhathoangdev/Eliana-ASR-2.0-vi"
+# Mặc định dùng SilverLotus-ASR-v1.0 (bản fine-tune chuyên thuật ngữ IT Việt–Anh đã công bố trên Hugging Face).
+DEFAULT_ELIANA_MODEL = "Chocov1c/SilverLotus-ASR-v1.0"
+DEFAULT_HOTWORDS_PATH = Path(__file__).resolve().parent / "it_hotwords.txt"
 MIME = re.compile(r"audio/(webm|ogg|wav|x-wav|mpeg|mp3|mp4|m4a|x-m4a)(?:\s*;[^\r\n]*)?", re.I)
 logger = logging.getLogger("vmi.stt.eliana")
 
@@ -66,6 +68,10 @@ class ElianaConfig:
     dtype: str
     cpu_threads: int
     cache_dir: str | None = None
+    decode_mode: str = "beam"
+    beam_size: int = 10
+    hotword_bonus: float = 1.6
+    hotwords_file: str | None = None
 
 
 # Đọc cấu hình Eliana-ASR từ biến môi trường; chấp nhận cả Hugging Face repo id lẫn thư mục checkpoint fine-tune cục bộ.
@@ -89,6 +95,28 @@ def eliana_config() -> ElianaConfig:
     if not re.fullmatch(r"[0-9]+", raw_threads) or not 1 <= int(raw_threads) <= 64:
         raise ValueError("ELIANA_CPU_THREADS không hợp lệ (phải từ 1 đến 64).")
 
+    decode_mode = os.environ.get("ELIANA_DECODE_MODE", "beam").strip().lower()
+    if decode_mode not in ("beam", "greedy"):
+        raise ValueError("ELIANA_DECODE_MODE chỉ nhận beam hoặc greedy.")
+
+    raw_beam = os.environ.get("ELIANA_BEAM_SIZE", "10").strip()
+    if not re.fullmatch(r"[0-9]+", raw_beam) or not 1 <= int(raw_beam) <= 32:
+        raise ValueError("ELIANA_BEAM_SIZE không hợp lệ (phải từ 1 đến 32).")
+
+    raw_bonus = os.environ.get("ELIANA_HOTWORD_BONUS", "1.6").strip()
+    try:
+        hotword_bonus = float(raw_bonus)
+    except ValueError:
+        raise ValueError("ELIANA_HOTWORD_BONUS phải là số thực.") from None
+    if not np.isfinite(hotword_bonus) or not 0.0 <= hotword_bonus <= 5.0:
+        raise ValueError("ELIANA_HOTWORD_BONUS phải nằm trong khoảng 0.0 đến 5.0.")
+
+    if "ELIANA_HOTWORDS_FILE" in os.environ:
+        raw_hw = os.environ["ELIANA_HOTWORDS_FILE"].strip()
+        hotwords_file = raw_hw or None
+    else:
+        hotwords_file = str(DEFAULT_HOTWORDS_PATH) if DEFAULT_HOTWORDS_PATH.is_file() else None
+
     cache_dir = os.environ.get("ELIANA_MODEL_CACHE", "").strip() or None
     return ElianaConfig(
         model=model,
@@ -96,7 +124,19 @@ def eliana_config() -> ElianaConfig:
         dtype=dtype,
         cpu_threads=int(raw_threads),
         cache_dir=cache_dir,
+        decode_mode=decode_mode,
+        beam_size=int(raw_beam),
+        hotword_bonus=hotword_bonus,
+        hotwords_file=hotwords_file,
     )
+
+
+# Tách chuỗi hotwords động truyền theo từng request (phân tách bằng dấu phẩy hoặc xuống dòng).
+def parse_extra_hotwords(raw: object) -> list[str]:
+    if not isinstance(raw, str) or not raw.strip():
+        return []
+    parts = re.split(r"[,\n;]+", raw)
+    return [part.strip().lower() for part in parts if part.strip()][:128]
 
 
 # Nạp model Eliana-ASR một lần duy nhất khi khởi động service.
@@ -129,13 +169,24 @@ async def lifespan(app: FastAPI):
         app.state.dispatch_lock = threading.Lock()
         app.state.model = model
         app.state.lock = threading.Lock()
+        # Nạp sẵn danh sách hotwords chuyên ngành IT thành Trie một lần duy nhất khi khởi động.
+        base_words: list[str] = []
+        hotword_trie = None
+        if app.state.config.decode_mode == "beam" and app.state.config.hotwords_file:
+            from ctc_hotwords import HotwordTrie, load_hotwords_file
+
+            base_words = load_hotwords_file(Path(app.state.config.hotwords_file))
+            if base_words:
+                hotword_trie = HotwordTrie(base_words, model.units._processor)
+        app.state.base_hotwords = base_words
+        app.state.hotword_trie = hotword_trie
         app.state.ready = True
         yield
     finally:
         app.state.ready = False
         if executor is not None:
             executor.shutdown(wait=True, cancel_futures=True)
-        for name in ("model", "executor", "dispatch_lock", "lock", "config"):
+        for name in ("model", "executor", "dispatch_lock", "lock", "config", "base_hotwords", "hotword_trie"):
             if hasattr(app.state, name):
                 delattr(app.state, name)
         del model
@@ -284,14 +335,31 @@ def decode_audio(data: bytes, mime: str, max_ms: int) -> np.ndarray:
     return samples
 
 
-# Giải mã âm thanh và chạy Eliana-ASR-2.0-vi để trả bản nháp tiếng Việt chuẩn hóa.
-def recognize(data: bytes, mime: str, language: str):
+# Giải mã âm thanh và chạy Eliana-ASR-2.0-vi (hỗ trợ CTC Beam Search + Hotwords IT hoặc Greedy).
+def recognize(data: bytes, mime: str, language: str, extra_hotwords: list[str] | None = None):
     if not app.state.lock.acquire(blocking=False):
         raise failure(503, "VMI_STT_UNAVAILABLE")
     try:
         _, max_ms = limits()
         samples = decode_audio(data, mime, max_ms)
-        text = str(app.state.model.transcribe(samples, sample_rate=SAMPLE_RATE)).strip()
+        cfg = getattr(app.state, "config", None)
+        use_beam = cfg is not None and cfg.decode_mode == "beam" and hasattr(app.state.model, "units")
+        if use_beam:
+            from ctc_hotwords import HotwordTrie, transcribe_with_hotwords
+
+            trie = getattr(app.state, "hotword_trie", None)
+            if extra_hotwords:
+                merged = [*getattr(app.state, "base_hotwords", []), *extra_hotwords]
+                trie = HotwordTrie(merged, app.state.model.units._processor)
+            text = transcribe_with_hotwords(
+                app.state.model,
+                samples,
+                trie=trie,
+                beam_size=cfg.beam_size,
+                hotword_bonus=cfg.hotword_bonus,
+            ).strip()
+        else:
+            text = str(app.state.model.transcribe(samples, sample_rate=SAMPLE_RATE)).strip()
         if not text:
             raise failure(422, "VMI_STT_EMPTY_TRANSCRIPT")
         return {"text": text, "language": language, "durationMs": samples.size * 1000 / SAMPLE_RATE}
@@ -311,7 +379,11 @@ async def health():
 
 
 @app.post("/transcribe")
-async def transcribe(audio: UploadFile = File(...), language: Literal["vi"] = Form(...)):
+async def transcribe(
+    audio: UploadFile = File(...),
+    language: Literal["vi"] = Form(...),
+    hotwords: str = Form(default=""),
+):
     began = perf_counter()
     try:
         mime = audio.content_type or ""
@@ -323,7 +395,8 @@ async def transcribe(audio: UploadFile = File(...), language: Literal["vi"] = Fo
             raise failure(413, "VMI_STT_AUDIO_TOO_LARGE")
         if not data:
             raise failure(400, "VMI_STT_EMPTY_AUDIO")
-        return await run_in_threadpool(recognize, data, mime, language)
+        extra = parse_extra_hotwords(hotwords)
+        return await run_in_threadpool(recognize, data, mime, language, extra or None)
     finally:
         await audio.close()
         logger.info("event=stt_eliana durationMs=%.3f", (perf_counter() - began) * 1000)

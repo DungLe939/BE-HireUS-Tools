@@ -217,28 +217,41 @@ export class GeminiAiProvider implements AiProvider {
       return { stage: planned.stage, questionText: planned.questionText, cvBased: planned.cvBased };
     }
     const instructions = this.instructions(input, input.questionPlan.length,
-      'Return only one question with stage, questionText and cvBased. Generate an adaptive technical follow-up based on the latest answer and the full transcript when the requested stage is TECHNICAL; use the saved questionPlan as the framework. Never repeat an answered question.');
+      'Return only one question with stage, questionText, cvBased, and an optional short leadInText (at most 15 words, natural interviewer transition referencing a concrete detail from the latest answer before asking questionText without repeating questionText). Generate an adaptive technical follow-up based on the latest answer and the full transcript when the requested stage is TECHNICAL; use the saved questionPlan as the framework. Never repeat an answered question.');
     let body: unknown;
     try {
       body = await this.request(instructions +
         `\nWhen a CV exists, at least 40% of technical questions must directly explore it. The required stage is ${input.stage}. Required CV grounding: ${input.requireCvBased}.`,
-      input, this.questionSchema(input.stage), fallback ? 6000 : undefined);
+      input, this.questionSchema(input.stage, true), fallback ? 6000 : undefined);
     } catch (error) {
       // Nếu có câu dự phòng hợp lệ thì giới hạn thời gian chờ, kể cả trước khi lô tag được áp dụng.
       if (fallback && (error instanceof GatewayTimeoutException || error instanceof ServiceUnavailableException)) return fallback;
       throw error;
     }
     const value = this.generatedValue(body);
-    if (!isRecord(value) || !hasExactKeys(value, ['stage', 'questionText', 'cvBased']) ||
+    // Cho phép trường tùy chọn leadInText (Giai đoạn 2) bên cạnh 3 trường bắt buộc để tương thích ngược hoàn toàn.
+    const validKeys =
+      isRecord(value) &&
+      (hasExactKeys(value, ['stage', 'questionText', 'cvBased']) ||
+        hasExactKeys(value, ['stage', 'questionText', 'cvBased', 'leadInText']));
+    if (!validKeys ||
       value.stage !== input.stage || !isText(value.questionText) || typeof value.cvBased !== 'boolean' ||
-      (input.requireCvBased && !value.cvBased) || (!input.cvSnapshot && value.cvBased)) {
+      (input.requireCvBased && !value.cvBased) || (!input.cvSnapshot && value.cvBased) ||
+      ('leadInText' in value && typeof value.leadInText !== 'string')) {
       throw this.invalidResponse();
     }
     // Nếu ngân hàng và kế hoạch đều cạn, chỉ nhận câu Gemini mới để bảo toàn quy tắc không lặp.
     const questionText = value.questionText;
     if (useTags && input.transcript.some((turn) =>
       normalizedQuestion(turn.questionText) === normalizedQuestion(questionText))) throw this.invalidResponse();
-    return { stage: input.stage, questionText, cvBased: value.cvBased };
+    const rawLeadIn = typeof value.leadInText === 'string' ? value.leadInText.trim() : '';
+    const leadInText = rawLeadIn && rawLeadIn.length <= 220 ? rawLeadIn : undefined;
+    return {
+      stage: input.stage,
+      questionText,
+      cvBased: value.cvBased,
+      ...(leadInText ? { leadInText } : {}),
+    };
   }
 
   // Chọn câu trong kế hoạch gần vị trí hiện tại và bỏ nội dung đã xuất hiện trong phiên.
@@ -324,12 +337,14 @@ export class GeminiAiProvider implements AiProvider {
     }
   }
 
-  private questionSchema(stage?: VmiStage): Record<string, unknown> {
+  // Lược đồ JSON cho mỗi câu hỏi; bật thêm leadInText tùy chọn ở bước sinh câu kế tiếp (Giai đoạn 2).
+  private questionSchema(stage?: VmiStage, includeLeadIn = false): Record<string, unknown> {
     return {
       type: 'object', additionalProperties: false,
       properties: {
         stage: { type: 'string', enum: stage ? [stage] : Object.values(VmiStage) },
         questionText: { type: 'string' }, cvBased: { type: 'boolean' },
+        ...(includeLeadIn ? { leadInText: { type: 'string' } } : {}),
       },
       required: ['stage', 'questionText', 'cvBased'],
     };

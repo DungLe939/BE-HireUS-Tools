@@ -136,8 +136,14 @@ class ElianaJsonlDataset(Dataset):
         if wav.size > self.max_samples:
             wav = wav[: self.max_samples]
 
-        # Tăng cường nhẹ biên độ và nhiễu nền trắng khi train để mô hình bền hơn với nhiều loại micro.
+        # Tăng cường tốc độ nói (0.93x–1.07x), biên độ và nhiễu nền nhẹ để tổng quát hóa qua nhiều giọng nói hơn.
         if self.augment:
+            if random.random() < 0.45 and wav.size > 1600:
+                speed = random.uniform(0.93, 1.07)
+                new_len = max(1600, min(self.max_samples, int(round(wav.size / speed))))
+                x_old = np.linspace(0.0, 1.0, wav.size, dtype=np.float32)
+                x_new = np.linspace(0.0, 1.0, new_len, dtype=np.float32)
+                wav = np.interp(x_new, x_old, wav).astype(np.float32)
             gain = random.uniform(0.85, 1.15)
             wav = np.clip(wav * gain, -1.0, 1.0)
             if random.random() < 0.35:
@@ -178,10 +184,24 @@ def collate_ctc_batch(batch: list[dict]) -> dict:
     }
 
 
-# Đóng băng audio encoder của google/embeddinggemma-2, chỉ mở khóa layer_weights + Transformer reader + CTC head.
-def configure_trainable_params(model: nn.Module, train_encoder: bool = False) -> list[nn.Parameter]:
+# Đóng băng audio encoder (hoặc chỉ mở khóa N lớp trên cùng khi học thêm âm học tiếng Anh) và mở khóa layer_weights + reader + head.
+def configure_trainable_params(
+    model: nn.Module,
+    train_encoder: bool = False,
+    unfreeze_encoder_layers: int = 0,
+) -> list[nn.Parameter]:
     for param in model.parameters():
         param.requires_grad = train_encoder
+
+    # Nếu unfreeze_encoder_layers > 0, chỉ mở khóa N lớp Transformer trên cùng của encoder để thích nghi âm học Anh–Việt.
+    if not train_encoder and unfreeze_encoder_layers > 0:
+        encoder = getattr(model, "encoder", None)
+        tower = getattr(encoder, "tower", None)
+        enc_layers = getattr(tower, "layers", None)
+        if enc_layers is not None and len(enc_layers) > 0:
+            for layer in list(enc_layers)[-unfreeze_encoder_layers:]:
+                for param in layer.parameters():
+                    param.requires_grad = True
 
     for name in ("layer_weights", "reader", "head"):
         module = getattr(model, name)
@@ -242,11 +262,39 @@ def evaluate_dev(
 
 
 # Lưu checkpoint theo đúng cấu trúc chuẩn của eliana-asr (config.json, model.safetensors, units.model) để load trực tiếp.
-def save_eliana_checkpoint(out_dir: Path, config: dict, model: nn.Module, units_file: Path) -> None:
+# Giữ nguyên quy ước upstream của nhathoangdev/Eliana-ASR-2.0-vi: ma trận >= 2 chiều trong encoder lưu bfloat16 (giảm ~42% dung lượng),
+# còn các tầng norm 1D, layer_weights, reader và CTC head luôn giữ float32 đầy đủ.
+def save_eliana_checkpoint(
+    out_dir: Path,
+    config: dict,
+    model: nn.Module,
+    units_file: Path,
+    save_encoder_bf16: bool = True,
+) -> None:
     from eliana_asr.hub import save_model_dir
 
-    cpu_state = {key: tensor.detach().cpu() for key, tensor in model.state_dict().items()}
+    cpu_state: dict[str, torch.Tensor] = {}
+    for key, tensor in model.state_dict().items():
+        t = tensor.detach().cpu()
+        if save_encoder_bf16 and key.startswith("encoder.") and t.is_floating_point() and t.ndim >= 2:
+            t = t.to(torch.bfloat16)
+        cpu_state[key] = t
     save_model_dir(out_dir, config, cpu_state, units_file)
+
+
+# Đọc danh sách từ đơn chuyên ngành IT từ tệp it_hotwords.txt để đo chỉ số IT recall đầy đủ khi fine-tune.
+def load_it_terms_file(path: Path | None) -> set[str]:
+    terms = set(DEFAULT_IT_TERMS)
+    if path is None or not path.is_file():
+        return terms
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        for tok in normalize_eliana_text(line).split():
+            if len(tok) >= 3:
+                terms.add(tok)
+    return terms
 
 
 def parse_args() -> argparse.Namespace:
@@ -261,10 +309,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--grad-accum", type=int, default=2, help="Số bước cộng dồn gradient.")
     parser.add_argument("--lr", type=float, default=5e-5, help="Tốc độ học AdamW cho reader + CTC head.")
     parser.add_argument("--weight-decay", type=float, default=0.01, help="Hệ số weight decay chống overfit.")
+    parser.add_argument("--unfreeze-encoder-layers", type=int, default=0, help="Số lớp trên cùng của audio encoder được mở khóa (vd. 2 trên A100 để học thêm âm học tiếng Anh).")
     parser.add_argument("--streaming-ratio", type=float, default=0.3, help="Tỷ lệ batch huấn luyện theo chunk 0.48s để giữ cả chế độ streaming.")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu", help="Thiết bị chạy: cuda hoặc cpu.")
     parser.add_argument("--seed", type=int, default=42, help="Hạt giống ngẫu nhiên tái lập kết quả.")
     parser.add_argument("--no-augment", action="store_true", help="Tắt tăng cường âm lượng/nhiễu nền.")
+    parser.add_argument("--it-terms-file", type=Path, default=None, help="Tệp từ vựng IT (vd. it_hotwords.txt) để tính IT recall đầy đủ.")
+    parser.add_argument("--no-save-encoder-bf16", action="store_true", help="Lưu toàn bộ encoder ở float32 thay vì bfloat16 chuẩn upstream.")
     return parser.parse_args()
 
 
@@ -303,16 +354,27 @@ def main() -> None:
     dev_loader = DataLoader(dev_ds, batch_size=args.batch_size, shuffle=False, collate_fn=collate_ctc_batch)
 
     model = model.to(device)
-    trainable = configure_trainable_params(model, train_encoder=False)
+    trainable = configure_trainable_params(
+        model,
+        train_encoder=False,
+        unfreeze_encoder_layers=max(0, args.unfreeze_encoder_layers),
+    )
     n_trainable = sum(p.numel() for p in trainable)
     n_total = sum(p.numel() for p in model.parameters())
     print(f"[INFO] Tham số huấn luyện: {n_trainable:,} / {n_total:,} ({n_trainable * 100.0 / n_total:.1f}%)")
 
-    it_terms = set(DEFAULT_IT_TERMS)
+    it_terms = load_it_terms_file(args.it_terms_file)
+    save_enc_bf16 = not args.no_save_encoder_bf16
     baseline, sample_pairs = evaluate_dev(model, units, dev_loader, device, use_bf16, blank_penalty, it_terms)
     print(f"[BASELINE] dev WER={baseline['wer_pct']}% | IT recall={baseline['it_recall_pct']}% ({baseline['it_hits']}/{baseline['it_total']})")
 
-    optimizer = torch.optim.AdamW(trainable, lr=args.lr, weight_decay=args.weight_decay)
+    # Dùng learning rate nhỏ hơn 5 lần cho các lớp encoder mở khóa (nếu có) để tránh làm hỏng đặc trưng âm học gốc.
+    enc_params = [p for n, p in model.named_parameters() if p.requires_grad and n.startswith("encoder.")]
+    head_params = [p for n, p in model.named_parameters() if p.requires_grad and not n.startswith("encoder.")]
+    param_groups = [{"params": head_params, "lr": args.lr}]
+    if enc_params:
+        param_groups.append({"params": enc_params, "lr": args.lr * 0.2})
+    optimizer = torch.optim.AdamW(param_groups, weight_decay=args.weight_decay)
     total_steps = max(1, math.ceil(len(train_loader) / max(1, args.grad_accum)) * args.epochs)
     warmup_steps = max(1, int(total_steps * 0.1))
 
@@ -326,13 +388,14 @@ def main() -> None:
 
     best_wer = baseline["wer_pct"]
     best_metrics = baseline
-    save_eliana_checkpoint(args.out_dir, config, model, units_file)
+    save_eliana_checkpoint(args.out_dir, config, model, units_file, save_encoder_bf16=save_enc_bf16)
 
     for epoch in range(1, args.epochs + 1):
         t0 = time.perf_counter()
         model.train()
-        # Giữ encoder ở chế độ eval khi đã đóng băng để ổn định các lớp chuẩn hóa.
-        model.encoder.eval()
+        # Chỉ giữ encoder ở chế độ eval khi đóng băng hoàn toàn; nếu mở khóa lớp trên cùng thì cho train bình thường.
+        if args.unfreeze_encoder_layers <= 0:
+            model.encoder.eval()
         optimizer.zero_grad(set_to_none=True)
         running_loss = 0.0
 
@@ -361,7 +424,7 @@ def main() -> None:
         if metrics["wer_pct"] <= best_wer:
             best_wer = metrics["wer_pct"]
             best_metrics = metrics
-            save_eliana_checkpoint(args.out_dir, config, model, units_file)
+            save_eliana_checkpoint(args.out_dir, config, model, units_file, save_encoder_bf16=save_enc_bf16)
             print(f"  -> Đã lưu checkpoint tốt nhất tại {args.out_dir}")
             sample_pairs = dev_pairs
 

@@ -3,6 +3,8 @@ import { QwenFinalSttProvider } from './providers/qwen-final-stt.provider';
 import { STT_PROVIDER } from './interfaces/stt-provider.interface';
 import { WhisperSttProvider } from './providers/whisper-stt.provider';
 import { TTS_PROVIDER } from './interfaces/tts-provider.interface';
+import { BRIDGE_AUDIO_STORE } from './interfaces/bridge-audio-store.interface';
+import { SupabaseBridgeAudioStore } from './providers/supabase-bridge-audio.store';
 import { ZonosTtsProvider } from './providers/zonos-tts.provider';
 import { VieneuTtsProvider } from './providers/vieneu-tts.provider';
 import { Module, ValidationPipe } from '@nestjs/common';
@@ -57,6 +59,15 @@ function resolveStorageMode(): 'memory' | 'supabase' {
         if (engine === 'zonos') return new ZonosTtsProvider();
         throw new Error('VMI_TTS_ENGINE chỉ nhận zonos hoặc vieneu.');
       },
+    },
+    {
+      provide: BRIDGE_AUDIO_STORE,
+      // Bật kho đọc WAV câu đệm trực tiếp từ Supabase Storage (`vmi-bridges`) khi dùng supabase hoặc VMI_BRIDGE_STORAGE_ENABLED=true.
+      useFactory: () => (
+        resolveStorageMode() === 'supabase' || process.env.VMI_BRIDGE_STORAGE_ENABLED === 'true'
+          ? new SupabaseBridgeAudioStore()
+          : undefined
+      ),
     },
     { provide: AI_PROVIDER, useClass: GeminiAiProvider },
     {

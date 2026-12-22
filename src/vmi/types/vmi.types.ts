@@ -48,6 +48,8 @@ export interface VmiPlannedQuestion {
   stage: VmiStage;
   questionText: string;
   cvBased: boolean;
+  // Câu dẫn ngắn bám ngữ cảnh câu trả lời trước do Gemini sinh (chỉ dùng đọc nối TTS và hiển thị phụ, không sửa questionText).
+  leadInText?: string;
   // Dấu nội bộ để hỏi nguyên văn câu đã chọn từ Supabase.
   fromQuestionBank?: true;
   // Giữ nguồn nội bộ để loại câu trùng khi chọn lượt kế tiếp.
@@ -93,6 +95,8 @@ export type EvaluateInterviewOutput = Pick<VmiReport,
 export interface VmiTurn {
   questionId: string;
   questionText: string;
+  // Câu dẫn chuyển tiếp ngắn (Giai đoạn 2) đi kèm câu hỏi khi đọc TTS, tách biệt hoàn toàn với questionText chấm điểm.
+  leadInText?: string;
   stage: VmiStage;
   askedAt?: Date;
   answerText?: string;

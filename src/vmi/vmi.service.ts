@@ -1,5 +1,6 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { findTransitionBridge } from './data/transition-bridges';
 import { cvTechnologyTerms, guardedTranscript, refineConfiguration, withRefineDeadline } from './utils/transcript-refine.util';
 import { FINAL_STT_PROVIDER } from './interfaces/final-stt-provider.interface';
 import type { FinalSttProvider } from './interfaces/final-stt-provider.interface';
@@ -25,6 +26,8 @@ import {
 } from '@nestjs/common';
 import { TTS_PROVIDER } from './interfaces/tts-provider.interface';
 import type { TtsProvider } from './interfaces/tts-provider.interface';
+import { BRIDGE_AUDIO_STORE } from './interfaces/bridge-audio-store.interface';
+import type { BridgeAudioStore } from './interfaces/bridge-audio-store.interface';
 import { AI_PROVIDER } from './interfaces/ai-provider.interface';
 import type { AiProvider } from './interfaces/ai-provider.interface';
 import { CV_PROVIDER } from './interfaces/cv-provider.interface';
@@ -115,6 +118,68 @@ export class VmiService {
   }
 
   private readonly synthesizingQuestions = new Map<string, Promise<Buffer>>();
+  private readonly bridgeAudioCache = new Map<string, Buffer>();
+  private readonly synthesizingBridges = new Map<string, Promise<Buffer>>();
+
+  // Lấy WAV câu đệm chuyển tiếp theo thứ tự ưu tiên: RAM -> đĩa tạm -> Supabase Storage (`vmi-bridges`, không tốn TTS) -> fallback VieNeu TTS.
+  async synthesizeBridge(language: string, bridgeId: string): Promise<Buffer> {
+    const found = findTransitionBridge(language, bridgeId);
+    if (!found) throw new NotFoundException('Transition bridge audio not found.');
+    const cacheKey = `${found.language}:${found.bridge.id}`;
+    const inMemory = this.bridgeAudioCache.get(cacheKey);
+    if (inMemory) return inMemory;
+
+    const cacheDir = process.env.VMI_BRIDGE_CACHE_DIR?.trim() || '/tmp/hireus-vmi-bridges';
+    const diskPath = join(cacheDir, `${found.language}-${found.bridge.id}.wav`);
+    try {
+      const fromDisk = await readFile(diskPath);
+      if (fromDisk.length > 44) {
+        this.bridgeAudioCache.set(cacheKey, fromDisk);
+        return fromDisk;
+      }
+    } catch {
+      // Chưa có tệp trên đĩa cục bộ -> tiếp tục tải từ Supabase Storage hoặc fallback TTS.
+    }
+
+    const pending = this.synthesizingBridges.get(cacheKey);
+    if (pending) return pending;
+
+    const resolveBridgeWav = async (): Promise<Buffer> => {
+      // Ưu tiên bản WAV đã tổng hợp sẵn lưu trực tiếp trên Supabase Storage (`vmi-bridges`) để không phải chạy lại TTS.
+      if (this.bridgeStore) {
+        const fromStorage = await this.bridgeStore.getBridgeWav(found.language, found.bridge.id);
+        if (fromStorage && fromStorage.length > 44) {
+          this.bridgeAudioCache.set(cacheKey, fromStorage);
+          try {
+            await mkdir(cacheDir, { recursive: true, mode: 0o700 });
+            await writeFile(diskPath, fromStorage, { mode: 0o600 });
+          } catch {
+            // Bỏ qua nếu không ghi được đĩa tạm, bản RAM vẫn dùng bình thường.
+          }
+          return fromStorage;
+        }
+      }
+
+      // Fallback sang VieNeu TTS cục bộ chỉ khi DB/Storage chưa có bản ghi hoặc đang ở chế độ memory/test.
+      return this.measureSpeech('tts', async () => {
+        if (!this.tts) throw new ServiceUnavailableException();
+        const wav = await this.tts.synthesize(found.bridge.text, found.language);
+        this.bridgeAudioCache.set(cacheKey, wav);
+        try {
+          await mkdir(cacheDir, { recursive: true, mode: 0o700 });
+          await writeFile(diskPath, wav, { mode: 0o600 });
+        } catch {
+          // Bỏ qua nếu không ghi được đĩa tạm, bản RAM vẫn dùng bình thường.
+        }
+        return wav;
+      });
+    };
+
+    const generation = resolveBridgeWav();
+    this.synthesizingBridges.set(cacheKey, generation);
+    try { return await generation; }
+    finally { this.synthesizingBridges.delete(cacheKey); }
+  }
 
   async synthesizeQuestion(userId: string, id: string, questionId: string): Promise<Buffer> {
     const session = await this.ownedSession(userId, id);
@@ -126,9 +191,13 @@ export class VmiService {
     const key = `${id}:${questionId}`;
     const pending = this.synthesizingQuestions.get(key);
     if (pending) return pending;
+    // Nếu Gemini có sinh câu dẫn ngữ cảnh (Giai đoạn 2), đọc liền mạch câu dẫn + câu hỏi chính trong cùng 1 tệp WAV.
+    const spokenText = question.leadInText
+      ? `${question.leadInText} ${question.questionText}`
+      : question.questionText;
     const generation = this.measureSpeech('tts', async () => {
       if (!this.tts) throw new ServiceUnavailableException();
-      return this.tts.synthesize(question.questionText, session.language);
+      return this.tts.synthesize(spokenText, session.language);
     });
     this.synthesizingQuestions.set(key, generation);
     try { return await generation; }
@@ -334,6 +403,7 @@ export class VmiService {
   private serializeTranscript(session: VmiSession) {
     return session.turns.map(turn => ({
       questionId: turn.questionId, questionText: turn.questionText, stage: turn.stage, askedAt: turn.askedAt,
+      ...(turn.leadInText ? { leadInText: turn.leadInText } : {}),
       ...(turn.answerText !== undefined ? { answerText: turn.answerText, answeredAt: turn.answeredAt,
         elapsedSeconds: turn.elapsedSeconds, timedOut: turn.timedOut } : {}),
       ...(turn.finalAnswerText !== undefined ? { finalAnswerText: turn.finalAnswerText } : {}),
@@ -422,10 +492,11 @@ export class VmiService {
       }
       return await this.mutateSession(userId, id, async session => {
         if (session.status !== VmiSessionStatus.IN_PROGRESS) return this.answerResult(session, prepared.acceptedAnswer);
-        // Ghi ID nguồn theo lượt để lần retry và các câu kế tiếp vẫn loại được câu đã hỏi.
+        // Ghi ID nguồn theo lượt và câu dẫn ngữ cảnh (nếu Gemini sinh) để TTS đọc tự nhiên mà vẫn giữ nguyên questionText.
         const turn: VmiTurn = {
           questionId: randomUUID(), questionText: generated.questionText, stage: generated.stage,
           cvBased: generated.cvBased, askedAt: new Date(Date.now()),
+          ...(generated.leadInText ? { leadInText: generated.leadInText } : {}),
           ...(generated.bankQuestion ? { bankQuestion: { ...generated.bankQuestion } } : {}),
         };
         session.turns.push(turn);
@@ -476,6 +547,7 @@ export class VmiService {
       completed, acceptedAnswer,
       ...(question ? { question: {
         questionId: question.questionId, questionText: question.questionText, stage: question.stage, askedAt: question.askedAt,
+        ...(question.leadInText ? { leadInText: question.leadInText } : {}),
       } } : {}),
     };
   }
@@ -524,6 +596,7 @@ export class VmiService {
     @Optional() @Inject(TTS_PROVIDER) private readonly tts?: TtsProvider,
     @Optional() @Inject(STT_PROVIDER) private readonly stt?: SttProvider,
     @Optional() @Inject(FINAL_STT_PROVIDER) private readonly finalStt?: FinalSttProvider,
+    @Optional() @Inject(BRIDGE_AUDIO_STORE) private readonly bridgeStore?: BridgeAudioStore,
   ) {}
 
   getOptions() {

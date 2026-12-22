@@ -4,6 +4,7 @@ import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
+import { DatabaseService } from '../src/database/database.service';
 import { AI_PROVIDER } from '../src/vmi/interfaces/ai-provider.interface';
 import { CV_PROVIDER } from '../src/vmi/interfaces/cv-provider.interface';
 import { VMI_SESSION_REPOSITORY } from '../src/vmi/interfaces/vmi-session-repository.interface';
@@ -27,7 +28,9 @@ describe('VMI sessions (e2e)', () => {
 
   beforeAll(async () => {
     fetchMock = jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Real fetch is forbidden in VMI e2e'));
+    // Giả lập DatabaseService trong bài test E2E VMI dùng bộ nhớ RAM để không phụ thuộc PostgreSQL cục bộ.
     const module = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(DatabaseService).useValue({})
       .overrideProvider(AI_PROVIDER).useValue(ai).compile();
     app = module.createNestApplication();
     await app.init();
@@ -177,7 +180,9 @@ describe('VMI sessions with an overridden CV provider (e2e)', () => {
     const cv = { getSummary: jest.fn().mockResolvedValue(sourceCv) };
     const ai = { refineTranscript: jest.fn().mockImplementation(async input => input.rawText), initInterviewContext: jest.fn().mockResolvedValue(structuredClone(aiResult)) };
     const fetchMock = jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Real fetch is forbidden in VMI e2e'));
+    // Giả lập DatabaseService để tách biệt bài test snapshot CV khỏi PostgreSQL cục bộ.
     const module = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(DatabaseService).useValue({})
       .overrideProvider(AI_PROVIDER).useValue(ai)
       .overrideProvider(CV_PROVIDER).useValue(cv).compile();
     const app = module.createNestApplication();

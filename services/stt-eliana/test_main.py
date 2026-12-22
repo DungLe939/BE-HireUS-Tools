@@ -34,7 +34,10 @@ class ElianaConfigTests(unittest.TestCase):
     def test_defaults_and_overrides(self):
         with patch.dict(os.environ, {}, clear=True), patch.object(main, "available_cpu_threads", return_value=4):
             cfg = main.eliana_config()
-        self.assertEqual((cfg.model, cfg.device, cfg.dtype, cfg.cpu_threads), (main.DEFAULT_ELIANA_MODEL, "cpu", "float32", 4))
+        self.assertEqual(
+            (cfg.model, cfg.device, cfg.dtype, cfg.cpu_threads, cfg.decode_mode, cfg.beam_size, cfg.hotword_bonus),
+            (main.DEFAULT_ELIANA_MODEL, "cpu", "float32", 4, "beam", 10, 1.6),
+        )
 
         with patch.dict(os.environ, {"ELIANA_DEVICE": "cuda", "ELIANA_CPU_THREADS": "2"}, clear=True):
             gpu = main.eliana_config()
@@ -54,6 +57,9 @@ class ElianaConfigTests(unittest.TestCase):
             "ELIANA_MODEL": ["", "bad model name"],
             "ELIANA_DTYPE": ["float16", "int8"],
             "ELIANA_CPU_THREADS": ["0", "65", "abc"],
+            "ELIANA_DECODE_MODE": ["", "viterbi"],
+            "ELIANA_BEAM_SIZE": ["0", "33", "x"],
+            "ELIANA_HOTWORD_BONUS": ["-0.5", "6.0", "nan", "abc"],
         }.items():
             for val in bad_values:
                 with self.subTest(key=key, val=val), patch.dict(os.environ, {key: val}, clear=True):
@@ -64,7 +70,14 @@ class ElianaConfigTests(unittest.TestCase):
 class ElianaServiceTests(unittest.TestCase):
     def setUp(self):
         main.app.state.lock = threading.Lock()
-        main.app.state.model = MagicMock()
+        main.app.state.model = MagicMock(spec=["transcribe"])
+        main.app.state.config = main.ElianaConfig(
+            model=main.DEFAULT_ELIANA_MODEL,
+            device="cpu",
+            dtype="float32",
+            cpu_threads=4,
+            decode_mode="greedy",
+        )
         main.app.state.ready = True
 
     # Đảm bảo audio hợp lệ trả về văn bản tiếng Việt và độ dài chuẩn.
@@ -144,6 +157,39 @@ class ElianaServiceTests(unittest.TestCase):
         with self.assertRaises(HTTPException) as err:
             main.decode_audio(wav(196), "audio/wav", 195000)
         self.assertEqual(err.exception.status_code, 422)
+
+
+class HotwordBeamDecoderTests(unittest.TestCase):
+    # Kiểm thử CTC Prefix Beam Search + Hotword Trie ưu tiên đúng thuật ngữ IT khi xác suất âm học sát nhau.
+    def test_beam_decoder_prefers_hotword_over_close_competitor(self):
+        import torch
+        import ctc_hotwords as ch
+
+        class FakeSp:
+            def unk_id(self):
+                return 1
+
+            def encode_as_ids(self, text):
+                return {"redis": [2, 3], "redi": [2, 4]}.get(text, [1])
+
+        trie = ch.HotwordTrie(["redis"], FakeSp())
+        self.assertEqual(trie.count, 1)
+
+        # Khung 0 chọn token 2; khung 1 token 4 hơi nhỉnh hơn token 3 (3.0 vs 2.6), nhưng hotword "redis"=[2,3] kéo điểm lên.
+        logits = torch.full((2, 6), -10.0)
+        logits[0, 2] = 4.0
+        logits[1, 4] = 3.0
+        logits[1, 3] = 2.6
+
+        without_hw = ch.ctc_beam_decode_single(logits, None, beam_size=6, top_k=5, hotword_bonus=0.0)
+        with_hw = ch.ctc_beam_decode_single(logits, trie, beam_size=6, top_k=5, hotword_bonus=1.6)
+        self.assertEqual(without_hw, [2, 4])
+        self.assertEqual(with_hw, [2, 3])
+
+    # Kiểm thử tách chuỗi hotwords động gửi kèm theo request.
+    def test_parse_extra_hotwords(self):
+        self.assertEqual(main.parse_extra_hotwords("NestJS, PostgreSQL\nRabbitMQ;  "), ["nestjs", "postgresql", "rabbitmq"])
+        self.assertEqual(main.parse_extra_hotwords("   "), [])
 
 
 if __name__ == "__main__":

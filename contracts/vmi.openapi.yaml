@@ -119,6 +119,46 @@ paths:
           description: VMI_TTS_UNAVAILABLE; invalid config, network error or upstream overload.
         '504':
           description: VMI_TTS_TIMEOUT; request or response body timed out.
+  /vmi/audio/bridges/{language}/{bridgeId}:
+    get:
+      operationId: getVmiTransitionBridgeAudio
+      summary: Serve pre-synthesized WAV audio for a natural transition bridge phrase (80 clips across 8 groups).
+      description: |
+        Serves pre-synthesized WAV transition phrases stored directly in Supabase
+        Storage (`vmi-bridges/{language}/{bridgeId}.wav`) with RAM and local disk
+        caching, eliminating repeated TTS calls without adding any extra database
+        table. Falls back to live TTS only when the pre-baked file is unavailable.
+        Covers 8 groups (`SESSION_WELCOME`, `OPENING_TO_TECH`, `TECH_NEXT`,
+        `LONG_ANSWER_ACK`, `SHORT_ANSWER_ACK`, `TO_CLOSING`, `FINAL_WRAPUP`,
+        `EARLY_FINISH_WRAPUP`) for both `vi` and `en`.
+      parameters:
+        - $ref: '#/components/parameters/TestUserId'
+        - name: language
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Language'
+        - name: bridgeId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^(welcome_[1-5]|opening_[1-5]|tech_([1-9]|10)|long_[1-4]|short_[1-4]|closing_[1-4]|wrapup_[1-4]|early_[1-4])$'
+            example: welcome_1
+      responses:
+        '200':
+          description: Cached WAV audio. Cache-Control is public, max-age=86400.
+          content:
+            audio/wav:
+              schema: { type: string, format: binary }
+        '404':
+          description: Unknown language or bridgeId.
+        '502':
+          description: VMI_TTS_UNAVAILABLE; upstream rejected request or malformed WAV.
+        '503':
+          description: VMI_TTS_UNAVAILABLE; TTS adapter unavailable.
+        '504':
+          description: VMI_TTS_TIMEOUT; TTS timed out.
   /vmi/options:
     get:
       operationId: getVmiOptions
@@ -786,6 +826,9 @@ components:
           format: uuid
         questionText:
           type: string
+        leadInText:
+          type: string
+          description: Optional short contextual lead-in phrase spoken right before questionText (Phase 2).
         stage:
           type: string
           enum: [OPENING, TECHNICAL, CLOSING]
@@ -865,6 +908,9 @@ components:
           format: uuid
         questionText:
           type: string
+        leadInText:
+          type: string
+          description: Optional short contextual lead-in phrase spoken right before questionText (Phase 2).
         stage:
           type: string
           enum: [OPENING, TECHNICAL, CLOSING]

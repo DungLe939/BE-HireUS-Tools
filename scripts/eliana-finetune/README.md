@@ -14,28 +14,20 @@ Bộ công cụ này giúp bạn tinh chỉnh `nhathoangdev/Eliana-ASR-2.0-vi` t
      {"audio": "clips/it_006.wav", "text": "trong dự án gần nhất em dùng postgresql làm cơ sở dữ liệu chính và redis để cache dữ liệu truy cập thường xuyên"}
      ```
 
-## 2. Chạy fine-tune trên Google Colab GPU *(khuyến nghị)* hoặc Kaggle GPU
+## 2. Chạy fine-tune trên Google Colab GPU (T4 / L4 / A100)
 
-### Cách A — Google Colab (T4 / L4 / A100)
-
-1. Tạo thư mục trên Google Drive tên **`hireus-vmi-it-asr`** gồm: thư mục `clips/`, `train.jsonl`, `dev.jsonl` và tệp [train_eliana_it.py](./train_eliana_it.py) *(hoặc nén tất cả thành 1 tệp `.zip` nếu muốn upload trực tiếp)*.
+1. Tạo thư mục trên Google Drive tên **`hireus-vmi-it-asr`** gồm: thư mục `clips/`, `train.jsonl`, `dev.jsonl`, `it_synth_prompts_vi.tsv`, `it_hotwords.txt` và tệp [train_eliana_it.py](./train_eliana_it.py) *(hoặc nén tất cả thành 1 tệp `.zip` để upload trực tiếp)*.
 2. Mở [Google Colab](https://colab.research.google.com/) → **File → Upload notebook** → chọn [eliana_it_finetune_colab.ipynb](./eliana_it_finetune_colab.ipynb).
-3. Vào **Runtime → Change runtime type → chọn T4 GPU** (hoặc L4/A100).
-4. Chạy lần lượt 5 cell (**Runtime → Run all**). Notebook sẽ tự gắn Google Drive, trộn 200 câu VIVOS chống quên tiếng Việt, in **Baseline vs Best dev WER / IT recall**, rồi lưu thẳng tệp nén `eliana-2.0-vi-it-finetuned.tar.gz` vào `MyDrive/hireus-vmi-it-asr-output/`.
-
-### Cách B — Kaggle GPU (T4 x2 / P100)
-
-1. Tạo một **Kaggle Dataset** (ví dụ `hireus-vmi-it-asr`) gồm: thư mục `clips/`, `train.jsonl`, `dev.jsonl` và tệp [train_eliana_it.py](./train_eliana_it.py).
-2. Upload notebook [eliana_it_finetune_kaggle.ipynb](./eliana_it_finetune_kaggle.ipynb) lên Kaggle, bật **Accelerator: GPU T4 x2** hoặc **P100** và bật Internet để tải trọng số gốc + tập VIVOS trộn chống quên tiếng Việt.
-3. Chạy lần lượt các cell và tải tệp `/kaggle/working/eliana-2.0-vi-it-finetuned.tar.gz` trong tab **Output**.
+3. Vào **Runtime → Change runtime type → chọn T4 / L4 / A100 GPU**.
+4. Chạy lần lượt các cell để huấn luyện v3 (4 trụ cột dữ liệu + 587 từ khóa IT), đánh giá trên `g-group-ai-lab/vi-asr-tech-test` và publish lên Hugging Face (`Chocov1c/SilverLotus-ASR-v1.0`).
 
 ## 3. Lắp checkpoint đã fine-tune vào HireUS VMI
 
 Giải nén thư mục checkpoint về máy (chứa 3 tệp: `config.json`, `model.safetensors`, `units.model`) rồi khởi chạy cụm VMI với biến `ELIANA_MODEL`:
 
 ```bash
-ELIANA_MODEL="$HOME/models/eliana-2.0-vi-it-finetuned" \
-PORT=3001 ./scripts/start-vmi-local.sh --no-testbed
+ELIANA_MODEL=Chocov1c/SilverLotus-ASR-v1.0 \
+PORT=3001 ./scripts/start-vmi-local.sh --no-testbed --supabase
 ```
 
 Hệ thống sẽ tự định tuyến:

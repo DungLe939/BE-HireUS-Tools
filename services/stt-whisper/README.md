@@ -80,32 +80,14 @@ default multiprocessing lock. No resource-tracker warnings are filtered/disabled
 Model small and large were both transcribed then stopped with SIGTERM without the
 previous leaked-semaphore warning. Restart a worker if native inference hangs.
 
-## Measure and verify
+## Verify offline
 
-From `backend/`, using this venv's Python:
-
-```bash
-python scripts/measure-stt-latency.py --models small \
-  --lengths 5 15 30 60 --repeats 3 --with-comparison \
-  --cache-dir /tmp/hireus-stt-models --output-dir /tmp/hireus-stt-benchmark
-```
-
-Default profile is beam5/VAD off/conditioning on; `--with-comparison` adds the
-fast profile. The script generates whole repeated espeak utterances plus silence,
-measures sequential HTTP latency after warmup, computes word-error counts against
-known text and inspects shutdown warnings. It never prints/saves transcripts.
-Synthetic repeated speech has very high WER here, so it cannot establish human
-speech accuracy. See `backend/docs/vmi/tts-stt-integration-notes.md` for real
-measurements and limitations. Record real vi/en speech with technical terms
-before choosing a production model.
-
-Offline tests use mocks, never download a model:
+Offline tests use mocks and never download a model:
 
 ```bash
 pip install 'httpx>=0.27,<1'
 # From backend/:
 python -m unittest discover -s services/stt-whisper -p 'test_*.py' -v
-python -m unittest discover -s scripts -p 'test_*.py' -v
 ```
 
 The deployed selection is the faster-whisper `small` alias, loaded once and

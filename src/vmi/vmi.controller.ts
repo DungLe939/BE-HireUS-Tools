@@ -30,6 +30,16 @@ export class VmiController {
     return this.service.transcribeAudio(userId, id, audio);
   }
 
+  // Phục vụ WAV câu đệm chuyển tiếp đã được cache sẵn theo ngôn ngữ và mã câu để phát tức thì khi chuyển lượt.
+  @Get('audio/bridges/:language/:bridgeId')
+  @Header('Cache-Control', 'public, max-age=86400')
+  async getBridgeAudio(
+    @Param('language') language: string,
+    @Param('bridgeId') bridgeId: string,
+  ) {
+    return new StreamableFile(await this.service.synthesizeBridge(language, bridgeId), { type: 'audio/wav' });
+  }
+
   @Get('sessions/:id/questions/:questionId/audio')
   @Header('Cache-Control', 'no-store')
   async getQuestionAudio(

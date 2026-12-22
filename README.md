@@ -64,16 +64,19 @@ Script shell nạp lại schema `public` trong database local `hireus`. Lần đ
 
 1. Đặt `GEMINI_API_KEY`, `GEMINI_MODEL`, `SUPABASE_URL` và
    `SUPABASE_SECRET_KEY` trong `.env` của backend. Khóa Supabase chỉ dùng ở Nest.
-2. Khởi động [Whisper](services/stt-whisper/README.md) (`WHISPER_STT_BASE_URL`, dùng cho tiếng Anh `en` và dự phòng), tùy chọn [Eliana-ASR-2.0-vi](services/stt-eliana/README.md) (`ELIANA_STT_BASE_URL`, chuyên tiếng Việt `vi`) và [VieNeu](services/tts-vieneu/README.md) để phát câu hỏi. Testbed dùng eSpeak NG cục bộ khi API phát âm thanh báo lỗi.
-3. Khởi chạy nhanh toàn bộ cụm dịch vụ bằng một lệnh từ `backend/`:
+2. Cụm dịch vụ giọng nói cục bộ của VMI gồm:
+   - [SilverLotus-ASR-v1.0 (`stt-eliana`)](services/stt-eliana/README.md) (`ELIANA_STT_BASE_URL`, cổng `8002`): nhận diện tiếng Việt (`vi`) với Beam Search + 587 từ khóa IT (`Chocov1c/SilverLotus-ASR-v1.0`).
+   - [Whisper (`stt-whisper`)](services/stt-whisper/README.md) (`WHISPER_STT_BASE_URL`, cổng `8001`): nhận diện tiếng Anh (`en`) và dự phòng khi `stt-eliana` tắt.
+   - [VieNeu TTS](services/tts-vieneu/README.md) (cổng `1920`): tổng hợp giọng đọc câu hỏi (kèm câu dẫn ngữ cảnh `leadInText` Giai đoạn 2 nếu có). Riêng **80 câu đệm chuyển tiếp** (mở đầu, chuyển chặng, ghi nhận câu ngắn/dài, kết thúc trọn vẹn và kết thúc sớm) đã tổng hợp sẵn và lưu trên **Supabase Storage (`vmi-bridges`)** để phát tức thì mà không phải gọi lại TTS.
+   - **Qwen3-ASR 1.7B** (`scripts/bench/qwen_final_job.py` hoặc worker từ xa `QWEN_ASR_BASE_URL`): hậu xử lý tạo bản chép cuối chính xác (`finalAnswerText`) trước khi Gemini chấm điểm.
+3. Khởi chạy nhanh toàn bộ cụm dịch vụ nối với Frontend Next.js (`3000`) và Supabase bằng một lệnh từ `backend/`:
 
    ```bash
-   ./scripts/start-vmi-local.sh
+   PORT=3001 ./scripts/start-vmi-local.sh --no-testbed --supabase
    ```
 
-   Script tự bật Whisper (`8001`, EN), Eliana-ASR-2.0-vi (`8002`, VI — hỗ trợ checkpoint fine-tune qua `ELIANA_MODEL`, xem [scripts/eliana-finetune/README.md](scripts/eliana-finetune/README.md)), VieNeu (`1920`), NestJS (`3000`, kèm hậu xử lý Qwen3-ASR 1.7B nếu có venv/model cục bộ) và Testbed (`8080`), chờ health-check xong rồi in link `http://localhost:8080`; nhấn `Ctrl+C` để dừng toàn bộ. Hỗ trợ `--no-tts`, `--no-eliana`, `--no-qwen`, `--no-testbed`, `--supabase`.
-   Nếu muốn chạy tay từng terminal, chạy `HOST=127.0.0.1 npm run start:dev` và
-   `python3 scripts/serve-testbed.py` (đặt `BACKEND_URL` nếu Nest dùng cổng khác).
+   Script tự bật Whisper (`8001`), SilverLotus-ASR-v1.0 (`8002`), VieNeu (`1920`), và NestJS (`3001`, kèm hậu xử lý Qwen3-ASR 1.7B nếu có venv/model cục bộ); nhấn `Ctrl+C` để dừng toàn bộ. Hỗ trợ `--no-tts`, `--no-eliana`, `--no-qwen`, `--no-testbed`, `--supabase`.
+   Nếu cần chạy kèm Mini Testbed độc lập ở cổng `8080`, chạy `./scripts/start-vmi-local.sh` (bỏ `--no-testbed`) hoặc chạy tay `python3 scripts/serve-testbed.py`.
 
 Với phiên không CV và đã cấu hình Supabase, Nest đọc tối đa 48 ứng viên từ
 `interview_questions` theo ngôn ngữ. Gemini chọn câu kỹ thuật đầu theo vị trí và
@@ -113,10 +116,8 @@ giá tiếp tục gọi Gemini.
   phiên tiếp tục từ kế hoạch đã lưu. Ngay cả trước khi bật tag, các câu kỹ thuật
   có dự phòng sẽ chờ Gemini tối đa 6 giây trước khi dùng một câu chưa hỏi.
   Câu kết dùng câu đã chuẩn bị lúc mở phiên.
-- Xem [chuẩn bị corpus và đo Whisper](docs/vmi/whisper-training.md) để thu
-  transcript tiếng Việt có thuật ngữ IT, kiểm tra phân tập người nói và chạy baseline.
-- Xem [phép đo độ trễ theo lượt VMI-14](docs/vmi/turn-latency.md) để chạy lại
-  so sánh chế độ chọn tag tự động và cục bộ qua API VMI.
+- Xem quy trình fine-tune `Chocov1c/SilverLotus-ASR-v1.0` tại
+  [scripts/eliana-finetune/README.md](scripts/eliana-finetune/README.md) và hướng dẫn cài đặt venv cục bộ tại [scripts/bench/README.md](scripts/bench/README.md).
 
 ## Lưu phiên thật, xác thực Supabase và hậu xử lý Qwen3-ASR (VMI-09 / C1 / C2)
 

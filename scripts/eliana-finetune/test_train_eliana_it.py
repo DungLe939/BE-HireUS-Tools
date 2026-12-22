@@ -77,7 +77,8 @@ class ElianaFinetuneScriptTests(unittest.TestCase):
     # Xác minh đóng băng encoder, mở khóa reader/head và một bước backward CTC loss cho kết quả hữu hạn.
     def test_freeze_encoder_and_ctc_step(self):
         model = TinyElianaMock(vocab_size=32)
-        trainable = trainer.configure_trainable_params(model, train_encoder=False)
+        # Kiểm tra đóng băng hoàn toàn encoder vs mở khóa N lớp trên cùng.
+        trainable = trainer.configure_trainable_params(model, train_encoder=False, unfreeze_encoder_layers=0)
         self.assertFalse(any(p.requires_grad for p in model.encoder.parameters()))
         self.assertTrue(model.layer_weights.requires_grad)
         self.assertTrue(all(p.requires_grad for p in model.reader.parameters()))
@@ -97,8 +98,8 @@ class ElianaFinetuneScriptTests(unittest.TestCase):
         self.assertIsNone(model.encoder.weight.grad)
         self.assertIsNotNone(model.head.weight.grad)
 
-    # Xác minh đọc manifest JSONL và kiểm tra tính hợp lệ file notebook Kaggle.
-    def test_manifest_and_kaggle_notebook_json_valid(self):
+    # Xác minh đọc manifest JSONL và kiểm tra tính hợp lệ file notebook Colab chuẩn.
+    def test_manifest_and_colab_notebook_json_valid(self):
         with tempfile.TemporaryDirectory(prefix="eliana-manifest-") as tmp:
             mf = Path(tmp) / "train.jsonl"
             mf.write_text(json.dumps({"audio": "clips/a.wav", "text": "Dùng Docker & Redis!"}) + "\n", encoding="utf-8")
@@ -106,10 +107,67 @@ class ElianaFinetuneScriptTests(unittest.TestCase):
             self.assertEqual(len(rows), 1)
             self.assertEqual(rows[0]["text"], "dùng docker redis")
 
-        for nb_name in ("eliana_it_finetune_kaggle.ipynb", "eliana_it_finetune_colab.ipynb"):
-            nb_path = Path(__file__).resolve().parent / nb_name
-            nb = json.loads(nb_path.read_text(encoding="utf-8"))
-            self.assertGreaterEqual(len(nb["cells"]), 5, nb_name)
+        nb_path = Path(__file__).resolve().parent / "eliana_it_finetune_colab.ipynb"
+        nb = json.loads(nb_path.read_text(encoding="utf-8"))
+        self.assertGreaterEqual(len(nb["cells"]), 5, nb_path.name)
+
+    # Đảm bảo toàn bộ 240 câu mở rộng trong it_synth_prompts_vi.tsv không chứa <unk> và phủ 100% it_hotwords.txt.
+    def test_v3_synth_prompts_encode_without_unk_and_cover_hotwords(self):
+        synth_file = Path(__file__).resolve().parent / "it_synth_prompts_vi.tsv"
+        hotwords_file = Path(__file__).resolve().parents[2] / "services/stt-eliana/it_hotwords.txt"
+        lines = [line for line in synth_file.read_text(encoding="utf-8").splitlines() if line.strip()]
+        self.assertGreaterEqual(len(lines) - 1, 200)
+
+        norm_texts: list[str] = []
+        for row in lines[1:]:
+            prompt_id, _cat, text = row.split("\t")
+            normalized = trainer.normalize_eliana_text(text)
+            self.assertEqual(normalized, text, f"Câu {prompt_id} chưa được chuẩn hóa sạch.")
+            norm_texts.append(normalized)
+
+        # Kiểm tra độ phủ 100% bộ từ khóa IT mở rộng trong it_hotwords.txt.
+        hotwords = [
+            line.strip()
+            for line in hotwords_file.read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.strip().startswith("#")
+        ]
+        corpus = " || ".join(f" {t} " for t in norm_texts)
+        missing = [w for w in hotwords if f" {w} " not in corpus]
+        self.assertEqual(missing, [], f"Còn thiếu hotword trong it_synth_prompts_vi.tsv: {missing[:10]}")
+
+        tok_matches = glob.glob(
+            str(Path(__file__).resolve().parents[1] / "bench/envs/models/hub/models--nhathoangdev--Eliana-ASR-2.0-vi/snapshots/*/units.model")
+        )
+        if not tok_matches:
+            self.skipTest("Chưa tải sẵn units.model của Eliana-ASR-2.0-vi trên máy.")
+        sp = spm.SentencePieceProcessor(model_file=tok_matches[0])
+        for row in lines[1:]:
+            prompt_id, _cat, text = row.split("\t")
+            ids = sp.encode_as_ids(text)
+            self.assertNotIn(sp.unk_id(), ids, f"Câu {prompt_id} chứa <unk>: {text}")
+
+    # Xác minh hàm load_it_terms_file và save_eliana_checkpoint giữ chuẩn bfloat16 cho ma trận encoder >= 2D.
+    def test_load_it_terms_and_bf16_encoder_save(self):
+        from unittest.mock import patch
+
+        hotwords_file = Path(__file__).resolve().parents[2] / "services/stt-eliana/it_hotwords.txt"
+        terms = trainer.load_it_terms_file(hotwords_file)
+        self.assertIn("kubernetes", terms)
+        self.assertIn("overfitting", terms)
+
+        model = TinyElianaMock(vocab_size=32)
+        captured: dict = {}
+
+        def fake_save(_out_dir, _cfg, state_dict, _units):
+            captured.update(state_dict)
+
+        with patch("eliana_asr.hub.save_model_dir", side_effect=fake_save):
+            trainer.save_eliana_checkpoint(Path("/tmp/unused"), {}, model, Path("/tmp/u"), save_encoder_bf16=True)
+
+        self.assertEqual(captured["encoder.weight"].dtype, torch.bfloat16)
+        self.assertEqual(captured["encoder.bias"].dtype, torch.float32)
+        self.assertEqual(captured["reader.weight"].dtype, torch.float32)
+        self.assertEqual(captured["head.weight"].dtype, torch.float32)
 
 
 if __name__ == "__main__":

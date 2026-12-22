@@ -4,6 +4,7 @@ import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
+import { DatabaseService } from '../src/database/database.service';
 import { AI_PROVIDER } from '../src/vmi/interfaces/ai-provider.interface';
 import { CV_PROVIDER } from '../src/vmi/interfaces/cv-provider.interface';
 import { VMI_SESSION_REPOSITORY } from '../src/vmi/interfaces/vmi-session-repository.interface';
@@ -37,7 +38,9 @@ describe('VMI history (e2e)', () => {
     ai.generateNextQuestion.mockReset().mockImplementation(async input => ({ stage: input.stage, questionText: 'Follow-up question', cvBased: input.requireCvBased }));
     ai.evaluateInterview.mockReset().mockResolvedValue({ technical: 74.999, problemSolving: 74.999, communication: 74.999,
       strengths: ['Strength'], knowledgeGaps: ['Gap'], suggestedAnswers: ['Guidance'], reviewTopics: ['Topic'] });
+    // Giả lập DatabaseService trong bài test E2E VMI dùng bộ nhớ RAM để không phụ thuộc PostgreSQL cục bộ.
     const module = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(DatabaseService).useValue({})
       .overrideProvider(AI_PROVIDER).useValue(ai)
       .overrideProvider(CV_PROVIDER).useValue(cv).compile();
     app = module.createNestApplication(); await app.init();

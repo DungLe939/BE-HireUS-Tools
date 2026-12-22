@@ -71,7 +71,14 @@ WHISPER_VENV="${WHISPER_VENV:-$BACKEND_DIR/scripts/bench/envs/faster-whisper-sma
 ELIANA_VENV="${ELIANA_VENV:-$BACKEND_DIR/scripts/bench/envs/eliana-2.0-vi}"
 VIENEU_VENV="${VIENEU_VENV:-$BACKEND_DIR/scripts/bench/envs/vieneu-turbo-fp32}"
 QWEN_VENV="${QWEN_VENV:-$BACKEND_DIR/scripts/bench/envs/qwen-1.7b}"
-ELIANA_MODEL_ID="${ELIANA_MODEL:-nhathoangdev/Eliana-ASR-2.0-vi}"
+# Tự động ưu tiên checkpoint SilverLotus-ASR-v1.0 (v3) cục bộ, sau đó v1 cục bộ, rồi mới fallback sang Hugging Face.
+DEFAULT_ELIANA_MODEL="Chocov1c/SilverLotus-ASR-v1.0"
+if [[ -d "$MODELS_DIR/eliana-2.0-vi-it-v3" ]]; then
+  DEFAULT_ELIANA_MODEL="$MODELS_DIR/eliana-2.0-vi-it-v3"
+elif [[ -d "$MODELS_DIR/eliana-2.0-vi-it-finetuned" ]]; then
+  DEFAULT_ELIANA_MODEL="$MODELS_DIR/eliana-2.0-vi-it-finetuned"
+fi
+ELIANA_MODEL_ID="${ELIANA_MODEL:-$DEFAULT_ELIANA_MODEL}"
 REF_ALBA="${VIENEU_REF_ALBA:-$BACKEND_DIR/scripts/bench/out/preview/voixa/alba-en.wav}"
 REF_NHAT_PHONG="${VIENEU_REF_NHAT_PHONG:-$BACKEND_DIR/scripts/bench/out/preview/voixa/nhat-phong.wav}"
 
@@ -194,12 +201,12 @@ else
   WHISPER_PID=""
 fi
 
-# 1b. Khởi chạy Eliana-ASR-2.0-vi chuyên tiếng Việt (hoặc checkpoint đã fine-tune qua ELIANA_MODEL).
+# 1b. Khởi chạy SilverLotus-ASR-v1.0 (chuyên tiếng Việt IT, có thể ghi đè qua ELIANA_MODEL).
 ELIANA_PID=""
 ELIANA_URL=""
 if [[ "$ENABLE_ELIANA" == true ]]; then
-  if ensure_venv_python "$ELIANA_VENV" && { [[ -d "$ELIANA_MODEL_ID" ]] || [[ -d "$MODELS_DIR/hub/models--nhathoangdev--Eliana-ASR-2.0-vi" ]]; }; then
-    echo "-> Đang bật Eliana-ASR-2.0-vi STT cho tiếng Việt (127.0.0.1:$ELIANA_PORT, model=$ELIANA_MODEL_ID)..."
+  if ensure_venv_python "$ELIANA_VENV" && { [[ -d "$ELIANA_MODEL_ID" ]] || [[ -d "$MODELS_DIR/hub/models--Chocov1c--SilverLotus-ASR-v1.0" ]] || [[ -d "$MODELS_DIR/hub/models--nhathoangdev--Eliana-ASR-2.0-vi" ]]; }; then
+    echo "-> Đang bật SilverLotus-ASR-v1.0 STT cho tiếng Việt (127.0.0.1:$ELIANA_PORT, model=$ELIANA_MODEL_ID)..."
     (
       cd "$BACKEND_DIR"
       HF_HOME="$MODELS_DIR" \
@@ -207,6 +214,8 @@ if [[ "$ENABLE_ELIANA" == true ]]; then
       ELIANA_MODEL="$ELIANA_MODEL_ID" \
       ELIANA_DEVICE="${ELIANA_DEVICE:-cpu}" \
       ELIANA_DTYPE="${ELIANA_DTYPE:-float32}" \
+      ELIANA_DECODE_MODE="${ELIANA_DECODE_MODE:-beam}" \
+      ELIANA_HOTWORD_BONUS="${ELIANA_HOTWORD_BONUS:-1.6}" \
       VMI_AUDIO_MAX_BYTES="${VMI_AUDIO_MAX_BYTES:-15728640}" \
       VMI_AUDIO_MAX_DURATION_MS="${VMI_AUDIO_MAX_DURATION_MS:-195000}" \
       exec "$ELIANA_VENV/bin/python" -B -m uvicorn --app-dir services/stt-eliana main:app \
@@ -308,7 +317,7 @@ if [[ -n "$WHISPER_PID" ]]; then
   wait_for_http "Whisper STT (EN)" "http://127.0.0.1:$STT_PORT/health" "$WHISPER_PID" "$LOG_DIR/whisper.log" 90
 fi
 if [[ -n "$ELIANA_PID" ]]; then
-  wait_for_http "Eliana-ASR-2.0-vi (VI)" "http://127.0.0.1:$ELIANA_PORT/health" "$ELIANA_PID" "$LOG_DIR/eliana.log" 120
+  wait_for_http "SilverLotus-ASR-v1.0 (VI)" "http://127.0.0.1:$ELIANA_PORT/health" "$ELIANA_PID" "$LOG_DIR/eliana.log" 120
 fi
 if [[ -n "$VIENEU_PID" ]]; then
   wait_for_http "VieNeu TTS" "http://127.0.0.1:$TTS_PORT/health" "$VIENEU_PID" "$LOG_DIR/vieneu.log" 90

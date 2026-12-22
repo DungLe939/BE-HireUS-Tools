@@ -3,6 +3,7 @@ import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
+import { DatabaseService } from '../src/database/database.service';
 import { AI_PROVIDER } from '../src/vmi/interfaces/ai-provider.interface';
 import { VMI_SESSION_REPOSITORY } from '../src/vmi/interfaces/vmi-session-repository.interface';
 import type { VmiSessionRepository } from '../src/vmi/interfaces/vmi-session-repository.interface';
@@ -18,7 +19,9 @@ describe('VMI evaluation (e2e)', () => {
   beforeAll(async () => {
     fetchMock = jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Real network forbidden'));
     jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+    // Giả lập DatabaseService trong bài test E2E VMI dùng bộ nhớ RAM để không phụ thuộc PostgreSQL cục bộ.
     const module = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(DatabaseService).useValue({})
       .overrideProvider(AI_PROVIDER).useValue(ai).compile();
     app = module.createNestApplication(); await app.init();
     repository = app.get(VMI_SESSION_REPOSITORY);
