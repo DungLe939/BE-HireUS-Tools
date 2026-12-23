@@ -1,5 +1,5 @@
 {
-  "exclude": ["node_modules", "dist", "tools/job-tracking"],
+  "exclude": ["node_modules", "dist", "tools/job-tracking", "scripts/bench/envs"],
   "compilerOptions": {
     "module": "nodenext",
     "moduleResolution": "nodenext",

@@ -5,8 +5,9 @@ Nhật Phong đọc phiên Việt. Hai giọng được nạp vào RAM từ mẫ
 vận hành cung cấp. API vẫn trả WAV PCM16 mono 44,1 kHz có kích thước hữu hạn.
 
 Dùng VieNeu Turbo FP32 với checkout và lockfile theo
-[hướng dẫn benchmark](../../scripts/bench/README.md). Cần `ffmpeg` và môi trường
-VieNeu có FastAPI, uvicorn và soxr theo lockfile. Biến `VIENEU_REF_ALBA` và
+[hướng dẫn môi trường](../../scripts/bench/README.md), hoặc cài gói từ
+[requirements.txt](./requirements.txt). Cần `ffmpeg` và môi trường VieNeu có
+FastAPI, uvicorn, soxr, pydantic và httpx. Biến `VIENEU_REF_ALBA` và
 `VIENEU_REF_NHAT_PHONG` trỏ tới hai WAV tham chiếu cục bộ. Không đặt WAV hay nội
 dung phỏng vấn trong Git.
 

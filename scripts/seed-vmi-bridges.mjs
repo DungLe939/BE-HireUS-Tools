@@ -3,14 +3,19 @@
 import { readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import dotenv from 'dotenv';
 import { createClient } from '@supabase/supabase-js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const backendDir = resolve(__dirname, '..');
-const BUCKET_NAME = (process.env.VMI_BRIDGE_STORAGE_BUCKET || 'vmi-bridges').trim() || 'vmi-bridges';
 
-dotenv.config({ path: resolve(backendDir, '.env') });
+// Nạp biến môi trường từ backend/.env bằng API gốc của Node 24 trước khi đọc các biến cấu hình.
+try {
+  process.loadEnvFile?.(resolve(backendDir, '.env'));
+} catch {
+  // Bỏ qua khi không có tệp .env hoặc khi đã truyền biến môi trường trực tiếp qua --env-file / shell.
+}
+
+const BUCKET_NAME = (process.env.VMI_BRIDGE_STORAGE_BUCKET || 'vmi-bridges').trim() || 'vmi-bridges';
 
 // Đọc tham số đường dẫn manifest đã sinh từ synthesize-vmi-bridges.py và cờ --force nếu muốn ghi đè lại toàn bộ.
 function parseArgs(argv) {

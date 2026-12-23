@@ -840,8 +840,10 @@ describe('VmiService history', () => {
     const detail = await service.getSessionDetails('owner', created.id);
     expect(detail.cvSnapshot).toEqual({ id: 'cv-1', summary: 'Original CV project' });
     expect(cv.getSummary).toHaveBeenCalledTimes(1);
-    detail.cvSnapshot.summary = 'Changed response';
-    expect((await service.getSessionDetails('owner', created.id)).cvSnapshot.summary).toBe('Original CV project');
+    // Đảm bảo cvSnapshot tồn tại trước khi thử sửa bản sao trả về để kiểm tra tính bất biến của bản chụp CV.
+    expect(detail.cvSnapshot).toBeDefined();
+    detail.cvSnapshot!.summary = 'Changed response';
+    expect((await service.getSessionDetails('owner', created.id)).cvSnapshot?.summary).toBe('Original CV project');
   });
 });
 
@@ -886,8 +888,9 @@ describe('VmiService post-session Qwen final STT', () => {
 
     const created = await service.createSession('owner', { ...setup, targetQuestionCount: 5 });
     const started = await service.startSession('owner', created.id, { deviceReady: true });
+    // Truyền đúng tập thuộc tính của kiểu SttAudio (buffer, mimetype, size) để đạt chuẩn TypeScript strict.
     await service.transcribeAudio('owner', created.id, {
-      buffer: Buffer.from('RIFF....WAVE'), mimetype: 'audio/wav', originalname: 'ans.wav', size: 12,
+      buffer: Buffer.from('RIFF....WAVE'), mimetype: 'audio/wav', size: 12,
     });
     const storedAfterStt = (await repository.findById(created.id))!;
     expect(storedAfterStt.turns[0].audioStoragePath).toContain(audioDir);
@@ -930,8 +933,9 @@ describe('VmiService post-session Qwen final STT', () => {
 
     const created = await service.createSession('owner', { ...setup, targetQuestionCount: 5 });
     const started = await service.startSession('owner', created.id, { deviceReady: true });
+    // Truyền đúng tập thuộc tính của kiểu SttAudio (buffer, mimetype, size) để đạt chuẩn TypeScript strict.
     await service.transcribeAudio('owner', created.id, {
-      buffer: Buffer.from('RIFF....WAVE'), mimetype: 'audio/wav', originalname: 'ans.wav', size: 12,
+      buffer: Buffer.from('RIFF....WAVE'), mimetype: 'audio/wav', size: 12,
     });
     await service.submitAnswer('owner', created.id, { questionId: started.question.questionId, answerText: 'bản nháp đã xác nhận' });
     await service.finishSession('owner', created.id);

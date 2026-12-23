@@ -1,0 +1,9 @@
+# Thư viện phục vụ dịch vụ đọc câu hỏi VieNeu TTS v3-turbo (loopback FastAPI, WAV PCM16 mono 44.1 kHz).
+# Nên cài kèm git checkout VieNeu-TTS@512de867d49b883d50cc47989c445d070f62362f để cố định phụ thuộc bắc cầu.
+vieneu @ git+https://github.com/pnnbao97/VieNeu-TTS.git@512de867d49b883d50cc47989c445d070f62362f
+fastapi>=0.115,<1
+uvicorn>=0.32,<1
+soxr>=0.5,<2
+numpy>=1.26,<3
+pydantic>=2,<3
+httpx>=0.27,<1

@@ -13,7 +13,8 @@ describe('ZonosTtsProvider (mock HTTP)', () => {
     process.env.ZONOS_TTS_TIMEOUT_MS = '30000';
     delete process.env.ZONOS_TTS_VOICE_VI; delete process.env.ZONOS_TTS_VOICE_EN;
     wav = await new FakeTtsProvider().synthesize();
-    fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(wav, { headers: { 'Content-Type': 'audio/wav' } }));
+    // Bọc Buffer bằng Uint8Array để khớp kiểu BodyInit của Response dưới @types/node 24 + TypeScript strict.
+    fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(new Uint8Array(wav), { headers: { 'Content-Type': 'audio/wav' } }));
   });
   afterEach(() => { process.env = { ...environment }; jest.restoreAllMocks(); });
   it.each([VmiLanguage.VI, VmiLanguage.EN])('uses verified native API and language %s', async language => {
@@ -44,13 +45,15 @@ describe('ZonosTtsProvider (mock HTTP)', () => {
     expect(log).not.toHaveBeenCalled();
   });
   it.each([Buffer.alloc(0), Buffer.from('not wav'), Buffer.from('RIFFfakeWAVE')])('rejects invalid/empty WAV %#', async bytes => {
-    fetchMock.mockResolvedValue(new Response(bytes, { headers: { 'Content-Type': 'audio/wav' } }));
+    // Bọc Buffer bằng Uint8Array để khớp kiểu BodyInit của Response.
+    fetchMock.mockResolvedValue(new Response(new Uint8Array(bytes), { headers: { 'Content-Type': 'audio/wav' } }));
     await expect(provider.synthesize('Fixture', VmiLanguage.VI)).rejects.toMatchObject({ status: 502 });
   });
   it('rejects a truncated WAV and incorrect sample format', async () => {
     for (const bytes of [wav.subarray(0, 44), Buffer.from(wav)]) {
       if (bytes.length > 44) bytes.writeUInt16LE(3, 20);
-      fetchMock.mockResolvedValue(new Response(bytes, { headers: { 'Content-Type': 'audio/wav' } }));
+      // Chuyển Buffer sang Uint8Array để thỏa kiểu BodyInit khi kiểm tra biên dịch strict với tsc --noEmit.
+      fetchMock.mockResolvedValue(new Response(new Uint8Array(bytes), { headers: { 'Content-Type': 'audio/wav' } }));
       await expect(provider.synthesize('Fixture', VmiLanguage.VI)).rejects.toMatchObject({ status: 502 });
     }
   });
