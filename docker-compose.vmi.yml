@@ -113,6 +113,8 @@ services:
       WHISPER_STT_BASE_URL: ${DOCKER_WHISPER_STT_BASE_URL:-http://vmi-whisper-stt:8001}
       # Bật profile eliana và đặt DOCKER_ELIANA_STT_BASE_URL=http://vmi-eliana-stt:8002 khi dùng SilverLotus nội bộ.
       ELIANA_STT_BASE_URL: ${DOCKER_ELIANA_STT_BASE_URL:-}
+      # Truyền tường minh VMI_TTS_ENGINE để lệnh `VMI_TTS_ENGINE=vieneu docker compose ...` ghi đè được giá trị mặc định trong .env.
+      VMI_TTS_ENGINE: ${VMI_TTS_ENGINE:-zonos}
       VIENEU_TTS_BASE_URL: ${DOCKER_VIENEU_TTS_BASE_URL:-http://vmi-vieneu-tts:1920}
       VMI_AUDIO_STORAGE_DIR: /tmp/hireus-vmi-audio
       # Để bật hậu xử lý Qwen3-ASR trên Kaggle GPU, đặt VMI_QWEN_FINAL_ENABLED=true và QWEN_ASR_BASE_URL=https://...
