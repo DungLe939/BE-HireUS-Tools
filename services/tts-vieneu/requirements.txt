@@ -1,6 +1,8 @@
 # Thư viện phục vụ dịch vụ đọc câu hỏi VieNeu TTS v3-turbo (loopback FastAPI, WAV PCM16 mono 44.1 kHz).
 # Nên cài kèm git checkout VieNeu-TTS@512de867d49b883d50cc47989c445d070f62362f để cố định phụ thuộc bắc cầu.
 vieneu @ git+https://github.com/pnnbao97/VieNeu-TTS.git@512de867d49b883d50cc47989c445d070f62362f
+# Ghim tokenizers < 1 để giữ phương thức Tokenizer.encode() tương thích VieNeu-TTS 3.8.4 (tokenizers 1.0 gây lỗi 502 trong Docker).
+tokenizers>=0.20,<1
 fastapi>=0.115,<1
 uvicorn>=0.32,<1
 soxr>=0.5,<2
