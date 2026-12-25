@@ -3,8 +3,11 @@
 # Khuyến nghị phần cứng tối thiểu khi chạy CPU cục bộ: 4 CPU cores và 4-8 GB RAM.
 # Chạy cụm mặc định (NestJS + Whisper STT):
 #   docker compose -f docker-compose.vmi.yml up --build
-# Chạy kèm VieNeu TTS (profile tts):
-#   docker compose -f docker-compose.vmi.yml --profile tts up --build
+# Chạy kèm VieNeu TTS (profile tts — cần chuẩn bị sẵn nhat-phong.wav & alba-en.wav, xem services/tts-vieneu/README.md):
+#   VMI_TTS_ENGINE=vieneu docker compose -f docker-compose.vmi.yml --profile tts up --build
+# Chạy đủ SilverLotus (tiếng Việt) + Whisper (tiếng Anh) + VieNeu TTS:
+#   VMI_TTS_ENGINE=vieneu DOCKER_ELIANA_STT_BASE_URL=http://vmi-eliana-stt:8002 \
+#     docker compose -f docker-compose.vmi.yml --profile eliana --profile tts up --build
 
 services:
   # Dịch vụ nhận diện giọng nói theo lượt (Faster-Whisper small, CPU int8, 4 luồng).
@@ -28,7 +31,7 @@ services:
     command: >
       sh -c "apt-get update -qq && apt-get install -y -qq ffmpeg &&
       pip install --no-cache-dir -r requirements.txt &&
-      uvicorn app:app --host 0.0.0.0 --port 8001"
+      uvicorn main:app --host 0.0.0.0 --port 8001"
     ports:
       - "127.0.0.1:8001:8001"
     healthcheck:
@@ -38,6 +41,34 @@ services:
       retries: 10
       start_period: 60s
 
+  # Dịch vụ nhận diện giọng nói tiếng Việt (SilverLotus-ASR-v1.0 / Eliana + 587 từ khóa IT) — bật bằng --profile eliana.
+  vmi-eliana-stt:
+    profiles: ["eliana"]
+    image: python:3.12-slim
+    working_dir: /app
+    volumes:
+      - ./services/stt-eliana:/app:ro
+      - vmi_hf_cache:/root/.cache/huggingface
+    environment:
+      ELIANA_MODEL: ${ELIANA_MODEL:-Chocov1c/SilverLotus-ASR-v1.0}
+      ELIANA_DEVICE: ${ELIANA_DEVICE:-cpu}
+      ELIANA_CPU_THREADS: ${ELIANA_CPU_THREADS:-4}
+      ELIANA_DECODE_MODE: ${ELIANA_DECODE_MODE:-beam}
+      VMI_AUDIO_MAX_BYTES: ${VMI_AUDIO_MAX_BYTES:-15728640}
+      VMI_AUDIO_MAX_DURATION_MS: ${VMI_AUDIO_MAX_DURATION_MS:-195000}
+    command: >
+      sh -c "apt-get update -qq && apt-get install -y -qq ffmpeg &&
+      pip install --no-cache-dir -r requirements.txt &&
+      uvicorn main:app --host 0.0.0.0 --port 8002"
+    ports:
+      - "127.0.0.1:8002:8002"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 90s
+
   # Dịch vụ đọc câu hỏi song ngữ Việt/Anh (VieNeu TTS) — bật bằng --profile tts khi máy đủ RAM.
   vmi-vieneu-tts:
     profiles: ["tts"]
@@ -45,15 +76,17 @@ services:
     working_dir: /app
     volumes:
       - ./services/tts-vieneu:/app:ro
-      - ./scripts/bench/out/preview/voixa:/refs:ro
+      # Cho phép đổi thư mục chứa 2 WAV tham chiếu (nhat-phong.wav, alba-en.wav) qua VIENEU_REFS_DIR.
+      - ${VIENEU_REFS_DIR:-./scripts/bench/out/preview/voixa}:/refs:ro
       - vmi_hf_cache:/root/.cache/huggingface
     environment:
-      VIENEU_REF_VI: /refs/nhat-phong.wav
-      VIENEU_REF_EN: /refs/alba-en.wav
+      VIENEU_REF_NHAT_PHONG: /refs/nhat-phong.wav
+      VIENEU_REF_ALBA: /refs/alba-en.wav
+    # Cài thêm git (để pip tải gói vieNeu qua git+https) và ffmpeg (để xử lý/đọc âm thanh WAV tham chiếu).
     command: >
-      sh -c "apt-get update -qq && apt-get install -y -qq espeak-ng libsndfile1 &&
+      sh -c "apt-get update -qq && apt-get install -y -qq git ffmpeg espeak-ng libsndfile1 &&
       pip install --no-cache-dir -r requirements.txt &&
-      uvicorn app:app --host 0.0.0.0 --port 1920"
+      uvicorn main:app --host 0.0.0.0 --port 1920"
     ports:
       - "127.0.0.1:1920:1920"
     healthcheck:
@@ -76,8 +109,13 @@ services:
     environment:
       HOST: 0.0.0.0
       PORT: ${BACKEND_PORT:-3001}
-      WHISPER_STT_BASE_URL: http://vmi-whisper-stt:8001
-      VIENEU_TTS_BASE_URL: ${VIENEU_TTS_BASE_URL:-http://vmi-vieneu-tts:1920}
+      # Tách riêng biến DOCKER_* để không bị URL loopback (127.0.0.1) trong .env local ghi đè khi chạy Compose.
+      WHISPER_STT_BASE_URL: ${DOCKER_WHISPER_STT_BASE_URL:-http://vmi-whisper-stt:8001}
+      # Bật profile eliana và đặt DOCKER_ELIANA_STT_BASE_URL=http://vmi-eliana-stt:8002 khi dùng SilverLotus nội bộ.
+      ELIANA_STT_BASE_URL: ${DOCKER_ELIANA_STT_BASE_URL:-}
+      # Truyền tường minh VMI_TTS_ENGINE để lệnh `VMI_TTS_ENGINE=vieneu docker compose ...` ghi đè được giá trị mặc định trong .env.
+      VMI_TTS_ENGINE: ${VMI_TTS_ENGINE:-zonos}
+      VIENEU_TTS_BASE_URL: ${DOCKER_VIENEU_TTS_BASE_URL:-http://vmi-vieneu-tts:1920}
       VMI_AUDIO_STORAGE_DIR: /tmp/hireus-vmi-audio
       # Để bật hậu xử lý Qwen3-ASR trên Kaggle GPU, đặt VMI_QWEN_FINAL_ENABLED=true và QWEN_ASR_BASE_URL=https://...
       VMI_QWEN_FINAL_ENABLED: ${VMI_QWEN_FINAL_ENABLED:-false}

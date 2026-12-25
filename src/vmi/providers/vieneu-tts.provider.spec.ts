@@ -20,8 +20,9 @@ describe('Cấu hình giọng VieNeu của VMI', () => {
     process.env.VMI_TTS_ENGINE = 'vieneu';
     process.env.VIENEU_TTS_BASE_URL = 'http://127.0.0.1:1920';
     const wav = await new FakeTtsProvider().synthesize();
+    // Chuyển Buffer sang Uint8Array để khớp kiểu BodyInit của fetch Response trong chế độ TypeScript strict.
     const mock = jest.spyOn(globalThis, 'fetch').mockImplementation(async () =>
-      new Response(wav, { headers: { 'Content-Type': 'audio/wav' } }));
+      new Response(new Uint8Array(wav), { headers: { 'Content-Type': 'audio/wav' } }));
     const module = await Test.createTestingModule({ imports: [VmiModule] }).compile();
     try {
       const tts = module.get<TtsProvider>(TTS_PROVIDER);
