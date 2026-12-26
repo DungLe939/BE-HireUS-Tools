@@ -170,7 +170,7 @@ async def lifespan(app: FastAPI):
 
     # Tự nạp dữ liệu hạt giống khi collection rỗng (hữu ích với RAM Colab).
     if settings.auto_ingest_on_startup and store.count_points() == 0:
-        logger.info("Collection Qdrant rỗng; nạp dữ liệu hạt giống...")
+        logger.info("Collection Qdrant rỗng tự động nạp dữ liệu hạt giống...")
         count = ingest_default_resources(settings, embedder, store)
         logger.info(
             "Đã nạp %d tài liệu vào Qdrant (%s).",

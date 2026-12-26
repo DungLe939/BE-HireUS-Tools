@@ -14,7 +14,11 @@ import type {
   SkillGapRecommendationDto, // DTO gợi ý Skill Gap trả ra cho API.
   UpsertSkillGapRecommendationInput, // Payload ghi gợi ý Skill Gap xuống DB.
 } from '../repositories/job-matching.repository';
-import { SkillGapService } from './skill-gap.service'; // Dịch vụ chính đang được kiểm thử.
+import { buildSkillGapMessages } from '../domain/prompt-builder'; // Hàm dựng prompt Skill Gap để kiểm chứng quy tắc chống lộ biến.
+import {
+  sanitizeSkillGapAdviceText, // Hàm làm sạch tên khóa nội bộ & chuẩn hóa xuống dòng cho lời khuyên.
+  SkillGapService, // Dịch vụ chính đang được kiểm thử.
+} from './skill-gap.service';
 
 /**
  * Tạo một requirement mẫu chưa đạt (mặc định là yêu cầu AND gồm Docker và Kubernetes)
@@ -408,5 +412,56 @@ describe('SkillGapService', () => {
       'req-required:completed',
       'req-preferred:failed',
     ]);
+  });
+
+  // Kiểm tra lớp bảo vệ đầu ra: lọc sạch tên biến nội bộ (kể cả có dấu backtick) nhưng giữ nguyên xuống dòng & placeholder.
+  it('làm sạch tên biến nội bộ trong gợi ý và siết định dạng prompt Skill Gap', async () => {
+    const rawAdvice = [
+      'Điểm CV đang hụt: chỉ ghi TOEIC 765/990.  \r\n',
+      '\r\n',
+      'Mẫu câu gợi ý (gắn vào dự án gần nhất trong `cv_projects_summary`):',
+      '- "Đọc tài liệu tiếng Anh và báo cáo cho [số người thật của bạn]."',
+      'Minh chứng nên đính kèm: tham chiếu `jd_quote` và `content_summary`.',
+      'Lưu ý: dựa trên <CANDIDATE_LINKS> và `target_role`.',
+    ].join('\n');
+
+    const cleaned = sanitizeSkillGapAdviceText(rawAdvice);
+    expect(cleaned).not.toBeNull();
+    // Khẳng định không còn rò rỉ tên biến/thẻ XML nội bộ nào trong chuỗi cuối.
+    expect(cleaned).not.toContain('cv_projects_summary');
+    expect(cleaned).not.toContain('jd_quote');
+    expect(cleaned).not.toContain('content_summary');
+    expect(cleaned).not.toContain('CANDIDATE_LINKS');
+    expect(cleaned).not.toContain('target_role');
+    // Khẳng định cụm có giới từ được đổi tự nhiên và giữ nguyên placeholder cho người dùng điền.
+    expect(cleaned).toContain('trong CV của bạn');
+    expect(cleaned).toContain('[số người thật của bạn]');
+    expect(cleaned).toContain('yêu cầu trong tin tuyển dụng');
+    expect(cleaned).toContain('nội dung tài liệu');
+    expect(cleaned).toContain('tài liệu tham khảo');
+    expect(cleaned).toContain('vị trí mục tiêu');
+    expect(cleaned).not.toContain('\r');
+
+    // Kiểm tra giá trị null hoặc toàn khoảng trắng đều trả null sạch sẽ.
+    expect(sanitizeSkillGapAdviceText(null)).toBeNull();
+    expect(sanitizeSkillGapAdviceText('   \n\t  ')).toBeNull();
+
+    // Kiểm tra system prompt mới đã chứa quy tắc cấm lộ tên biến và các đầu mục định dạng chuẩn.
+    const prompt = buildSkillGapMessages({
+      requirementLabel: 'Tiếng Anh',
+      featureKey: 'languages.usage',
+      importance: 'required',
+      fulfillment: 0,
+      capabilityStatus: 'cv_presentation_gap',
+    });
+    const sysText = prompt.messages[0].content;
+    expect(sysText).toContain('CẤM LỘ TÊN BIẾN NỘI BỘ');
+    expect(sysText).toContain('Điểm CV đang hụt:');
+    expect(sysText).toContain('Mẫu câu gợi ý');
+    expect(sysText).toContain('Minh chứng nên đính kèm:');
+    expect(sysText).toContain('Lưu ý trung thực:');
+    expect(sysText).toContain('Kiến thức trọng tâm:');
+    expect(sysText).toContain('Bài thực hành 3–7 ngày:');
+    expect(sysText).toContain('Tiêu chí hoàn thành:');
   });
 });

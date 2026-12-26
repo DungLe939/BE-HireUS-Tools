@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-# Các thư viện chuẩn kiểm tra cú pháp AST notebook, JSON và chạy unittest.
+# Các thư viện chuẩn kiểm tra cú pháp AST notebook, JSON, regex và chạy unittest.
 import ast
 from dataclasses import dataclass
 import json
 from pathlib import Path
+import re
 import sys
 import unittest
 
@@ -388,6 +389,10 @@ class SeedDataAndNotebookTests(unittest.TestCase):
 
         seen_ids: set[str] = set()
         found_codes: set[str] = set()
+        # Đếm số tài liệu theo từng vai trò (`SPEC_*`) để khóa cân bằng kho.
+        role_counts: dict[str, int] = {}
+        # Đếm số tài liệu chuyên sâu (`level == "advanced"`) toàn kho.
+        advanced_count = 0
         for record in records:
             # Kiểm tra khóa định danh slug duy nhất để sinh UUIDv5 không đụng.
             rec_id = str(record.get("id") or "").strip()
@@ -400,23 +405,164 @@ class SeedDataAndNotebookTests(unittest.TestCase):
             seen_ids.add(rec_id)
 
             # Kiểm tra các trường bắt buộc phục vụ DB và bộ nhúng vector.
-            self.assertTrue(str(record.get("title") or "").strip())
-            self.assertTrue(str(record.get("provider_name") or "").strip())
-            self.assertTrue(str(record.get("relevance_note") or "").strip())
-            self.assertTrue(str(record.get("level") or "").strip())
+            title = str(record.get("title") or "").strip()
+            provider_name = str(record.get("provider_name") or "").strip()
+            relevance_note = str(record.get("relevance_note") or "").strip()
+            content_summary = str(record.get("content_summary") or "").strip()
+            url = str(record.get("url") or "").strip()
+
+            self.assertTrue(title)
+            self.assertTrue(provider_name)
+            self.assertTrue(relevance_note)
+            # Cấm tóm tắt rỗng hoặc cụt ngủn (< 40 ký tự) vì làm nhiễu vector
+            # embedding và làm nghèo ngữ cảnh mục lục gửi cho LLM bên NestJS.
+            self.assertGreaterEqual(
+                len(content_summary),
+                40,
+                (
+                    f"content_summary quá ngắn (<40 ký tự) tại {rec_id}: "
+                    f"{content_summary!r}"
+                ),
+            )
+            level = str(record.get("level") or "").strip().lower()
+            self.assertTrue(level)
+            if level == "advanced":
+                advanced_count += 1
+            for role in record.get("target_roles", []):
+                role_key = str(role).upper()
+                role_counts[role_key] = role_counts.get(role_key, 0) + 1
             self.assertTrue(str(record.get("resource_type") or "").strip())
             self.assertEqual(record.get("http_status"), 200)
-            self.assertRegex(
-                str(record.get("url") or ""),
-                VALID_HTTP_URL_REGEX,
+            self.assertRegex(url, VALID_HTTP_URL_REGEX)
+
+            # Chặn hồi quy dữ liệu rác: URL bảo trì, HTML/entity, ghi chú bot,
+            # `¶`, stub, ký tự ẩn zero-width, comment HTML và boilerplate UI.
+            text_blob = f"{title} {relevance_note} {content_summary}"
+            self.assertNotIn(
+                "/maintenance",
+                url.lower(),
+                f"URL bảo trì tại {rec_id}",
+            )
+            self.assertNotIn("¶", text_blob, f"Còn ký tự ¶ tại {rec_id}")
+            self.assertNotIn(
+                "<!--",
+                content_summary,
+                f"Còn comment HTML tại {rec_id}",
+            )
+            # Lọc BOM (`\ufeff`) và zero-width spaces tránh hỏng tách từ/regex.
+            for hidden_ch in ("\u200b", "\u200c", "\u200d", "\ufeff"):
+                self.assertNotIn(
+                    hidden_ch,
+                    text_blob,
+                    f"Còn ký tự ẩn Unicode {hidden_ch!r} tại {rec_id}",
+                )
+            lowered_summary = content_summary.lower()
+            # Cấm các câu rác tự sinh từ GitHub, Sphinx/MkDocs và `llms.txt`.
+            for noisy_phrase in (
+                "note for ai agents",
+                "development by creating an account on github",
+                "was this page helpful?",
+                "main navigation",
+                "filesexpand",
+            ):
+                self.assertNotIn(
+                    noisy_phrase,
+                    lowered_summary,
+                    f"Còn rác '{noisy_phrase}' tại {rec_id}",
+                )
+            self.assertIsNone(
+                re.search(
+                    r"</?(?:a|br|p|div|span|intro|youwilllearn)\b[^>]*>",
+                    text_blob,
+                    re.IGNORECASE,
+                ),
+                f"Còn thẻ HTML/MDX tại {rec_id}",
+            )
+            self.assertIsNone(
+                re.search(
+                    r"&(?:nbsp|amp|lt|gt|quot|apos|#\d+);",
+                    text_blob,
+                    re.IGNORECASE,
+                ),
+                f"Còn HTML entity tại {rec_id}",
+            )
+            self.assertIsNone(
+                re.search(
+                    r"^(?:client challenge|redirecting(?:\.\.\.| to .+)?|"
+                    r"documentation has moved|documentation)$",
+                    content_summary,
+                    re.IGNORECASE,
+                ),
+                f"Còn tóm tắt stub tại {rec_id}",
+            )
+            # Chặn hồi quy web cờ bạc/tên miền bị chiếm (như `d2l.aivivn.com`).
+            self.assertIsNone(
+                re.search(
+                    r"\b(?:slot gacor|pg soft|maxwin|sawer138)\b",
+                    text_blob,
+                    re.IGNORECASE,
+                ),
+                f"Còn nội dung spam cờ bạc tại {rec_id}",
             )
 
-            for code in record.get("canonical_codes", []):
-                found_codes.add(str(code).upper())
+            # Chặn hồi quy lỗi gắn nhầm mã chuẩn KB do khớp chuỗi con
+            # (ví dụ `dragon` -> `DOMK_RAG`, `trust` -> `PL_RUST`).
+            codes_upper = [
+                str(code).upper() for code in record.get("canonical_codes", [])
+            ]
+            lowered_title = title.lower()
+            if "DOMK_RAG" in codes_upper:
+                self.assertNotIn(
+                    "dragon",
+                    lowered_title,
+                    f"Gắn nhầm DOMK_RAG: {rec_id}",
+                )
+                self.assertNotIn(
+                    "storage costs",
+                    lowered_title,
+                    f"Gắn nhầm DOMK_RAG: {rec_id}",
+                )
+            if "PL_RUST" in codes_upper:
+                self.assertNotIn(
+                    "zero trust",
+                    lowered_title,
+                    f"Gắn nhầm PL_RUST: {rec_id}",
+                )
+            if "PL_GO" in codes_upper:
+                self.assertNotIn(
+                    "go-live",
+                    lowered_title,
+                    f"Gắn nhầm PL_GO: {rec_id}",
+                )
 
-        # Đảm bảo kho hạt giống luôn có đủ mã kỹ năng trọng tâm của HireUS.
-        for required_code in ("FW_NESTJS", "DB_QDRANT", "PL_PYTHON", "DOMK_RAG"):
+            for code in codes_upper:
+                found_codes.add(code)
+
+        # Đảm bảo kho học liệu luôn phủ đủ mã trọng tâm (cả mã mới bổ sung).
+        for required_code in (
+            "FW_NESTJS",
+            "DB_QDRANT",
+            "PL_PYTHON",
+            "DOMK_RAG",
+            "FW_LANGGRAPH",
+            "PCERT_OSCP",
+            "PCERT_CEH",
+            "PCERT_CCNP",
+            "DB_ORACLE",
+            "DB_SNOWFLAKE",
+            "CLD_OCI",
+            "LCERT_CEFR_VSTEP",
+            "DOMK_EMBEDDED_RTOS",
+            "TOOL_DATADOG",
+        ):
             self.assertIn(required_code, found_codes)
+
+        # Khóa sàn KPI sau đợt mở rộng: tránh sụt giảm tài liệu ở 3 vai trò
+        # từng rất mỏng và bảo đảm tối thiểu 70 học liệu mức `advanced`.
+        self.assertGreaterEqual(role_counts.get("SPEC_UI_UX_DESIGN", 0), 20)
+        self.assertGreaterEqual(role_counts.get("SPEC_NETWORK", 0), 20)
+        self.assertGreaterEqual(role_counts.get("SPEC_PRODUCT_BA_PM", 0), 20)
+        self.assertGreaterEqual(advanced_count, 70)
 
     def test_colab_notebook_syntax_valid(self) -> None:
         """Đảm bảo `colab_runner.ipynb` hợp lệ nbformat 4 và sạch cú pháp."""

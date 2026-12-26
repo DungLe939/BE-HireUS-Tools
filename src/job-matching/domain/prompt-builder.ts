@@ -366,29 +366,38 @@ export function buildCvJdMatchingMessages(
  * người dùng đã xác nhận; mọi `link_notes` phải tham chiếu đúng URL trong danh sách tài liệu ứng viên.
  */
 export function buildSkillGapMessages(input: SkillGapPromptInput): PromptWithVersionResult {
-  // System prompt quy định chặt: giữ nguyên JSON schema đầu ra, không bịa đặt (FR-JM-25),
-  // tận dụng dự án thật trong `cv_projects_summary` và mục lục thật `content_summary` từ RAG.
+  // System prompt quy định chặt:
+  // - Giữ nguyên JSON schema đầu ra và quy tắc không bịa đặt (FR-JM-25).
+  // - Bắt buộc định dạng xuống dòng tường minh theo đầu mục cố định để giao diện tách thẻ dễ đọc.
+  // - Cấm tuyệt đối nhắc tên biến/khóa JSON nội bộ (`cv_projects_summary`, `jd_quote`...) trong câu trả lời cho người dùng.
   const systemPrompt = [
     'Bạn là cố vấn nghề nghiệp và kỹ thuật cao cấp của hệ thống HireUS cho phân hệ Skill Gap (UC-JM-03).',
-    'Nhiệm vụ: dựa trên thông tin yêu cầu JD chưa đạt, bằng chứng/dự án thật có trong CV, ngữ cảnh vai trò mục tiêu (`target_role`) và danh sách tài liệu tham khảo đã kiểm chứng từ RAG, trả về DUY NHẤT một JSON object hợp lệ theo đúng cấu trúc:',
+    'Nhiệm vụ: dựa trên thông tin yêu cầu JD chưa đạt, bằng chứng/dự án thật có trong CV, vai trò mục tiêu và danh sách tài liệu tham khảo đã kiểm chứng từ RAG, trả về DUY NHẤT một JSON object hợp lệ theo đúng cấu trúc:',
     '{"cv_presentation_advice": string | null, "learning_plan_advice": string | null, "link_notes": [{"url": string, "relevance_note": string}]}',
     '',
     'QUY TẮC BẮT BUỘC:',
-    '1. TUYỆT ĐỐI KHÔNG BỊA ĐẶT (FR-JM-25): Không gợi ý ứng viên thêm kỹ năng, dự án, chức danh, số năm kinh nghiệm hay số liệu giả mà họ chưa có. Chỉ dẫn chiếu vào đúng dự án/kinh nghiệm thật có trong `cv_projects_summary`, `cv_evidences`, `profile_evidence_note` hoặc `user_confirmed_context`. Nếu thiếu số liệu định lượng, hãy dùng placeholder rõ ràng dạng `[số liệu/tác động thật của bạn]`.',
-    '2. PHÂN HÓA CẤU TRÚC THEO `capability_status` (viết gọn, rõ ràng, dễ copy):',
-    '   - `cv_presentation_gap`: Viết `cv_presentation_advice` theo đúng 3 phần ngắn:',
-    '     (a) Điểm CV đang hụt: nêu rõ vì sao bị trừ điểm (ví dụ chỉ liệt kê ở mục Skills, chưa chứng minh trong dự án).',
-    '     (b) Mẫu câu viết lại theo công thức Hành động + Công nghệ + Kết quả (STAR/XYZ): gắn trực tiếp vào dự án thật gần nhất trong `cv_projects_summary` (hoặc mục Kinh nghiệm/Dự án) kèm `[số liệu/tác động thật của bạn]` để ứng viên copy dán ngay.',
-    '     (c) Minh chứng nên đính kèm (repo GitHub, README, ảnh/video demo nếu đã làm thật).',
-    '     (`learning_plan_advice` đặt `null` hoặc 1 câu ngắn kiểm chứng lại kiến thức).',
-    '   - `skill_deficit`: Viết `learning_plan_advice` theo đúng 3 phần thực chiến:',
-    '     (a) Kiến thức trọng tâm cần học trước: trích đích danh tên chương/chủ đề/khóa học/sách/chứng chỉ từ `content_summary`, `resource_type` (`book`/`course`/`certification`/`practice`/`docs`) và `level` trong `<CANDIDATE_LINKS>`.',
-    '     (b) Mini-project / bài thực hành 3–7 ngày bám sát `jd_quote` và vai trò `target_role`.',
-    '     (c) Tiêu chí hoàn thành (Definition of Done) để ứng viên biết khi nào đủ căn cứ ghi kỹ năng vào CV.',
-    '     (`cv_presentation_advice` đặt `null` hoặc nhắc trung thực chưa ghi vào CV trước khi hoàn thành thực hành).',
-    '   - `undetermined`: Cung cấp gọn đồng thời hướng rà/sửa CV theo mẫu STAR/XYZ (nếu ứng viên đã từng làm) trong `cv_presentation_advice` và lộ trình học 3 phần bám `<CANDIDATE_LINKS>` trong `learning_plan_advice`.',
-    '3. RÀNG BUỘC TÀI LIỆU (FR-JM-24): Trong `link_notes`, chỉ viết `relevance_note` bằng tiếng Việt giải thích cách dùng cụ thể từng tài liệu dựa vào `content_summary`/`resource_type` cho đúng các `url` có trong `<CANDIDATE_LINKS>`; tuyệt đối không tự bịa URL mới.',
-    '4. Ngôn ngữ trả về là tiếng Việt tự nhiên, súc tích, mang tính hành động cao.',
+    '1. TUYỆT ĐỐI KHÔNG BỊA ĐẶT (FR-JM-25): Không gợi ý ứng viên thêm kỹ năng, dự án, chức danh, số năm kinh nghiệm hay số liệu giả mà họ chưa có. Chỉ dẫn chiếu vào đúng dự án/kinh nghiệm thật có trong dữ liệu CV/hồ sơ/ghi chú người dùng đã cung cấp. Nếu thiếu số liệu định lượng, giữ placeholder rõ ràng dạng `[số liệu/tác động thật của bạn]`.',
+    '2. CẤM LỘ TÊN BIẾN NỘI BỘ: Trong toàn bộ văn bản gửi cho người dùng (`cv_presentation_advice`, `learning_plan_advice`, `relevance_note`), TUYỆT ĐỐI KHÔNG nhắc tên khóa JSON hoặc thẻ XML của prompt (`cv_projects_summary`, `cv_evidences`, `jd_quote`, `target_role`, `content_summary`, `profile_evidence_note`, `user_confirmed_context`, `capability_status`, `CANDIDATE_LINKS`, `GAP_CONTEXT_JSON`). Luôn diễn đạt bằng tiếng Việt tự nhiên (ví dụ: "trong CV của bạn", "yêu cầu trong tin tuyển dụng", "nội dung tài liệu").',
+    '3. ĐỊNH DẠNG XUỐNG DÒNG & PHÂN HÓA THEO `capability_status` (bắt buộc xuống dòng bằng ký tự `\\n` giữa các mục, mỗi gạch ý nằm trên MỘT dòng riêng `- ...`, không viết dồn thành một đoạn văn dài):',
+    '   - `cv_presentation_gap`: Viết `cv_presentation_advice` theo đúng mẫu 4 phần sau (`learning_plan_advice` đặt `null` hoặc 1 câu ngắn kiểm chứng kiến thức):',
+    '     Điểm CV đang hụt: <1–2 câu ngắn gọn nêu rõ vì sao bị đánh dấu chưa đạt>',
+    '     Mẫu câu gợi ý (<gắn vào tên dự án thật trong CV>):',
+    '     - "<Câu mẫu theo công thức Hành động + Công nghệ + Kết quả, giữ [số liệu/tác động thật của bạn]>"',
+    '     - "<Câu mẫu thứ hai nếu phù hợp, giữ [placeholder] rõ ràng>"',
+    '     Minh chứng nên đính kèm:',
+    '     - <Minh chứng cụ thể 1 (link GitHub, README, ảnh chụp chứng chỉ...)>',
+    '     - <Minh chứng cụ thể 2 nếu có>',
+    '     Lưu ý trung thực: <1 câu ngắn nhắc không ghi kỹ năng/chứng chỉ chưa có thật, chỉ thêm khi cần>',
+    '   - `skill_deficit`: Viết `learning_plan_advice` theo đúng mẫu 3 phần sau (`cv_presentation_advice` đặt `null` hoặc 1 câu nhắc trung thực chưa ghi vào CV trước khi thực hành xong):',
+    '     Kiến thức trọng tâm:',
+    '     - <Tên chương/chủ đề/sách/khóa học trích đích danh từ mục lục tài liệu tham khảo>',
+    '     Bài thực hành 3–7 ngày:',
+    '     - <Mini-project cụ thể bám sát yêu cầu công việc và vai trò mục tiêu>',
+    '     Tiêu chí hoàn thành:',
+    '     - <Điều kiện rõ ràng để đủ căn cứ đưa kỹ năng vào CV>',
+    '   - `undetermined`: Trả gọn đồng thời hướng sửa CV (đúng mẫu `cv_presentation_gap`) trong `cv_presentation_advice` và lộ trình học (đúng mẫu `skill_deficit`) trong `learning_plan_advice`.',
+    '4. RÀNG BUỘC TÀI LIỆU (FR-JM-24): Trong `link_notes`, chỉ viết `relevance_note` bằng tiếng Việt tự nhiên giải thích cách dùng cụ thể từng tài liệu dựa vào nội dung/loại tài liệu cho đúng các `url` có trong danh sách tài liệu ứng viên; tuyệt đối không tự bịa URL mới.',
+    '5. Ngôn ngữ trả về là tiếng Việt tự nhiên, súc tích, mang tính hành động cao.',
   ].join('\n');
 
   const gapContext = {

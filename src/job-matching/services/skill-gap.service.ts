@@ -51,6 +51,56 @@ const MAX_CANDIDATE_LINKS_PER_REQ = 4;
 // Độ dài tối đa (ký tự) của phần tóm tắt dự án/kinh nghiệm thật trong CV đưa vào prompt LLM.
 const MAX_CV_PROJECTS_SUMMARY_CHARS = 1200;
 
+// Danh sách quy tắc làm sạch tên khóa/thẻ XML nội bộ của prompt nếu LLM lỡ lặp lại trong văn bản trả về cho người dùng.
+// Lưu ý thứ tự: luôn khớp cụm có giới từ ("trong cv_projects_summary") TRƯỚC cụm đứng lẻ ("cv_projects_summary")
+// để câu sau thay thế tự nhiên ("trong CV của bạn"), không bị lặp thành "trong phần dự án trong CV".
+const LEAKED_PROMPT_TOKEN_REPLACEMENTS: ReadonlyArray<
+  readonly [RegExp, string]
+> = [
+  [/\b(trong|từ|ở)\s+`?cv_projects_summary`?/gi, '$1 CV của bạn'],
+  [/`?cv_projects_summary`?/gi, 'phần dự án trong CV'],
+  [/`?cv_evidences`?/gi, 'bằng chứng trong CV'],
+  [/`?jd_quote`?/gi, 'yêu cầu trong tin tuyển dụng'],
+  [/`?target_role`?/gi, 'vị trí mục tiêu'],
+  [/`?content_summary`?/gi, 'nội dung tài liệu'],
+  [/`?profile_evidence_note`?/gi, 'hồ sơ đã lưu'],
+  [/`?user_confirmed_context`?/gi, 'ghi chú của bạn'],
+  [/`?capability_status`?/gi, 'trạng thái năng lực'],
+  [/<?`?CANDIDATE_LINKS`?>?/gi, 'tài liệu tham khảo'],
+  [/<?`?GAP_CONTEXT_JSON`?>?/gi, 'thông tin đối chiếu'],
+];
+
+/**
+ * Làm sạch chuỗi gợi ý Skill Gap (CV presentation, lộ trình học hoặc ghi chú tài liệu) trước khi lưu DB:
+ * 1. Chuẩn hóa dấu xuống dòng Windows (`\r\n` -> `\n`) để giữ đúng cấu trúc tách mục nhiều dòng.
+ * 2. Thay thế mọi tên biến nội bộ rò rỉ từ prompt (ví dụ `cv_projects_summary` -> `phần dự án trong CV`).
+ * 3. Cắt khoảng trắng thừa ở cuối từng dòng và gom các dòng trống liên tiếp (>= 3 dòng -> 2 dòng `\n\n`).
+ * Hàm giữ nguyên toàn bộ placeholder cần người dùng tự điền như `[số liệu/tác động thật của bạn]`.
+ */
+export function sanitizeSkillGapAdviceText(raw: string | null): string | null {
+  if (raw === null) {
+    return null;
+  }
+
+  // Bước 1: Chuẩn hóa ký tự xuống dòng về `\n` để xử lý đồng nhất trên mọi môi trường.
+  let cleaned = raw.replace(/\r\n?/g, '\n');
+
+  // Bước 2: Chạy tuần tự bảng thay thế cụm rò rỉ biến nội bộ sang tiếng Việt tự nhiên.
+  for (const [pattern, replacement] of LEAKED_PROMPT_TOKEN_REPLACEMENTS) {
+    cleaned = cleaned.replace(pattern, replacement);
+  }
+
+  // Bước 3: Dọn khoảng trắng dư ở đầu/cuối mỗi dòng (bảo toàn thụt lề xuống dòng của các gạch đầu dòng).
+  cleaned = cleaned
+    .split('\n')
+    .map((line) => line.replace(/[ \t]+$/g, '').replace(/^[ \t]+/g, ''))
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+
+  return cleaned ? cleaned : null;
+}
+
 // Phản hồi chuẩn hóa từ dịch vụ tư vấn cải thiện CV và lộ trình học Skill Gap (UC-JM-03).
 export interface GenerateSkillGapResponseDto {
   analysisId: string;
@@ -220,11 +270,16 @@ export class SkillGapService {
         const llmRes = await this.llmProvider.generateJson(prompt.messages);
         const parsed = parseLlmJsonPayload(llmRes.rawText);
 
-        const cvPresentationAdvice = this.readNullableString(
-          parsed.cv_presentation_advice ?? parsed.cvPresentationAdvice,
+        // Làm sạch tên biến nội bộ (nếu LLM lỡ lặp lại) và chuẩn hóa xuống dòng trước khi lưu DB.
+        const cvPresentationAdvice = sanitizeSkillGapAdviceText(
+          this.readNullableString(
+            parsed.cv_presentation_advice ?? parsed.cvPresentationAdvice,
+          ),
         );
-        const learningPlanAdvice = this.readNullableString(
-          parsed.learning_plan_advice ?? parsed.learningPlanAdvice,
+        const learningPlanAdvice = sanitizeSkillGapAdviceText(
+          this.readNullableString(
+            parsed.learning_plan_advice ?? parsed.learningPlanAdvice,
+          ),
         );
         const links = this.mergeVerifiedLinks(
           candidateLinks,
@@ -506,7 +561,11 @@ export class SkillGapService {
       title: link.title,
       providerName: link.providerName,
       url: link.url,
-      relevanceNote: notesByUrl.get(link.url) ?? link.relevanceNote ?? null,
+      // Lọc sạch tên biến nội bộ (vd `content_summary`) nếu LLM lỡ đưa vào ghi chú tài liệu.
+      relevanceNote:
+        sanitizeSkillGapAdviceText(notesByUrl.get(link.url) ?? null) ??
+        link.relevanceNote ??
+        null,
       displayOrder: idx,
     }));
   }
