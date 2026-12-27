@@ -15,3 +15,6 @@ __pycache__/
 # Dữ liệu Qdrant local và checkpoint Jupyter
 qdrant_storage/
 .ipynb_checkpoints/
+
+# Kết quả JSON sinh tạm khi chạy benchmark đánh giá RAG
+eval/results/*.json

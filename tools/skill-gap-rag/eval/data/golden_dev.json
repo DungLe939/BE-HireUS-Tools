@@ -1,0 +1,1606 @@
+{
+  "metadata": {
+    "dataset_version": "1.0.0",
+    "catalog_path": "data/verified_resources.json",
+    "catalog_record_count": 599,
+    "catalog_sha256_prefix": "f3377e615bee",
+    "created_at": "2026-12-27",
+    "relevance_scale": {
+      "2": "Rất sát: đúng kỹ năng + sát chủ đề trong jd_quote và/hoặc đúng target_role",
+      "1": "Tạm dùng được: đúng kỹ năng nhưng tổng quan/rộng hơn hoặc khác Role phụ",
+      "0": "Không ghi trong relevance = lạc đề"
+    },
+    "split": "dev"
+  },
+  "queries": [
+    {
+      "id": "dev-001",
+      "category": "core_canonical",
+      "difficulty": "easy",
+      "request": {
+        "label": "NestJS",
+        "jd_quote": "Phát triển RESTful API backend bằng NestJS và TypeScript.",
+        "feature_key": "skills.frameworks",
+        "canonical_code": "FW_NESTJS",
+        "target_role": "SPEC_BACKEND",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "fw-nestjs-official-docs": 2,
+        "deeplink-nestjs-documentation-validation-pipes-dto": 2,
+        "deeplink-nestjs-documentation-authentication-jwt-guards": 1,
+        "deeplink-nestjs-documentation-authorization-guards": 1,
+        "deeplink-nestjs-documentation-testing-unit-e2e": 1,
+        "be-guide-awesome-nodejs": 1
+      },
+      "rationale": "Chốt chặn kỹ năng backend lõi FW_NESTJS; tài liệu gốc NestJS phải đứng đầu."
+    },
+    {
+      "id": "dev-002",
+      "category": "core_canonical",
+      "difficulty": "easy",
+      "request": {
+        "label": "Qdrant Vector Database",
+        "jd_quote": "Thiết kế và vận hành kho vector Qdrant phục vụ tìm kiếm ngữ nghĩa RAG.",
+        "feature_key": "skills.databases",
+        "canonical_code": "DB_QDRANT",
+        "target_role": "SPEC_AI_ML",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "db-qdrant-official-docs": 2,
+        "ai-practice-rag-techniques": 2
+      },
+      "rationale": "Chốt chặn DB_QDRANT (kho vector cốt lõi của hệ thống Skill Gap RAG)."
+    },
+    {
+      "id": "dev-003",
+      "category": "core_canonical",
+      "difficulty": "medium",
+      "request": {
+        "label": "Chứng chỉ OSCP",
+        "jd_quote": "Ưu tiên ứng viên có chứng chỉ OSCP hoặc kinh nghiệm kiểm thử xâm nhập thực chiến.",
+        "feature_key": "certifications.professional",
+        "canonical_code": "PCERT_OSCP",
+        "target_role": "SPEC_SECURITY",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-pcert-oscp-offsec": 2,
+        "exp-pcert-oscp-htb-academy": 2,
+        "exp-adv-portswigger-academy": 1
+      },
+      "rationale": "Kiểm chứng mã chứng chỉ bảo mật mới bổ sung PCERT_OSCP trên kho 599."
+    },
+    {
+      "id": "dev-004",
+      "category": "core_canonical",
+      "difficulty": "easy",
+      "request": {
+        "label": "Snowflake Data Warehouse",
+        "jd_quote": "Xây dựng data warehouse và tối ưu truy vấn phân tích trên Snowflake.",
+        "feature_key": "skills.databases",
+        "canonical_code": "DB_SNOWFLAKE",
+        "target_role": "SPEC_DATA",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-db-snowflake-docs": 2,
+        "exp-db-snowflake-quickstarts": 2
+      },
+      "rationale": "Kiểm chứng mã DB_SNOWFLAKE mới bổ sung cho nhóm Data Engineering."
+    },
+    {
+      "id": "dev-005",
+      "category": "core_canonical",
+      "difficulty": "easy",
+      "request": {
+        "label": "Oracle Cloud Infrastructure (OCI)",
+        "jd_quote": "Triển khai hạ tầng cloud VCN và Compute trên Oracle Cloud Infrastructure (OCI).",
+        "feature_key": "skills.cloud_platforms",
+        "canonical_code": "CLD_OCI",
+        "target_role": "SPEC_DEVOPS_CLOUD",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-cld-oci-docs": 2
+      },
+      "rationale": "Kiểm chứng mã CLD_OCI mới bổ sung (chỉ có 1 tài liệu chuẩn ở Tầng 1)."
+    },
+    {
+      "id": "dev-006",
+      "category": "core_canonical",
+      "difficulty": "easy",
+      "request": {
+        "label": "Chứng chỉ tiếng Anh VSTEP B2",
+        "jd_quote": "Đạt trình độ tiếng Anh tương đương bậc 4/6 khung năng lực ngoại ngữ VSTEP hoặc CEFR B2.",
+        "feature_key": "languages.certificates",
+        "canonical_code": "LCERT_CEFR_VSTEP",
+        "target_role": "SPEC_SOFTWARE_ENG",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-lcert-vstep-vnu": 2,
+        "exp-lcert-cefr-coe": 2,
+        "exp-lcert-vn-abc-mapping": 1
+      },
+      "rationale": "Kiểm chứng mã ngoại ngữ LCERT_CEFR_VSTEP phổ biến ở thị trường Việt Nam."
+    },
+    {
+      "id": "dev-007",
+      "category": "core_canonical",
+      "difficulty": "easy",
+      "request": {
+        "label": "Figma UI/UX Design",
+        "jd_quote": "Thiết kế wireframe, prototype tương tác và component library bằng Figma.",
+        "feature_key": "skills.tools",
+        "canonical_code": "TOOL_FIGMA",
+        "target_role": "SPEC_UI_UX_DESIGN",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "tool-figma-help": 2,
+        "coursera-google-ux-design": 2,
+        "exp-ux-roadmap-design-system": 1,
+        "exp-ux-design-systems-handbook": 1,
+        "exp-ux-material-3": 1,
+        "ux-guide-laws-of-ux": 1,
+        "exp-ux-w3c-design-tokens": 1
+      },
+      "rationale": "Kiểm chứng Role yếu SPEC_UI_UX_DESIGN sau khi mở rộng lên 22 bản ghi."
+    },
+    {
+      "id": "dev-008",
+      "category": "core_canonical",
+      "difficulty": "medium",
+      "request": {
+        "label": "Chứng chỉ mạng Cisco CCNP",
+        "jd_quote": "Có chứng chỉ Cisco CCNP Enterprise hoặc kiến thức tương đương về định tuyến doanh nghiệp.",
+        "feature_key": "certifications.professional",
+        "canonical_code": "PCERT_CCNP",
+        "target_role": "SPEC_NETWORK",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-pcert-ccnp-cisco": 2,
+        "exp-net-cnp3-book": 2,
+        "exp-net-cloudflare-bgp": 1,
+        "exp-pcert-ccie-cisco": 1
+      },
+      "rationale": "Kiểm chứng Role yếu SPEC_NETWORK và mã PCERT_CCNP mới bổ sung."
+    },
+    {
+      "id": "dev-009",
+      "category": "core_canonical",
+      "difficulty": "medium",
+      "request": {
+        "label": "Hệ thống nhúng RTOS & Embedded Linux",
+        "jd_quote": "Lập trình firmware C với FreeRTOS hoặc xây dựng hệ điều hành Embedded Linux.",
+        "feature_key": "skills.domain_knowledge",
+        "canonical_code": "DOMK_EMBEDDED_RTOS",
+        "target_role": "SPEC_EMBEDDED_IOT",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-domk-freertos-book": 2,
+        "exp-domk-bootlin-embedded": 2
+      },
+      "rationale": "Kiểm chứng vai trò SPEC_EMBEDDED_IOT và mã DOMK_EMBEDDED_RTOS mới bổ sung."
+    },
+    {
+      "id": "dev-010",
+      "category": "core_canonical",
+      "difficulty": "easy",
+      "request": {
+        "label": "Datadog APM & Monitoring",
+        "jd_quote": "Thiết lập dashboard giám sát logs, metrics và cảnh báo sự cố bằng Datadog.",
+        "feature_key": "skills.tools",
+        "canonical_code": "TOOL_DATADOG",
+        "target_role": "SPEC_DEVOPS_CLOUD",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-tool-datadog-docs": 2,
+        "exp-tool-sentry-docs": 1
+      },
+      "rationale": "Kiểm chứng mã TOOL_DATADOG; docs Datadog phải thắng Sentry khi JD nêu đích danh Datadog."
+    },
+    {
+      "id": "dev-011",
+      "category": "core_canonical",
+      "difficulty": "easy",
+      "request": {
+        "label": "Oracle Database",
+        "jd_quote": "Phát triển truy vấn PL/SQL và tối ưu cơ sở dữ liệu Oracle cho hệ thống ngân hàng.",
+        "feature_key": "skills.databases",
+        "canonical_code": "DB_ORACLE",
+        "target_role": "SPEC_BACKEND",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-db-oracle-docs": 2,
+        "exp-adv-use-the-index-luke": 2,
+        "exp-pcert-oracle-cert": 1
+      },
+      "rationale": "Kiểm chứng mã DB_ORACLE mới bổ sung cho khối Backend/Enterprise."
+    },
+    {
+      "id": "dev-012",
+      "category": "core_canonical",
+      "difficulty": "easy",
+      "request": {
+        "label": "ASP.NET Core Blazor",
+        "jd_quote": "Xây dựng giao diện web tương tác với C# và ASP.NET Core Blazor.",
+        "feature_key": "skills.frameworks",
+        "canonical_code": "FW_BLAZOR",
+        "target_role": "SPEC_FULLSTACK",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-fw-blazor-docs": 2
+      },
+      "rationale": "Kiểm chứng mã FW_BLAZOR mới bổ sung (1 tài liệu chuẩn ở Tầng 1)."
+    },
+    {
+      "id": "dev-013",
+      "category": "detailed_jd_competing",
+      "difficulty": "medium",
+      "request": {
+        "label": "NestJS Authentication & Authorization",
+        "jd_quote": "Triển khai xác thực JWT và phân quyền bằng Guards, ValidationPipe trong NestJS.",
+        "feature_key": "skills.frameworks",
+        "canonical_code": "FW_NESTJS",
+        "target_role": "SPEC_BACKEND",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "deeplink-nestjs-documentation-authentication-jwt-guards": 2,
+        "deeplink-nestjs-documentation-authorization-guards": 2,
+        "deeplink-nestjs-documentation-validation-pipes-dto": 1,
+        "fw-nestjs-official-docs": 1
+      },
+      "rationale": "Deep Link về JWT & Guards phải xếp trên docs NestJS tổng quan."
+    },
+    {
+      "id": "dev-014",
+      "category": "detailed_jd_competing",
+      "difficulty": "medium",
+      "request": {
+        "label": "FastAPI OAuth2 & JWT Security",
+        "jd_quote": "Bảo vệ endpoint FastAPI bằng OAuth2 password bearer flow và xác thực JWT token.",
+        "feature_key": "skills.frameworks",
+        "canonical_code": "FW_FASTAPI",
+        "target_role": "SPEC_BACKEND",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "deeplink-fastapi-security-oauth2-jwt-tutorial": 2,
+        "fw-fastapi-user-guide": 1
+      },
+      "rationale": "Deep Link bảo mật OAuth2/JWT của FastAPI phải thắng User Guide tổng quan."
+    },
+    {
+      "id": "dev-015",
+      "category": "detailed_jd_competing",
+      "difficulty": "hard",
+      "request": {
+        "label": "Next.js Caching & Revalidation",
+        "jd_quote": "Tối ưu chiến lược caching, ISR revalidation và streaming SSR trong Next.js App Router.",
+        "feature_key": "skills.frameworks",
+        "canonical_code": "FW_NEXTJS",
+        "target_role": "SPEC_FRONTEND",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-adv-patterns-dev": 2,
+        "fw-nextjs-official-docs": 1,
+        "exp-adv-webdev-vitals": 1,
+        "deeplink-next-js-docs-app-router-installation-setup": 1
+      },
+      "rationale": "Tài liệu nâng cao về Caching & Revalidating Architecture phải vượt lên trên docs cài đặt cơ bản."
+    },
+    {
+      "id": "dev-016",
+      "category": "detailed_jd_competing",
+      "difficulty": "medium",
+      "request": {
+        "label": "Docker Multi-Stage Dockerfile",
+        "jd_quote": "Viết Dockerfile áp dụng multi-stage builds để giảm kích thước image và tối ưu cache layer.",
+        "feature_key": "skills.tools",
+        "canonical_code": "TOOL_DOCKER",
+        "target_role": "SPEC_DEVOPS_CLOUD",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "deeplink-docker-docs-dockerfile-best-practices": 2,
+        "tool-docker-get-started": 1,
+        "deeplink-docker-docs-get-started-with-docker-compose": 1,
+        "roadmap-docker": 1
+      },
+      "rationale": "Deep Link Dockerfile Best Practices phải thắng Docker Get Started chung trong 15 bài TOOL_DOCKER."
+    },
+    {
+      "id": "dev-017",
+      "category": "detailed_jd_competing",
+      "difficulty": "hard",
+      "request": {
+        "label": "Kubernetes Production HA Cluster",
+        "jd_quote": "Thiết kế và vận hành cụm Kubernetes sẵn sàng cao (HA control plane, etcd quorum, hardening) cho production.",
+        "feature_key": "skills.tools",
+        "canonical_code": "TOOL_K8S",
+        "target_role": "SPEC_DEVOPS_CLOUD",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-adv-k8s-prod-best-practices": 2,
+        "gh-k8s-the-hard-way": 2,
+        "pcert-cka-cncf": 1,
+        "cert-cks-study-guide": 1,
+        "tool-kubernetes-tutorials": 1
+      },
+      "rationale": "Tài liệu Production Environment & Kubernetes The Hard Way phải thắng các bài beginner trong 20 bài TOOL_K8S."
+    },
+    {
+      "id": "dev-018",
+      "category": "detailed_jd_competing",
+      "difficulty": "hard",
+      "request": {
+        "label": "PostgreSQL Internals & Query Tuning",
+        "jd_quote": "Hiểu sâu cơ chế MVCC, VACUUM, WAL và tối ưu execution plan cho cơ sở dữ liệu PostgreSQL tải cao.",
+        "feature_key": "skills.databases",
+        "canonical_code": "DB_POSTGRES",
+        "target_role": "SPEC_BACKEND",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-adv-postgres-internals": 2,
+        "exp-adv-use-the-index-luke": 2,
+        "db-postgres-official-docs": 1,
+        "roadmap-postgresql-dba": 1
+      },
+      "rationale": "Hai sách nâng cao về Internals & SQL Indexing phải đứng trên docs PostgreSQL cơ bản."
+    },
+    {
+      "id": "dev-019",
+      "category": "detailed_jd_competing",
+      "difficulty": "medium",
+      "request": {
+        "label": "Playwright CI Sharding",
+        "jd_quote": "Tối ưu thời gian chạy bộ test E2E lớn bằng Playwright sharding và chạy song song trên CI.",
+        "feature_key": "skills.frameworks",
+        "canonical_code": "FW_PLAYWRIGHT",
+        "target_role": "SPEC_QA_TEST",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-adv-playwright-sharding": 2,
+        "fw-playwright-official": 1,
+        "deeplink-next-js-docs-testing-guide-jest-vitest-playwright": 1
+      },
+      "rationale": "Docs chuyên sâu về Sharding phải thắng trang chủ Playwright."
+    },
+    {
+      "id": "dev-020",
+      "category": "detailed_jd_competing",
+      "difficulty": "hard",
+      "request": {
+        "label": "Apache Spark Performance Tuning",
+        "jd_quote": "Xử lý data skew, tối ưu bộ nhớ executor, serialization và partitioning trong Apache Spark.",
+        "feature_key": "skills.frameworks",
+        "canonical_code": "FW_SPARK",
+        "target_role": "SPEC_DATA",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-adv-spark-tuning": 2,
+        "fw-spark-official": 1,
+        "data-practice-de-zoomcamp": 1
+      },
+      "rationale": "Hướng dẫn Spark Tuning phải vượt lên trên Spark Docs chung."
+    },
+    {
+      "id": "dev-021",
+      "category": "detailed_jd_competing",
+      "difficulty": "medium",
+      "request": {
+        "label": "React Hooks & State Management",
+        "jd_quote": "Thành thạo quản lý state, tối ưu re-render và đồng bộ hóa side-effects bằng built-in React Hooks.",
+        "feature_key": "skills.frameworks",
+        "canonical_code": null,
+        "target_role": "SPEC_FRONTEND",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "deeplink-react-docs-managing-state": 2,
+        "deeplink-react-docs-synchronizing-with-effects": 2,
+        "deeplink-react-reference-built-in-hooks": 2,
+        "fw-react-official-learn": 1,
+        "fe-guide-awesome-react": 1
+      },
+      "rationale": "Không có canonical_code: Tầng 2/3 phải kéo trúng 3 Deep Link về State/Effects/Hooks của React."
+    },
+    {
+      "id": "dev-022",
+      "category": "detailed_jd_competing",
+      "difficulty": "hard",
+      "request": {
+        "label": "Docker Rootless Container Security",
+        "jd_quote": "Vận hành Docker daemon ở chế độ rootless non-root để giảm thiểu bề mặt tấn công container.",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_SECURITY",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "deeplink-docker-docs-container-security-overview": 2,
+        "deeplink-docker-docs-dockerfile-best-practices": 1,
+        "tool-docker-get-started": 1
+      },
+      "rationale": "Không có canonical_code: phải vớt trúng Deep Link Container Security Overview."
+    },
+    {
+      "id": "dev-023",
+      "category": "detailed_jd_competing",
+      "difficulty": "medium",
+      "request": {
+        "label": "Supabase pgvector Semantic Search",
+        "jd_quote": "Lưu trữ embedding bằng cột vector pgvector trên Supabase PostgreSQL để xây dựng tìm kiếm ngữ nghĩa.",
+        "feature_key": "skills.databases",
+        "canonical_code": null,
+        "target_role": "SPEC_AI_ML",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "deeplink-supabase-docs-pgvector-semantic-search": 2,
+        "db-pgvector-github": 2,
+        "cld-baas-supabase-docs": 1,
+        "mslearn-phat-trien-cac-giai-phap-ai-voi-azure-database-for-postgresql": 1
+      },
+      "rationale": "Không có canonical_code: Deep Link Supabase pgvector và repo pgvector phải thắng docs chung."
+    },
+    {
+      "id": "dev-024",
+      "category": "detailed_jd_competing",
+      "difficulty": "medium",
+      "request": {
+        "label": "Grafana k6 SLO & Load Testing",
+        "jd_quote": "Thiết lập ngưỡng SLO thresholds và tích hợp kiểm thử tải tự động bằng Grafana k6 trong CI/CD.",
+        "feature_key": "skills.frameworks",
+        "canonical_code": null,
+        "target_role": "SPEC_QA_TEST",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-adv-k6-thresholds": 2,
+        "fw-k6-docs": 1,
+        "gh-grafana-k6": 1
+      },
+      "rationale": "Không có canonical_code: bài chuyên sâu SLO Thresholds phải đứng trên docs k6 tổng quan."
+    },
+    {
+      "id": "dev-025",
+      "category": "detailed_jd_competing",
+      "difficulty": "hard",
+      "request": {
+        "label": "Product Experimentation & A/B Testing",
+        "jd_quote": "Thiết kế thí nghiệm A/B testing, phân tích p-value/Bayesian và chỉ số guardrail khi ra mắt tính năng.",
+        "feature_key": "skills.domain_knowledge",
+        "canonical_code": null,
+        "target_role": "SPEC_PRODUCT_BA_PM",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-pm-growthbook-abtest": 2,
+        "exp-pm-svpg-articles": 1,
+        "coursera-uva-product-mgmt": 1,
+        "exp-tool-mixpanel-docs": 1
+      },
+      "rationale": "Không có canonical_code: tài liệu chuyên sâu A/B Testing Statistics của GrowthBook phải đứng đầu."
+    },
+    {
+      "id": "dev-026",
+      "category": "detailed_jd_competing",
+      "difficulty": "medium",
+      "request": {
+        "label": "Enterprise Design Systems & Tokens",
+        "jd_quote": "Xây dựng Design System quy mô lớn, chuẩn hóa Design Tokens giữa Figma và đội ngũ frontend.",
+        "feature_key": "skills.foundations",
+        "canonical_code": null,
+        "target_role": "SPEC_UI_UX_DESIGN",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-ux-w3c-design-tokens": 2,
+        "exp-ux-design-systems-handbook": 2,
+        "exp-ux-roadmap-design-system": 2,
+        "exp-ux-material-3": 1,
+        "tool-figma-help": 1
+      },
+      "rationale": "Không có canonical_code: 3 tài liệu chuyên sâu về Design Systems & Design Tokens phải dẫn đầu."
+    },
+    {
+      "id": "dev-027",
+      "category": "detailed_jd_competing",
+      "difficulty": "medium",
+      "request": {
+        "label": "FastAPI Testing with TestClient",
+        "jd_quote": "Viết bộ kiểm thử tích hợp tự động cho API FastAPI sử dụng TestClient và PyTest.",
+        "feature_key": "skills.frameworks",
+        "canonical_code": null,
+        "target_role": "SPEC_BACKEND",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "deeplink-fastapi-automated-testing-with-testclient": 2,
+        "fw-pytest-official": 1,
+        "fw-fastapi-user-guide": 1
+      },
+      "rationale": "Không có canonical_code: Deep Link FastAPI TestClient phải thắng PyTest/FastAPI chung."
+    },
+    {
+      "id": "dev-028",
+      "category": "detailed_jd_competing",
+      "difficulty": "hard",
+      "request": {
+        "label": "Terraform Modules & Remote State",
+        "jd_quote": "Thiết kế Terraform modules tái sử dụng, quản lý remote state locking và đa môi trường ở quy mô lớn.",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_DEVOPS_CLOUD",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-adv-terraform-modules": 2,
+        "tool-terraform-tutorials": 1,
+        "roadmap-terraform": 1,
+        "devops-practice-exercises": 1
+      },
+      "rationale": "Không có canonical_code: tài liệu State & Module Architecture phải thắng tutorials cơ bản."
+    },
+    {
+      "id": "dev-029",
+      "category": "vietnamese_synonym",
+      "difficulty": "hard",
+      "request": {
+        "label": "Lập trình bất đồng bộ trong Python",
+        "jd_quote": "Xây dựng API Python xử lý đồng thời nhiều tác vụ bằng async/await không chặn luồng.",
+        "feature_key": "skills.frameworks",
+        "canonical_code": null,
+        "target_role": "SPEC_BACKEND",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "deeplink-fastapi-concurrency-async-await": 2,
+        "fw-fastapi-user-guide": 1
+      },
+      "rationale": "Diễn đạt hoàn toàn bằng tiếng Việt cho chủ đề Python/FastAPI concurrency async/await."
+    },
+    {
+      "id": "dev-030",
+      "category": "vietnamese_synonym",
+      "difficulty": "hard",
+      "request": {
+        "label": "Phân quyền theo dòng dữ liệu PostgreSQL",
+        "jd_quote": "Thiết lập chính sách kiểm soát truy cập ở mức từng dòng bảng dữ liệu cho hệ thống nhiều người dùng.",
+        "feature_key": "skills.databases",
+        "canonical_code": null,
+        "target_role": "SPEC_BACKEND",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "deeplink-supabase-docs-row-level-security-postgresql-rls": 2,
+        "cld-baas-supabase-docs": 1,
+        "db-postgres-official-docs": 1
+      },
+      "rationale": "Diễn đạt tiếng Việt không dùng viết tắt RLS để đo khả năng hiểu ngữ nghĩa song ngữ."
+    },
+    {
+      "id": "dev-031",
+      "category": "vietnamese_synonym",
+      "difficulty": "medium",
+      "request": {
+        "label": "Tối ưu chỉ mục truy vấn SQL",
+        "jd_quote": "Phân tích kế hoạch thực thi câu lệnh, đánh chỉ mục B-Tree và cải thiện tốc độ truy vấn cơ sở dữ liệu.",
+        "feature_key": "skills.databases",
+        "canonical_code": null,
+        "target_role": "SPEC_BACKEND",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-adv-use-the-index-luke": 2,
+        "exp-adv-postgres-internals": 1,
+        "prefix-skills-databases-postgres-ddl": 1,
+        "pl-sql-postgresql-reference": 1
+      },
+      "rationale": "Diễn đạt tiếng Việt cho SQL indexing & query tuning."
+    },
+    {
+      "id": "dev-032",
+      "category": "vietnamese_synonym",
+      "difficulty": "medium",
+      "request": {
+        "label": "Đánh giá chất lượng hệ thống hỏi đáp truy xuất tài liệu",
+        "jd_quote": "Xây dựng pipeline truy xuất ngữ nghĩa kết hợp mô hình ngôn ngữ lớn và đo lường độ trung thực câu trả lời.",
+        "feature_key": "skills.domain_knowledge",
+        "canonical_code": null,
+        "target_role": "SPEC_AI_ML",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "domk-genai-eval-ragas": 2,
+        "ai-practice-llm-zoomcamp": 2,
+        "ai-practice-rag-techniques": 2,
+        "domk-rag-hf-cookbook": 1
+      },
+      "rationale": "Mô tả tiếng Việt cho RAG + RAG Evaluation không nhắc từ khóa tiếng Anh."
+    },
+    {
+      "id": "dev-033",
+      "category": "vietnamese_synonym",
+      "difficulty": "medium",
+      "request": {
+        "label": "Điều phối container trên cụm máy chủ",
+        "jd_quote": "Triển khai, nhân bản Pod, tự phục hồi và cân bằng tải ứng dụng đóng gói trên cụm nhiều nút.",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_DEVOPS_CLOUD",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "deeplink-kubernetes-docs-deployments": 2,
+        "tool-kubernetes-tutorials": 2,
+        "exp-adv-k8s-prod-best-practices": 1,
+        "roadmap-kubernetes": 1,
+        "gh-book-ci-cd-with-docker-and-kubernetes-book": 1
+      },
+      "rationale": "Diễn đạt tiếng Việt cho Kubernetes container orchestration & Deployments."
+    },
+    {
+      "id": "dev-034",
+      "category": "vietnamese_synonym",
+      "difficulty": "medium",
+      "request": {
+        "label": "Nguyên lý đánh giá khả năng sử dụng giao diện",
+        "jd_quote": "Rà soát giao diện người dùng theo 10 quy tắc heuristic và các định luật tâm lý học thiết kế.",
+        "feature_key": "skills.foundations",
+        "canonical_code": null,
+        "target_role": "SPEC_UI_UX_DESIGN",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-ux-nng-heuristics": 2,
+        "ux-guide-laws-of-ux": 2,
+        "exp-ux-nng-research-methods": 1,
+        "exp-ux-idf-research": 1
+      },
+      "rationale": "Diễn đạt tiếng Việt cho Usability Heuristics & Laws of UX."
+    },
+    {
+      "id": "dev-035",
+      "category": "vietnamese_synonym",
+      "difficulty": "hard",
+      "request": {
+        "label": "Định tuyến liên mạng quy mô Internet",
+        "jd_quote": "Hiểu cơ chế trao đổi bảng định tuyến giữa các hệ thống tự trị và kiến trúc mạng phân tán toàn cầu.",
+        "feature_key": "skills.foundations",
+        "canonical_code": null,
+        "target_role": "SPEC_NETWORK",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-net-cloudflare-bgp": 2,
+        "exp-net-cnp3-book": 2,
+        "exp-net-linux-networking": 1,
+        "exp-pcert-ccnp-cisco": 1
+      },
+      "rationale": "Diễn đạt tiếng Việt cho BGP routing & Internet networking protocols."
+    },
+    {
+      "id": "dev-036",
+      "category": "vietnamese_synonym",
+      "difficulty": "medium",
+      "request": {
+        "label": "Ảo hóa máy chủ và sao lưu khôi phục thảm họa",
+        "jd_quote": "Quản trị máy ảo KVM/ESXi, cụm máy chủ ảo hóa và lên lịch sao lưu dự phòng dữ liệu.",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_IT_SUPPORT",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-tool-proxmox-docs": 2,
+        "exp-pcert-vmware-docs": 2,
+        "exp-pcert-veeam-help": 2,
+        "exp-tool-hyperv-docs": 2
+      },
+      "rationale": "Diễn đạt tiếng Việt cho Virtualization & Backup/Disaster Recovery."
+    },
+    {
+      "id": "dev-037",
+      "category": "vietnamese_synonym",
+      "difficulty": "hard",
+      "request": {
+        "label": "Hệ thống phân tán và thuật toán đồng thuận",
+        "jd_quote": "Thiết kế hệ thống lưu trữ phân mảnh chịu lỗi cao, nhân bản dữ liệu và đồng thuận giữa các nút.",
+        "feature_key": "skills.foundations",
+        "canonical_code": null,
+        "target_role": "SPEC_SOLUTION_ARCH",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-adv-mit-65840": 2,
+        "se-book-system-design-primer": 1,
+        "found-microservices-io": 1,
+        "exp-adv-fowler-architecture": 1
+      },
+      "rationale": "Diễn đạt tiếng Việt cho Distributed Systems & Raft consensus (MIT 6.5840)."
+    },
+    {
+      "id": "dev-038",
+      "category": "vietnamese_synonym",
+      "difficulty": "medium",
+      "request": {
+        "label": "Tinh chỉnh mô hình ngôn ngữ lớn tiết kiệm tham số",
+        "jd_quote": "Huấn luyện thích ứng mô hình ngôn ngữ lớn bằng kỹ thuật ít tham số và căn chỉnh theo phản hồi người dùng.",
+        "feature_key": "skills.domain_knowledge",
+        "canonical_code": null,
+        "target_role": "SPEC_AI_ML",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "domk-finetune-hf-peft": 2,
+        "exp-adv-hf-trl": 2,
+        "coursera-dlai-genai-llms": 1,
+        "ai-course-mlabonne-llm": 1
+      },
+      "rationale": "Diễn đạt tiếng Việt cho Parameter-Efficient Fine-Tuning (PEFT/LoRA) và TRL/DPO."
+    },
+    {
+      "id": "dev-039",
+      "category": "vietnamese_synonym",
+      "difficulty": "medium",
+      "request": {
+        "label": "Máy chủ proxy ngược và cân bằng tải web",
+        "jd_quote": "Cấu hình cổng vào định tuyến yêu cầu HTTP, kết thúc SSL và giới hạn lưu lượng truy cập cho backend.",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_DEVOPS_CLOUD",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-thin-nginx-guide": 2,
+        "tool-nginx-docs": 2
+      },
+      "rationale": "Diễn đạt tiếng Việt cho NGINX reverse proxy & load balancing."
+    },
+    {
+      "id": "dev-040",
+      "category": "vietnamese_synonym",
+      "difficulty": "medium",
+      "request": {
+        "label": "Tự động hóa kiểm thử ứng dụng di động",
+        "jd_quote": "Viết kịch bản kiểm thử giao diện tự động chạy chéo trên cả thiết bị Android lẫn iOS.",
+        "feature_key": "skills.domain_knowledge",
+        "canonical_code": null,
+        "target_role": "SPEC_QA_TEST",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-thin-appium-docs": 2,
+        "gh-appium-appium": 2,
+        "qa-course-tau": 1
+      },
+      "rationale": "Diễn đạt tiếng Việt cho Appium cross-platform mobile test automation."
+    },
+    {
+      "id": "dev-041",
+      "category": "vietnamese_synonym",
+      "difficulty": "medium",
+      "request": {
+        "label": "Tự động hóa cấu hình máy chủ không cần agent",
+        "jd_quote": "Viết kịch bản khai báo cấu hình đồng loạt nhiều máy chủ Linux qua SSH một cách lặp lại được.",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_DEVOPS_CLOUD",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-thin-ansible-docs": 2,
+        "tool-ansible-docs": 2
+      },
+      "rationale": "Diễn đạt tiếng Việt cho Ansible agentless configuration management."
+    },
+    {
+      "id": "dev-042",
+      "category": "vietnamese_synonym",
+      "difficulty": "medium",
+      "request": {
+        "label": "Biến đổi dữ liệu theo mô hình phân tầng trong kho dữ liệu",
+        "jd_quote": "Xây dựng lớp bảng trung gian, kiểm thử chất lượng dữ liệu và cập nhật tăng dần bằng SQL cho analytics engineering.",
+        "feature_key": "skills.domain_knowledge",
+        "canonical_code": null,
+        "target_role": "SPEC_DATA",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-adv-dbt-best-practices": 2,
+        "fw-dbt-official": 2,
+        "data-practice-de-zoomcamp": 1
+      },
+      "rationale": "Diễn đạt tiếng Việt cho dbt analytics engineering & data transformations."
+    },
+    {
+      "id": "dev-043",
+      "category": "vietnamese_synonym",
+      "difficulty": "medium",
+      "request": {
+        "label": "Kiểm thử phát hiện lỗ hổng bảo mật ứng dụng web",
+        "jd_quote": "Thực hành đánh giá và khai thác thử nghiệm các lỗ hổng web phổ biến như giả mạo yêu cầu máy chủ và tiêm mã.",
+        "feature_key": "skills.domain_knowledge",
+        "canonical_code": null,
+        "target_role": "SPEC_SECURITY",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-adv-portswigger-academy": 2,
+        "domk-appsec-portswigger": 2,
+        "sec-book-owasp-wstg": 2,
+        "found-auth-owasp-top10": 1,
+        "gh-owasp-cheatsheet": 1
+      },
+      "rationale": "Diễn đạt tiếng Việt cho Web Security Testing & Exploitation (PortSwigger / OWASP WSTG)."
+    },
+    {
+      "id": "dev-044",
+      "category": "vietnamese_synonym",
+      "difficulty": "medium",
+      "request": {
+        "label": "Tối ưu tốc độ hiển thị và độ mượt trang web",
+        "jd_quote": "Cải thiện thời gian vẽ nội dung lớn nhất, giảm độ trễ tương tác người dùng và tránh giật bố cục trình duyệt.",
+        "feature_key": "skills.foundations",
+        "canonical_code": null,
+        "target_role": "SPEC_FRONTEND",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-adv-webdev-vitals": 2,
+        "be-book-hpbn": 1,
+        "exp-adv-patterns-dev": 1
+      },
+      "rationale": "Diễn đạt tiếng Việt cho Core Web Vitals (LCP, INP, CLS) & browser rendering performance."
+    },
+    {
+      "id": "dev-045",
+      "category": "acronym_exact_tech",
+      "difficulty": "hard",
+      "request": {
+        "label": "RLS",
+        "jd_quote": "Cấu hình PostgreSQL RLS policies cho hệ thống multi-tenant.",
+        "feature_key": "skills.databases",
+        "canonical_code": null,
+        "target_role": "SPEC_BACKEND",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "deeplink-supabase-docs-row-level-security-postgresql-rls": 2,
+        "cld-baas-supabase-docs": 1
+      },
+      "rationale": "Từ viết tắt cực ngắn RLS dễ bị nhiễu với Dense-only."
+    },
+    {
+      "id": "dev-046",
+      "category": "acronym_exact_tech",
+      "difficulty": "hard",
+      "request": {
+        "label": "OWASP ASVS",
+        "jd_quote": "Đánh giá mức độ tuân thủ bảo mật ứng dụng web và API theo tiêu chuẩn OWASP ASVS.",
+        "feature_key": "skills.foundations",
+        "canonical_code": null,
+        "target_role": "SPEC_SECURITY",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-adv-owasp-asvs": 2,
+        "sec-book-owasp-wstg": 1,
+        "gh-owasp-cheatsheet": 1,
+        "found-auth-owasp-top10": 1
+      },
+      "rationale": "Soi độ chính xác khi truy vấn đúng tên chuẩn viết tắt OWASP ASVS."
+    },
+    {
+      "id": "dev-047",
+      "category": "acronym_exact_tech",
+      "difficulty": "medium",
+      "request": {
+        "label": "CKA",
+        "jd_quote": "Ưu tiên ứng viên sở hữu chứng chỉ CKA của CNCF.",
+        "feature_key": "certifications.professional",
+        "canonical_code": null,
+        "target_role": "SPEC_DEVOPS_CLOUD",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "pcert-cka-cncf": 2,
+        "cert-cka-study-guide": 2,
+        "gh-k8s-the-hard-way": 1,
+        "exp-adv-k8s-prod-best-practices": 1
+      },
+      "rationale": "Từ viết tắt 3 chữ cái CKA (không ghi rõ Kubernetes trong label)."
+    },
+    {
+      "id": "dev-048",
+      "category": "acronym_exact_tech",
+      "difficulty": "medium",
+      "request": {
+        "label": "Helm",
+        "jd_quote": "Đóng gói, quản lý phiên bản và triển khai ứng dụng bằng Helm charts.",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_DEVOPS_CLOUD",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "tool-helm-docs": 2,
+        "gh-helm": 2
+      },
+      "rationale": "Tên công cụ ngắn Helm trong nhóm skills.tools."
+    },
+    {
+      "id": "dev-049",
+      "category": "acronym_exact_tech",
+      "difficulty": "medium",
+      "request": {
+        "label": "OAuth2 / OIDC",
+        "jd_quote": "Thiết kế luồng đăng nhập SSO và phân quyền truy cập API theo chuẩn OAuth2 và OIDC.",
+        "feature_key": "skills.foundations",
+        "canonical_code": null,
+        "target_role": "SPEC_SECURITY",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "found-auth-oauth-net": 2,
+        "deeplink-fastapi-security-oauth2-jwt-tutorial": 1,
+        "deeplink-supabase-docs-authentication-jwt": 1,
+        "gh-owasp-cheatsheet": 1
+      },
+      "rationale": "Viết tắt chuẩn giao thức xác thực OAuth2 / OIDC."
+    },
+    {
+      "id": "dev-050",
+      "category": "acronym_exact_tech",
+      "difficulty": "hard",
+      "request": {
+        "label": "vLLM",
+        "jd_quote": "Triển khai suy luận mô hình ngôn ngữ lớn tốc độ cao bằng vLLM.",
+        "feature_key": "skills.frameworks",
+        "canonical_code": null,
+        "target_role": "SPEC_AI_ML",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "fw-vllm-docs": 2,
+        "ai-course-mlabonne-llm": 1
+      },
+      "rationale": "Tên thư viện chuyên biệt vLLM (chỉ có 1 docs chính thức trong kho)."
+    },
+    {
+      "id": "dev-051",
+      "category": "acronym_exact_tech",
+      "difficulty": "hard",
+      "request": {
+        "label": "PEFT / LoRA",
+        "jd_quote": "Áp dụng PEFT và LoRA để fine-tune mô hình ngôn ngữ trên GPU dung lượng giới hạn.",
+        "feature_key": "skills.domain_knowledge",
+        "canonical_code": null,
+        "target_role": "SPEC_AI_ML",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "domk-finetune-hf-peft": 2,
+        "exp-adv-hf-trl": 1,
+        "ai-course-mlabonne-llm": 1
+      },
+      "rationale": "Viết tắt kỹ thuật AI chuyên sâu PEFT / LoRA."
+    },
+    {
+      "id": "dev-052",
+      "category": "acronym_exact_tech",
+      "difficulty": "medium",
+      "request": {
+        "label": "dbt",
+        "jd_quote": "Xây dựng và kiểm thử pipeline biến đổi dữ liệu trên data warehouse bằng dbt.",
+        "feature_key": "skills.frameworks",
+        "canonical_code": null,
+        "target_role": "SPEC_DATA",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "fw-dbt-official": 2,
+        "exp-adv-dbt-best-practices": 2,
+        "data-practice-de-zoomcamp": 1
+      },
+      "rationale": "Tên công cụ 3 ký tự viết thường dbt rất nhạy với BM25 vs Dense."
+    },
+    {
+      "id": "dev-053",
+      "category": "acronym_exact_tech",
+      "difficulty": "hard",
+      "request": {
+        "label": "OCI",
+        "jd_quote": "Quản trị hạ tầng đám mây và dịch vụ mạng trên OCI.",
+        "feature_key": "skills.cloud_platforms",
+        "canonical_code": null,
+        "target_role": "SPEC_DEVOPS_CLOUD",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-cld-oci-docs": 2,
+        "exp-pcert-oracle-cert": 1
+      },
+      "rationale": "Viết tắt 3 chữ OCI (dễ nhầm lẫn với AWS/GCP nếu embedding yếu)."
+    },
+    {
+      "id": "dev-054",
+      "category": "acronym_exact_tech",
+      "difficulty": "medium",
+      "request": {
+        "label": "WCAG / ARIA",
+        "jd_quote": "Đảm bảo giao diện web đạt tiêu chuẩn khả năng truy cập WCAG và thuộc tính ARIA.",
+        "feature_key": "skills.foundations",
+        "canonical_code": null,
+        "target_role": "SPEC_UI_UX_DESIGN",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-ux-webdev-accessibility": 2,
+        "exp-ux-w3c-wai-tutorials": 2
+      },
+      "rationale": "Viết tắt tiêu chuẩn trợ năng WCAG / ARIA."
+    },
+    {
+      "id": "dev-055",
+      "category": "acronym_exact_tech",
+      "difficulty": "hard",
+      "request": {
+        "label": "BABOK",
+        "jd_quote": "Áp dụng quy trình phân tích nghiệp vụ theo khung chuẩn BABOK của IIBA.",
+        "feature_key": "skills.foundations",
+        "canonical_code": null,
+        "target_role": "SPEC_PRODUCT_BA_PM",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-pm-iiba-babok": 2,
+        "ba-cert-iiba": 2
+      },
+      "rationale": "Thuật ngữ chuyên ngành BA ít phổ biến với model embedding chung."
+    },
+    {
+      "id": "dev-056",
+      "category": "acronym_exact_tech",
+      "difficulty": "medium",
+      "request": {
+        "label": "GA4",
+        "jd_quote": "Thiết lập theo dõi sự kiện chuyển đổi và báo cáo phễu người dùng bằng GA4.",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_PRODUCT_BA_PM",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-tool-ga4-docs": 2,
+        "exp-tool-mixpanel-docs": 1
+      },
+      "rationale": "Viết tắt GA4 (Google Analytics 4)."
+    },
+    {
+      "id": "dev-057",
+      "category": "acronym_exact_tech",
+      "difficulty": "medium",
+      "request": {
+        "label": "Wireshark",
+        "jd_quote": "Phân tích gói tin TCP/TLS và chẩn đoán sự cố mạng bằng Wireshark.",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_NETWORK",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-tool-wireshark-guide": 2
+      },
+      "rationale": "Tên công cụ mạng đặc thù Wireshark (1 tài liệu đích trong kho)."
+    },
+    {
+      "id": "dev-058",
+      "category": "acronym_exact_tech",
+      "difficulty": "medium",
+      "request": {
+        "label": "Proxmox VE",
+        "jd_quote": "Triển khai cụm máy chủ ảo hóa KVM/LXC và lưu trữ ZFS trên Proxmox VE.",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_IT_SUPPORT",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-tool-proxmox-docs": 2
+      },
+      "rationale": "Tên sản phẩm ảo hóa đặc thù Proxmox VE."
+    },
+    {
+      "id": "dev-059",
+      "category": "acronym_exact_tech",
+      "difficulty": "medium",
+      "request": {
+        "label": "Zabbix",
+        "jd_quote": "Giám sát máy chủ, thiết bị mạng SNMP và cấu hình cảnh báo sự cố với Zabbix.",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_NETWORK",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-tool-zabbix-docs": 2,
+        "exp-tool-nagios-docs": 1
+      },
+      "rationale": "Tên công cụ giám sát hạ tầng Zabbix."
+    },
+    {
+      "id": "dev-060",
+      "category": "acronym_exact_tech",
+      "difficulty": "hard",
+      "request": {
+        "label": "TOGAF",
+        "jd_quote": "Am hiểu khung kiến trúc doanh nghiệp TOGAF và phương pháp ADM.",
+        "feature_key": "certifications.professional",
+        "canonical_code": null,
+        "target_role": "SPEC_SOLUTION_ARCH",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-pcert-togaf-opengroup": 2
+      },
+      "rationale": "Viết tắt chứng chỉ kiến trúc doanh nghiệp TOGAF."
+    },
+    {
+      "id": "dev-061",
+      "category": "role_disambiguation",
+      "difficulty": "medium",
+      "request": {
+        "label": "SQL cho phân tích sản phẩm",
+        "jd_quote": "Viết truy vấn SQL phân tích phễu chuyển đổi, cohort retention và KPI cho nhóm Product/BA.",
+        "feature_key": "skills.programming_languages",
+        "canonical_code": "PL_SQL",
+        "target_role": "SPEC_PRODUCT_BA_PM",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-pm-mode-sql-analytics": 2,
+        "coursera-google-data-analytics": 2,
+        "coursera-ucdavis-sql-ds": 1,
+        "pl-sql-postgresql-reference": 1
+      },
+      "rationale": "Cùng mã PL_SQL nhưng Role là SPEC_PRODUCT_BA_PM: Mode SQL & Google Data Analytics phải thắng docs DBA."
+    },
+    {
+      "id": "dev-062",
+      "category": "role_disambiguation",
+      "difficulty": "medium",
+      "request": {
+        "label": "Bảo mật mạng doanh nghiệp & Zero Trust",
+        "jd_quote": "Triển khai kiến trúc Zero Trust, phân đoạn mạng và quản trị tường lửa thế hệ mới.",
+        "feature_key": "skills.domain_knowledge",
+        "canonical_code": "DOMK_CLOUD_APP_SEC",
+        "target_role": "SPEC_NETWORK",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-net-cloudflare-zero-trust": 2,
+        "exp-pcert-paloalto-docs": 2,
+        "exp-pcert-fortinet-training": 2,
+        "mslearn-establish-the-guiding-principles-and-core-components-of-zero-trust": 1
+      },
+      "rationale": "Cùng lĩnh vực bảo mật nhưng Role là SPEC_NETWORK: tài liệu Zero Trust mạng/Firewall phải thắng Web AppSec."
+    },
+    {
+      "id": "dev-063",
+      "category": "role_disambiguation",
+      "difficulty": "medium",
+      "request": {
+        "label": "Kiến trúc đám mây AWS quy mô lớn",
+        "jd_quote": "Thiết kế kiến trúc AWS chịu lỗi cao, đa vùng sẵn sàng và đạt chuẩn Well-Architected cho Solution Architect.",
+        "feature_key": "skills.cloud_platforms",
+        "canonical_code": "CLD_AWS",
+        "target_role": "SPEC_SOLUTION_ARCH",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-adv-aws-well-architected-rel": 2,
+        "cert-aws-saa-official": 2,
+        "coursera-aws-solutions-arch": 2,
+        "gh-book-aws-well-architected-framework": 1,
+        "cld-aws-official-docs": 1
+      },
+      "rationale": "Cùng mã CLD_AWS nhưng Role là SPEC_SOLUTION_ARCH: tài liệu Solutions Architect & Reliability Pillar phải dẫn đầu."
+    },
+    {
+      "id": "dev-064",
+      "category": "role_disambiguation",
+      "difficulty": "medium",
+      "request": {
+        "label": "Tối ưu hiệu năng ứng dụng Android",
+        "jd_quote": "Cải thiện thời gian khởi động app, giảm recomposition và tối ưu bộ nhớ trên ứng dụng Android Kotlin.",
+        "feature_key": "skills.frameworks",
+        "canonical_code": null,
+        "target_role": "SPEC_MOBILE",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-adv-android-performance": 2,
+        "mob-course-android-dev": 1,
+        "coursera-meta-android": 1
+      },
+      "rationale": "Tối ưu hiệu năng với Role SPEC_MOBILE phải trả Android Performance, không bị kéo sang Web Performance."
+    },
+    {
+      "id": "dev-065",
+      "category": "role_disambiguation",
+      "difficulty": "medium",
+      "request": {
+        "label": "Kiểm thử bảo mật cho kỹ sư QA",
+        "jd_quote": "Thực hiện kiểm thử bảo mật ứng dụng web có hệ thống trong quy trình kiểm thử chất lượng QA.",
+        "feature_key": "skills.foundations",
+        "canonical_code": null,
+        "target_role": "SPEC_QA_TEST",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "sec-book-owasp-wstg": 2,
+        "qa-course-tau": 1,
+        "coursera-umn-software-testing": 1,
+        "exp-adv-owasp-asvs": 1
+      },
+      "rationale": "Chủ đề security kết hợp Role SPEC_QA_TEST phải ưu tiên OWASP Web Security Testing Guide (WSTG)."
+    },
+    {
+      "id": "dev-066",
+      "category": "role_disambiguation",
+      "difficulty": "medium",
+      "request": {
+        "label": "Chuẩn thiết kế giao diện cho ứng dụng di động",
+        "jd_quote": "Thiết kế giao diện tuân thủ chuẩn mực trải nghiệm gốc trên iOS và Android (HIG, Material Design 3).",
+        "feature_key": "skills.foundations",
+        "canonical_code": null,
+        "target_role": "SPEC_MOBILE",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-ux-apple-hig": 2,
+        "exp-ux-material-3": 2,
+        "tool-figma-help": 1
+      },
+      "rationale": "UI/UX gắn với Role SPEC_MOBILE phải kéo lên Apple HIG và Google Material Design 3."
+    },
+    {
+      "id": "dev-067",
+      "category": "negative_out_of_domain",
+      "difficulty": "easy",
+      "request": {
+        "label": "Kế toán thuế doanh nghiệp",
+        "jd_quote": "Lập tờ khai thuế GTGT, quyết toán thuế thu nhập doanh nghiệp và hạch toán sổ sách kế toán.",
+        "feature_key": "",
+        "canonical_code": null,
+        "target_role": "SPEC_NON_IT_OTHER",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "rationale": "Câu bẫy ngoài ngành IT hoàn toàn; hệ thống phải trả rỗng thay vì đoán bừa."
+    },
+    {
+      "id": "dev-068",
+      "category": "negative_out_of_domain",
+      "difficulty": "easy",
+      "request": {
+        "label": "Pha chế cà phê Barista",
+        "jd_quote": "Thành thạo chiết xuất Espresso, đánh sữa Latte Art và vận hành máy pha cà phê chuyên nghiệp.",
+        "feature_key": "",
+        "canonical_code": null,
+        "target_role": "SPEC_NON_IT_OTHER",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "rationale": "Câu bẫy ngành F&B hoàn toàn ngoài phạm vi kho học liệu IT."
+    },
+    {
+      "id": "dev-069",
+      "category": "negative_out_of_domain",
+      "difficulty": "easy",
+      "request": {
+        "label": "Luật đất đai & hợp đồng bất động sản",
+        "jd_quote": "Tư vấn pháp lý chuyển nhượng quyền sử dụng đất, thẩm định sổ đỏ và tranh chấp bất động sản.",
+        "feature_key": "",
+        "canonical_code": null,
+        "target_role": "SPEC_NON_IT_OTHER",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "rationale": "Câu bẫy ngành luật hoàn toàn ngoài kho học liệu IT."
+    },
+    {
+      "id": "dev-070",
+      "category": "negative_out_of_domain",
+      "difficulty": "easy",
+      "request": {
+        "label": "Nghiệp vụ khai báo hải quan xuất nhập khẩu",
+        "jd_quote": "Chuẩn bị bộ chứng từ C/O, vận đơn đường biển và làm thủ tục thông quan hàng hóa quốc tế.",
+        "feature_key": "",
+        "canonical_code": null,
+        "target_role": "SPEC_NON_IT_OTHER",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "rationale": "Câu bẫy ngành logistics/hải quan ngoài kho học liệu IT."
+    },
+    {
+      "id": "dev-071",
+      "category": "negative_out_of_domain",
+      "difficulty": "easy",
+      "request": {
+        "label": "Chăm sóc điều dưỡng lâm sàng",
+        "jd_quote": "Thực hiện y lệnh tiêm truyền, theo dõi dấu hiệu sinh tồn và chăm sóc bệnh nhân nội trú.",
+        "feature_key": "",
+        "canonical_code": null,
+        "target_role": "SPEC_NON_IT_OTHER",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "rationale": "Câu bẫy ngành y tế (đặc biệt kiểm tra sau khi đã xóa 2 bài Dragon Copilot y tá)."
+    },
+    {
+      "id": "dev-072",
+      "category": "negative_out_of_domain",
+      "difficulty": "easy",
+      "request": {
+        "label": "Thiết kế nội thất kiến trúc dân dụng",
+        "jd_quote": "Triển khai bản vẽ bố trí mặt bằng công năng, lựa chọn vật liệu gỗ và phối cảnh ánh sáng phòng khách.",
+        "feature_key": "",
+        "canonical_code": null,
+        "target_role": "SPEC_NON_IT_OTHER",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "rationale": "Câu bẫy kiến trúc nội thất (dễ kéo nhầm tài liệu UI/UX Design nếu ngưỡng thấp)."
+    },
+    {
+      "id": "dev-073",
+      "category": "negative_in_domain_absent",
+      "difficulty": "hard",
+      "request": {
+        "label": "Elixir & Phoenix Framework",
+        "jd_quote": "Phát triển hệ thống thời gian thực chịu tải cao bằng ngôn ngữ Elixir và Phoenix Framework trên BEAM VM.",
+        "feature_key": "skills.frameworks",
+        "canonical_code": null,
+        "target_role": "SPEC_BACKEND",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "rationale": "Kỹ năng backend có thật nhưng 0 xuất hiện trong kho 599; kiểm tra ngưỡng cắt Tầng 2/3.",
+      "absent_terms": [
+        "elixir",
+        "phoenix framework"
+      ]
+    },
+    {
+      "id": "dev-074",
+      "category": "negative_in_domain_absent",
+      "difficulty": "hard",
+      "request": {
+        "label": "ClickHouse OLAP",
+        "jd_quote": "Tối ưu truy vấn phân tích cột thời gian thực trên cụm ClickHouse quy mô hàng tỷ dòng.",
+        "feature_key": "skills.databases",
+        "canonical_code": null,
+        "target_role": "SPEC_DATA",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "rationale": "Cơ sở dữ liệu OLAP có thật nhưng vắng mặt hoàn toàn trong kho 599.",
+      "absent_terms": [
+        "clickhouse"
+      ]
+    },
+    {
+      "id": "dev-075",
+      "category": "negative_in_domain_absent",
+      "difficulty": "hard",
+      "request": {
+        "label": "Neo4j Graph Database",
+        "jd_quote": "Mô hình hóa đồ thị tri thức và viết truy vấn Cypher hiệu quả trên cơ sở dữ liệu đồ thị Neo4j.",
+        "feature_key": "skills.databases",
+        "canonical_code": null,
+        "target_role": "SPEC_BACKEND",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "rationale": "Graph DB vắng mặt trong kho 599; rất dễ bị lọt Postgres/MongoDB nếu score_threshold=0.55 quá lỏng.",
+      "absent_terms": [
+        "neo4j",
+        "cypher"
+      ]
+    },
+    {
+      "id": "dev-076",
+      "category": "negative_in_domain_absent",
+      "difficulty": "hard",
+      "request": {
+        "label": "Solidity Smart Contract",
+        "jd_quote": "Viết, kiểm toán bảo mật hợp đồng thông minh Solidity và kiểm thử bằng Hardhat trên EVM.",
+        "feature_key": "skills.programming_languages",
+        "canonical_code": null,
+        "target_role": "SPEC_BACKEND",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "rationale": "Ngôn ngữ Web3/Solidity hoàn toàn vắng mặt trong kho 599.",
+      "absent_terms": [
+        "solidity",
+        "smart contract",
+        "hardhat"
+      ]
+    },
+    {
+      "id": "dev-077",
+      "category": "negative_in_domain_absent",
+      "difficulty": "hard",
+      "request": {
+        "label": "Istio Service Mesh",
+        "jd_quote": "Quản lý lưu lượng mTLS, canary routing và observability tầng mạng microservice bằng Istio Service Mesh.",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_DEVOPS_CLOUD",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "rationale": "Công cụ K8s/DevOps vắng mặt trong kho 599; bẫy cực khó vì ngữ nghĩa rất gần Kubernetes.",
+      "absent_terms": [
+        "istio",
+        "service mesh"
+      ]
+    },
+    {
+      "id": "dev-078",
+      "category": "negative_in_domain_absent",
+      "difficulty": "hard",
+      "request": {
+        "label": "HashiCorp Vault",
+        "jd_quote": "Quản lý bí mật động, xoay vòng mật khẩu cơ sở dữ liệu và PKI bằng HashiCorp Vault.",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_SECURITY",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "rationale": "Công cụ quản lý secret của HashiCorp vắng mặt trong kho 599 (dễ nhầm sang HashiCorp Terraform).",
+      "absent_terms": [
+        "hashicorp vault",
+        "vault secret"
+      ]
+    },
+    {
+      "id": "dev-079",
+      "category": "negative_in_domain_absent",
+      "difficulty": "hard",
+      "request": {
+        "label": "Apache Flink Streaming",
+        "jd_quote": "Xây dựng pipeline xử lý luồng sự kiện có trạng thái độ trễ thấp với Apache Flink.",
+        "feature_key": "skills.frameworks",
+        "canonical_code": null,
+        "target_role": "SPEC_DATA",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "rationale": "Framework streaming vắng mặt trong kho 599 (dễ kéo nhầm Spark/Kafka nếu ngưỡng lỏng).",
+      "absent_terms": [
+        "apache flink",
+        "flink"
+      ]
+    },
+    {
+      "id": "dev-080",
+      "category": "negative_in_domain_absent",
+      "difficulty": "hard",
+      "request": {
+        "label": "DuckDB Embedded OLAP",
+        "jd_quote": "Phân tích trực tiếp tệp Parquet dung lượng lớn ngay trong tiến trình Python bằng DuckDB.",
+        "feature_key": "skills.databases",
+        "canonical_code": null,
+        "target_role": "SPEC_DATA",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "rationale": "Embedded OLAP DB hiện đại nhưng vắng mặt trong kho 599 (dễ kéo nhầm SQLite/Snowflake).",
+      "absent_terms": [
+        "duckdb"
+      ]
+    }
+  ]
+}

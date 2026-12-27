@@ -1,0 +1,405 @@
+{
+  "metadata": {
+    "dataset_version": "1.0.0",
+    "catalog_path": "data/verified_resources.json",
+    "catalog_record_count": 599,
+    "catalog_sha256_prefix": "f3377e615bee",
+    "created_at": "2026-12-27",
+    "relevance_scale": {
+      "2": "Rất sát: đúng kỹ năng + sát chủ đề trong jd_quote và/hoặc đúng target_role",
+      "1": "Tạm dùng được: đúng kỹ năng nhưng tổng quan/rộng hơn hoặc khác Role phụ",
+      "0": "Không ghi trong relevance = lạc đề"
+    },
+    "split": "holdout"
+  },
+  "queries": [
+    {
+      "id": "ho-001",
+      "category": "core_canonical",
+      "difficulty": "easy",
+      "request": {
+        "label": "TestRail Test Management",
+        "jd_quote": "Quản lý bộ test case, test run và báo cáo tiến độ kiểm thử bằng TestRail.",
+        "feature_key": "skills.tools",
+        "canonical_code": "TOOL_TESTRAIL",
+        "target_role": "SPEC_QA_TEST",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-tool-testrail-docs": 2
+      },
+      "rationale": "Hold-out chốt chặn mã TOOL_TESTRAIL mới bổ sung cho SPEC_QA_TEST."
+    },
+    {
+      "id": "ho-002",
+      "category": "core_canonical",
+      "difficulty": "easy",
+      "request": {
+        "label": "Android Room / Local Mobile Database",
+        "jd_quote": "Thiết kế lưu trữ cục bộ ngoại tuyến cho ứng dụng Android bằng Room Database.",
+        "feature_key": "skills.databases",
+        "canonical_code": "DB_REALM",
+        "target_role": "SPEC_MOBILE",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-db-android-room": 2
+      },
+      "rationale": "Hold-out chốt chặn mã DB_REALM mới bổ sung cho SPEC_MOBILE."
+    },
+    {
+      "id": "ho-003",
+      "category": "core_canonical",
+      "difficulty": "medium",
+      "request": {
+        "label": "Chứng chỉ Linux LPI / LPIC",
+        "jd_quote": "Ưu tiên ứng viên đạt chứng chỉ quản trị hệ thống Linux LPI hoặc LPIC-1/2.",
+        "feature_key": "certifications.professional",
+        "canonical_code": "PCERT_LPI",
+        "target_role": "SPEC_IT_SUPPORT",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-pcert-lpi-learning": 2
+      },
+      "rationale": "Hold-out chốt chặn mã PCERT_LPI mới bổ sung cho SPEC_IT_SUPPORT."
+    },
+    {
+      "id": "ho-004",
+      "category": "detailed_jd_competing",
+      "difficulty": "medium",
+      "request": {
+        "label": "NestJS Unit & E2E Testing",
+        "jd_quote": "Viết unit test mock provider và kiểm thử E2E luồng HTTP cho các module NestJS bằng Jest.",
+        "feature_key": "skills.frameworks",
+        "canonical_code": "FW_NESTJS",
+        "target_role": "SPEC_BACKEND",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "deeplink-nestjs-documentation-testing-unit-e2e": 2,
+        "fw-jest-official": 1,
+        "fw-nestjs-official-docs": 1
+      },
+      "rationale": "Hold-out kiểm tra Deep Link Testing (Unit & E2E) thắng Docs NestJS chung."
+    },
+    {
+      "id": "ho-005",
+      "category": "detailed_jd_competing",
+      "difficulty": "medium",
+      "request": {
+        "label": "Next.js App Router Authentication",
+        "jd_quote": "Xây dựng luồng xác thực phiên đăng nhập và bảo vệ route trong Next.js App Router.",
+        "feature_key": "skills.frameworks",
+        "canonical_code": "FW_NEXTJS",
+        "target_role": "SPEC_FRONTEND",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "deeplink-next-js-docs-authentication-guide": 2,
+        "fw-nextjs-official-docs": 1,
+        "deeplink-next-js-docs-app-router-installation-setup": 1
+      },
+      "rationale": "Hold-out kiểm tra Deep Link Authentication Guide của Next.js thắng docs chung."
+    },
+    {
+      "id": "ho-006",
+      "category": "detailed_jd_competing",
+      "difficulty": "hard",
+      "request": {
+        "label": "Flutter Rendering & Memory Performance",
+        "jd_quote": "Giảm hiện tượng jank khung hình, tối ưu widget rebuild và profiling bộ nhớ với Impeller trên Flutter.",
+        "feature_key": "skills.frameworks",
+        "canonical_code": null,
+        "target_role": "SPEC_MOBILE",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-adv-flutter-perf": 2,
+        "fw-flutter-official": 1,
+        "roadmap-flutter": 1
+      },
+      "rationale": "Hold-out không có mã KB: bài Flutter Performance nâng cao phải thắng docs Flutter cơ bản."
+    },
+    {
+      "id": "ho-007",
+      "category": "detailed_jd_competing",
+      "difficulty": "medium",
+      "request": {
+        "label": "Docker Compose Local Multi-Service",
+        "jd_quote": "Khởi chạy đồng bộ ứng dụng web, Redis và PostgreSQL cục bộ bằng tệp Docker Compose.",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_BACKEND",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "deeplink-docker-docs-get-started-with-docker-compose": 2,
+        "tool-docker-get-started": 1,
+        "roadmap-docker": 1
+      },
+      "rationale": "Hold-out không có mã KB: Deep Link Docker Compose phải vượt lên trên Docker chung."
+    },
+    {
+      "id": "ho-008",
+      "category": "vietnamese_synonym",
+      "difficulty": "medium",
+      "request": {
+        "label": "Xây dựng tác nhân AI tự chủ gọi công cụ",
+        "jd_quote": "Thiết kế kiến trúc tác nhân AI biết tự lập kế hoạch, quản lý bộ nhớ ngữ cảnh và gọi hàm ngoài.",
+        "feature_key": "skills.domain_knowledge",
+        "canonical_code": null,
+        "target_role": "SPEC_AI_ML",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-adv-lilog-agents": 2,
+        "domk-ai-agent-anthropic": 2,
+        "ai-practice-genai-agents": 2,
+        "gh-ms-ai-agents-beginners": 1,
+        "gh-book-how-to-build-optimal-ai-agents-that-actually-work": 1,
+        "mslearn-chung-nhan-microsoft-cong-tac-vien-xay-dung-tac-nhan-ai": 1
+      },
+      "rationale": "Hold-out diễn đạt tiếng Việt hoàn toàn cho chủ đề AI Agents."
+    },
+    {
+      "id": "ho-009",
+      "category": "vietnamese_synonym",
+      "difficulty": "hard",
+      "request": {
+        "label": "Bắt tay mã hóa và chứng chỉ bảo mật kết nối web",
+        "jd_quote": "Hiểu quy trình trao đổi khóa mã hóa trên tầng vận chuyển và xác thực chứng chỉ số cho HTTPS.",
+        "feature_key": "skills.foundations",
+        "canonical_code": null,
+        "target_role": "SPEC_NETWORK",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-net-cloudflare-tls": 2,
+        "be-book-hpbn": 1,
+        "exp-net-cnp3-book": 1
+      },
+      "rationale": "Hold-out diễn đạt tiếng Việt cho TLS/SSL Handshake & Cryptography."
+    },
+    {
+      "id": "ho-010",
+      "category": "vietnamese_synonym",
+      "difficulty": "medium",
+      "request": {
+        "label": "Triển khai hệ thống hoạch định nguồn lực doanh nghiệp",
+        "jd_quote": "Tư vấn quy trình kế toán, kho vận, bán hàng và tùy biến phân hệ phần mềm quản trị doanh nghiệp.",
+        "feature_key": "skills.domain_knowledge",
+        "canonical_code": null,
+        "target_role": "SPEC_PRODUCT_BA_PM",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-domk-odoo-docs": 2,
+        "exp-pcert-salesforce-trailhead": 2,
+        "exp-pl-abap-sap": 1
+      },
+      "rationale": "Hold-out diễn đạt tiếng Việt cho ERP/CRM Implementation (Odoo/Salesforce/SAP)."
+    },
+    {
+      "id": "ho-011",
+      "category": "vietnamese_synonym",
+      "difficulty": "medium",
+      "request": {
+        "label": "Đồng bộ triển khai liên tục theo kho Git cho cụm container",
+        "jd_quote": "Áp dụng quy trình tự động đồng bộ khai báo YAML từ Git vào cụm Kubernetes và tự chữa lành sai lệch.",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_DEVOPS_CLOUD",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "tool-argocd-docs": 2,
+        "gh-argocd": 2
+      },
+      "rationale": "Hold-out diễn đạt tiếng Việt cho GitOps / Argo CD."
+    },
+    {
+      "id": "ho-012",
+      "category": "acronym_exact_tech",
+      "difficulty": "medium",
+      "request": {
+        "label": "ITIL 4",
+        "jd_quote": "Vận hành quy trình quản lý sự cố, thay đổi và dịch vụ CNTT theo chuẩn ITIL 4.",
+        "feature_key": "certifications.professional",
+        "canonical_code": null,
+        "target_role": "SPEC_PRODUCT_BA_PM",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-pcert-itil-atlassian": 2
+      },
+      "rationale": "Hold-out từ viết tắt chuẩn quản trị dịch vụ ITSM ITIL 4."
+    },
+    {
+      "id": "ho-013",
+      "category": "acronym_exact_tech",
+      "difficulty": "hard",
+      "request": {
+        "label": "CCSP",
+        "jd_quote": "Ưu tiên ứng viên có chứng chỉ bảo mật đám mây CCSP của ISC2.",
+        "feature_key": "certifications.professional",
+        "canonical_code": null,
+        "target_role": "SPEC_SECURITY",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-pcert-sec-gov-isc2-ccsp": 2,
+        "exp-pcert-sec-gov-isaca-cisa": 1,
+        "coursera-isc2-cc": 1
+      },
+      "rationale": "Hold-out từ viết tắt chứng chỉ quản trị bảo mật đám mây CCSP."
+    },
+    {
+      "id": "ho-014",
+      "category": "acronym_exact_tech",
+      "difficulty": "medium",
+      "request": {
+        "label": "OpenTelemetry (OTel)",
+        "jd_quote": "Tích hợp thu thập traces, metrics và logs chuẩn hóa qua OpenTelemetry Collector.",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_DEVOPS_CLOUD",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "tool-otel-docs": 2,
+        "gh-opentelemetry": 2
+      },
+      "rationale": "Hold-out viết tắt OTel / OpenTelemetry cho observability."
+    },
+    {
+      "id": "ho-015",
+      "category": "acronym_exact_tech",
+      "difficulty": "hard",
+      "request": {
+        "label": "Ragas",
+        "jd_quote": "Đánh giá tự động faithfulness và context recall cho pipeline RAG bằng framework Ragas.",
+        "feature_key": "skills.domain_knowledge",
+        "canonical_code": null,
+        "target_role": "SPEC_AI_ML",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "domk-genai-eval-ragas": 2,
+        "ai-practice-llm-zoomcamp": 1
+      },
+      "rationale": "Hold-out tên công cụ ngắn Ragas (chuyên đánh giá RAG)."
+    },
+    {
+      "id": "ho-016",
+      "category": "role_disambiguation",
+      "difficulty": "hard",
+      "request": {
+        "label": "Kiến trúc phần mềm doanh nghiệp & Microservices",
+        "jd_quote": "Thiết kế kiến trúc hướng sự kiện, phân tách domain DDD và quản trị kiến trúc hệ thống quy mô lớn.",
+        "feature_key": "skills.foundations",
+        "canonical_code": "FOUND_SYSTEM_DESIGN",
+        "target_role": "SPEC_SOLUTION_ARCH",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-adv-fowler-architecture": 2,
+        "found-microservices-io": 2,
+        "se-book-system-design-primer": 2,
+        "gh-bytebytego-sd101": 2,
+        "exp-pcert-togaf-opengroup": 1,
+        "exp-adv-mit-65840": 1,
+        "prefix-skills-foundations-system-design": 1
+      },
+      "rationale": "Hold-out kiểm tra Role SPEC_SOLUTION_ARCH kéo lên các tài liệu kiến trúc nâng cao."
+    },
+    {
+      "id": "ho-017",
+      "category": "negative_out_of_domain",
+      "difficulty": "easy",
+      "request": {
+        "label": "Chế biến món ăn bếp Âu",
+        "jd_quote": "Lên thực đơn món Âu cao cấp, quản lý định lượng nguyên liệu và vệ sinh an toàn thực phẩm nhà hàng.",
+        "feature_key": "",
+        "canonical_code": null,
+        "target_role": "SPEC_NON_IT_OTHER",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "rationale": "Hold-out câu bẫy ngoài ngành IT (ẩm thực/nhà hàng)."
+    },
+    {
+      "id": "ho-018",
+      "category": "negative_out_of_domain",
+      "difficulty": "easy",
+      "request": {
+        "label": "Kiểm toán báo cáo tài chính IFRS",
+        "jd_quote": "Soát xét báo cáo tài chính hợp nhất theo chuẩn mực kế toán quốc tế IFRS và VAS.",
+        "feature_key": "",
+        "canonical_code": null,
+        "target_role": "SPEC_NON_IT_OTHER",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "rationale": "Hold-out câu bẫy ngoài ngành IT (tài chính/kiểm toán)."
+    },
+    {
+      "id": "ho-019",
+      "category": "negative_in_domain_absent",
+      "difficulty": "hard",
+      "request": {
+        "label": "Unreal Engine 5",
+        "jd_quote": "Phát triển game 3D thế giới mở bằng Unreal Engine 5, C++ và hệ thống Blueprints.",
+        "feature_key": "skills.frameworks",
+        "canonical_code": null,
+        "target_role": "SPEC_GAME",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "rationale": "Hold-out bẫy IT vắng mặt trong kho 599 (dễ bị kéo nhầm Cocos/Blender ở SPEC_GAME).",
+      "absent_terms": [
+        "unreal engine",
+        "ue5"
+      ]
+    },
+    {
+      "id": "ho-020",
+      "category": "negative_in_domain_absent",
+      "difficulty": "hard",
+      "request": {
+        "label": "Zig Systems Programming",
+        "jd_quote": "Lập trình hệ thống hiệu năng cao không garbage collector và biên dịch chéo bằng ngôn ngữ Zig.",
+        "feature_key": "skills.programming_languages",
+        "canonical_code": null,
+        "target_role": "SPEC_EMBEDDED_IOT",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "rationale": "Hold-out bẫy IT vắng mặt trong kho 599 (dễ kéo nhầm Rust/C nếu ngưỡng cắt lỏng).",
+      "absent_terms": [
+        "ziglang",
+        "zig"
+      ]
+    }
+  ]
+}

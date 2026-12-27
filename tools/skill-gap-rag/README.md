@@ -14,13 +14,25 @@ backend/tools/skill-gap-rag/
 │   ├── vector_store.py    # Giao tiếp Qdrant ở 3 chế độ: memory, local (đĩa/Drive), cloud
 │   └── retriever.py       # Luồng truy xuất 3 tầng, khử trùng URL và chuẩn hóa độ dài DB
 ├── data/
-│   └── verified_resources.json  # Kho tài liệu học tập chính thống đã kiểm duyệt
+│   └── verified_resources.json  # Kho 599 tài liệu học tập chính thống đã kiểm duyệt
+├── eval/
+│   ├── __init__.py        # Khởi tạo gói đánh giá offline thuần Python
+│   ├── metrics.py         # Công thức Hit@K, Recall@K, Precision@K, MRR@K, nDCG@K, FPR
+│   ├── run_eval.py        # Bộ chạy đánh giá inprocess/HTTP, quét ngưỡng và phân tích lỗi
+│   ├── data/
+│   │   ├── golden_dev.json      # Tập DEV 80 câu dùng tinh chỉnh & error analysis
+│   │   └── golden_holdout.json  # Tập HOLD-OUT 20 câu cất kín kiểm tra cuối
+│   └── docs/
+│       ├── review_sheet_dev.md      # Bảng rà tay 80 câu DEV kèm tiêu đề thật
+│       └── review_sheet_holdout.md  # Bảng rà tay 20 câu HOLD-OUT
 ├── scripts/
 │   └── ingest.py          # Script CLI nạp dữ liệu từ JSON vào Qdrant
 ├── notebooks/
-│   └── colab_runner.ipynb # Notebook chạy dịch vụ + tunnel trên GPU Google Colab
+│   ├── colab_runner.ipynb         # Notebook chạy dịch vụ + tunnel trên GPU Google Colab
+│   └── eval_benchmark_colab.ipynb # Notebook đo Baseline, quét ngưỡng COSINE trên Colab GPU
 ├── tests/
-│   └── test_retriever.py  # Unit test luồng truy xuất, dữ liệu JSON và notebook
+│   ├── test_retriever.py     # Unit test luồng truy xuất, dữ liệu JSON và colab_runner
+│   └── test_eval_dataset.py  # Unit test công thức, bộ đề 100 câu, run_eval và eval notebook
 ├── .env.example
 ├── .gitignore
 ├── requirements.txt
@@ -89,4 +101,55 @@ Chạy unit test bằng thư viện chuẩn Python (không cần cài thêm gói
 
 ```bash
 python3 -m unittest discover -s backend/tools/skill-gap-rag/tests -v
+```
+
+## 6. Đánh giá chất lượng truy xuất (`eval/`) & Benchmark trên Google Colab
+
+Thư mục `eval/` chứa bộ đề **Golden Eval Set 100 câu** (`80 dev` / `20 hold-out`, gồm 18 câu bẫy) bám chặt phiên bản kho `599` bản ghi (`sha256[:12] = f3377e615bee`) và chạy hoàn toàn độc lập với hợp đồng HTTP của NestJS (ánh xạ ngược `url.lower() -> id`).
+
+### Cấu trúc JSON của bộ đề (`eval/data/golden_dev.json`, `golden_holdout.json`)
+
+Vì JSON không hỗ trợ comment trực tiếp, ý nghĩa từng trường được giải thích tại đây:
+
+| Trường | Kiểu dữ liệu | Ý nghĩa |
+| --- | --- | --- |
+| `metadata.dataset_version` | `string` | Phiên bản bộ đề (hiện tại `"1.0.0"`). |
+| `metadata.split` | `string` | Nhãn tập dữ liệu: `"dev"` (80 câu) hoặc `"holdout"` (20 câu). |
+| `metadata.catalog_path` | `string` | Đường dẫn tương đối tới kho đối chiếu (`"data/verified_resources.json"`). |
+| `metadata.catalog_record_count` | `integer` | Số bản ghi kho tại thời điểm gắn nhãn (`599`). |
+| `metadata.catalog_sha256_prefix` | `string` | 12 ký tự đầu mã băm SHA-256 của kho tài liệu để phát hiện lệch phiên bản. |
+| `metadata.created_at` | `string` | Ngày tạo/cập nhật bộ đề (`YYYY-MM-DD`). |
+| `metadata.relevance_scale` | `object` | Quy ước thang điểm độ sát (`2`: rất sát, `1`: tạm dùng được, `0`: lạc đề). |
+| `queries[].id` | `string` | Mã duy nhất của câu hỏi (tiền tố `dev-` hoặc `ho-`). |
+| `queries[].category` | `string` | 1 trong 7 nhãn nhóm (`core_canonical`, `detailed_jd_competing`, `vietnamese_synonym`, `acronym_exact_tech`, `role_disambiguation`, `negative_out_of_domain`, `negative_in_domain_absent`). |
+| `queries[].difficulty` | `string` | Độ khó ước lượng: `"easy"`, `"medium"` hoặc `"hard"`. |
+| `queries[].request` | `object` | Payload giống `POST /resources/search` (`label`, `jd_quote`, `feature_key`, `canonical_code`, `target_role`, `limit`). |
+| `queries[].is_negative` | `boolean` | `true` với câu bẫy không có đáp án trong kho hiện tại (kỳ vọng trả `[]`). |
+| `queries[].relevance` | `object` | Bản đồ `doc_id -> 1 \| 2` đối chiếu ID thật trong `verified_resources.json` (`{}` nếu là câu bẫy). |
+| `queries[].absent_terms` | `string[]` | Chỉ có ở câu `negative_in_domain_absent`; test tự fail nếu kho sau này thêm từ khóa này. |
+| `queries[].rationale` | `string` | Giải thích lý do chọn câu hỏi và mục tiêu kiểm tra. |
+
+### Kiểm duyệt nhãn và nguyên tắc bảo vệ tập `hold-out`
+
+- Dùng [review_sheet_dev.md](eval/docs/review_sheet_dev.md) để rà tay toàn bộ 80 câu `dev` và phân tích lỗi trong suốt quá trình tinh chỉnh Phase 1–2.
+- Chỉ mở [review_sheet_holdout.md](eval/docs/review_sheet_holdout.md) **một lần** để kiểm duyệt nhãn; giữ mặc định `--split dev` và chỉ chạy `--split holdout` khi chốt kết quả cuối cùng.
+
+### Chạy đo Baseline (`v0`) trên Google Colab GPU
+
+1. Đẩy nhánh hiện tại lên Git remote (`dung/job-matching-skill-gap`).
+2. Mở [eval_benchmark_colab.ipynb](notebooks/eval_benchmark_colab.ipynb) → chọn Kernel **Colab GPU (T4/L4)** → bấm **Run All**.
+3. Cell 4 sẽ tự chạy `python3 -m eval.run_eval` ở chế độ `--mode inprocess` (Qdrant RAM riêng), in bảng chỉ số tổng (`Hit@3`, `Recall@3`, `CappedRecall@3`, `Precision@3`, `MRR@3`, `nDCG@3`, `Recall@20`, `FPR` tách ngoài ngành / IT vắng mặt), phân phối điểm COSINE Top-1, bảng quét ngưỡng `score_threshold` và 15 câu lỗi nặng nhất.
+4. Báo cáo JSON lưu tại `eval/results/*.json` (đã được `.gitignore` tự động bỏ qua để không gây rác repo). Cell 5 in sẵn 1 dòng Markdown để dán vào Nhật ký thí nghiệm và hỗ trợ tùy chọn sao lưu sang Google Drive / tải về máy.
+
+Ví dụ chạy trực tiếp bằng CLI (khi môi trường đã cài `requirements.txt`):
+
+```bash
+cd backend/tools/skill-gap-rag
+# Đo trực tiếp in-process kèm quét ngưỡng COSINE
+python3 -m eval.run_eval --mode inprocess --split dev \
+  --sweep-thresholds 0.50,0.55,0.60,0.65,0.70,0.75,0.80 \
+  --diagnostic-top-k 20 --show-errors 15 --out eval/results/baseline_v0_dev.json
+
+# Hoặc đo đầu-cuối qua HTTP tới máy chủ FastAPI đang chạy
+python3 -m eval.run_eval --mode http --split dev --api-url http://127.0.0.1:8000
 ```
