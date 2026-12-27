@@ -55,6 +55,8 @@ from eval.metrics import (  # noqa: E402
 DEFAULT_CATALOG_PATH = SERVICE_ROOT / "data" / "verified_resources.json"
 DEFAULT_DEV_PATH = SERVICE_ROOT / "eval" / "data" / "golden_dev.json"
 DEFAULT_HOLDOUT_PATH = SERVICE_ROOT / "eval" / "data" / "golden_holdout.json"
+# Đường dẫn mặc định tới bộ Silver Test Set 900 câu dữ liệu thật DB.
+DEFAULT_SILVER_PATH = SERVICE_ROOT / "eval" / "data" / "silver_test.json"
 
 # URL mặc định của dịch vụ FastAPI nội bộ khi chọn `--mode http`.
 DEFAULT_API_URL = "http://127.0.0.1:8000"
@@ -114,14 +116,16 @@ def load_catalog_index(
 
 
 def load_eval_queries(
-    # Tập dữ liệu cần nạp: 'dev' (mặc định), 'holdout' hoặc 'all'.
+    # Tập cần nạp: 'dev', 'holdout', 'all', 'silver' hoặc 'all_1000'.
     split: str,
-    # Đường dẫn tệp câu hỏi DEV (80 câu).
+    # Đường dẫn tệp câu hỏi DEV (80 câu Golden thật).
     dev_path: Path,
-    # Đường dẫn tệp câu hỏi HOLD-OUT (20 câu).
+    # Đường dẫn tệp câu hỏi HOLD-OUT (20 câu Golden thật).
     holdout_path: Path,
     # Mã băm SHA-256 12 ký tự đầu của kho học liệu hiện tại để đối chiếu.
     catalog_sha256_prefix: str,
+    # Đường dẫn tệp Silver Test Set (900 câu thật); mặc định chuẩn repo.
+    silver_path: Path = DEFAULT_SILVER_PATH,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Nạp danh sách câu hỏi theo `split` và kiểm tra khớp phiên bản kho."""
     selected_paths: list[tuple[str, Path]]
@@ -131,10 +135,21 @@ def load_eval_queries(
         selected_paths = [("holdout", holdout_path)]
     elif split == "all":
         selected_paths = [("dev", dev_path), ("holdout", holdout_path)]
+    elif split == "silver":
+        # Chỉ nạp bộ Silver Test Set 900 câu để kiểm tra độ phủ diện rộng.
+        selected_paths = [("silver", silver_path)]
+    elif split == "all_1000":
+        # Nạp gộp cả 3 tập (80 dev + 20 hold-out + 900 silver) trong một lượt
+        # suy luận, sau đó `main()` tách riêng bảng đối chiếu theo tầng.
+        selected_paths = [
+            ("dev", dev_path),
+            ("holdout", holdout_path),
+            ("silver", silver_path),
+        ]
     else:
         raise ValueError(
             f"Giá trị --split không hợp lệ: {split!r}. "
-            "Chỉ chấp nhận 'dev', 'holdout' hoặc 'all'."
+            "Chỉ chấp nhận 'dev', 'holdout', 'all', 'silver' hoặc 'all_1000'."
         )
 
     queries: list[dict[str, Any]] = []
@@ -483,6 +498,9 @@ def evaluate_dataset(
         row["feature_key"] = str(request_payload.get("feature_key") or "")
         row["canonical_code"] = request_payload.get("canonical_code")
         row["target_role"] = request_payload.get("target_role")
+        # Lưu thông tin nguồn tin thật DB (nếu có) để truy vết từng câu lỗi.
+        if isinstance(query.get("source"), Mapping):
+            row["source"] = dict(query["source"])
         row["relevance"] = {
             doc_id: int(score) for doc_id, score in relevance_map.items()
         }
@@ -946,6 +964,37 @@ def format_console_report(
             f"{_fmt_metric(bucket['fpr']):>6}"
         )
 
+    # Khi chạy `--split all_1000`, in thêm bảng tách riêng Golden vs Silver
+    # để phát hiện nhanh nếu chất lượng hai tầng lệch nhau bất thường.
+    by_tier = result_payload.get("report_by_tier") or {}
+    if by_tier:
+        lines.extend(
+            [
+                "",
+                "--- ĐỐI CHIẾU THEO TẦNG (golden vs silver) ---",
+                (
+                    f"{'Tầng':<28} {'N':>3} {'Hit':>6} {'Rec':>6} "
+                    f"{'Prec':>6} {'MRR':>6} {'nDCG':>6} {'FPR':>6}"
+                ),
+                "-" * 78,
+            ]
+        )
+        # Duyệt cố định `golden` trước rồi `silver` cho thứ tự bảng ổn định.
+        for tier_name in ("golden", "silver"):
+            tier_rep = by_tier.get(tier_name) or {}
+            t_ov = tier_rep.get("overall") or {}
+            if not t_ov:
+                continue
+            lines.append(
+                f"{tier_name:<28} {t_ov['total_queries']:>3} "
+                f"{_fmt_metric(t_ov['hit_rate']):>6} "
+                f"{_fmt_metric(t_ov['recall']):>6} "
+                f"{_fmt_metric(t_ov['precision']):>6} "
+                f"{_fmt_metric(t_ov['mrr']):>6} "
+                f"{_fmt_metric(t_ov['ndcg']):>6} "
+                f"{_fmt_metric(t_ov['fpr']):>6}"
+            )
+
     # Bảng phân phối điểm COSINE Top-1 (chỉ hiển thị khi có dữ liệu).
     score_dist = result_payload.get("score_distribution") or {}
     if any(stats is not None for stats in score_dist.values()):
@@ -1063,9 +1112,12 @@ def build_arg_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--split",
-        choices=("dev", "holdout", "all"),
+        choices=("dev", "holdout", "all", "silver", "all_1000"),
         default="dev",
-        help="Tập dữ liệu cần đo (mặc định 'dev' để cất kín hold-out).",
+        help=(
+            "Tập dữ liệu cần đo: dev (80), holdout (20), all (100 Golden), "
+            "silver (900) hoặc all_1000 (1.000 câu thật)."
+        ),
     )
     parser.add_argument(
         "--dev-path",
@@ -1078,6 +1130,13 @@ def build_arg_parser() -> argparse.ArgumentParser:
         type=Path,
         default=DEFAULT_HOLDOUT_PATH,
         help="Đường dẫn tệp golden_holdout.json.",
+    )
+    # Cho phép ghi đè đường dẫn Silver Test Set khi thử nghiệm bộ đề khác.
+    parser.add_argument(
+        "--silver-path",
+        type=Path,
+        default=DEFAULT_SILVER_PATH,
+        help="Đường dẫn tệp silver_test.json (900 câu thật).",
     )
     parser.add_argument(
         "--catalog",
@@ -1174,10 +1233,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         load_catalog_index(args.catalog)
     )
     queries, split_meta = load_eval_queries(
-        split=args.split,  # Tập dữ liệu cần đánh giá ('dev'|'holdout'|'all').
+        # Tập cần đo ('dev'|'holdout'|'all'|'silver'|'all_1000').
+        split=args.split,
         dev_path=args.dev_path,  # Đường dẫn golden_dev.json.
         holdout_path=args.holdout_path,  # Đường dẫn golden_holdout.json.
         catalog_sha256_prefix=catalog_hash,  # Mã băm kho hiện tại để so khớp.
+        silver_path=args.silver_path,  # Đường dẫn silver_test.json.
     )
 
     store: Any = None
@@ -1283,6 +1344,34 @@ def main(argv: Sequence[str] | None = None) -> int:
         if store is not None and hasattr(store, "close"):
             store.close()
 
+    # Khi chạy gộp 1.000 câu, tách riêng báo cáo `golden` và `silver` theo
+    # tiền tố mã `sil-` để đối chiếu độ nhất quán giữa hai tầng trên cùng
+    # một lượt suy luận mà không phải chạy embedding lại hai lần.
+    report_by_tier: dict[str, Any] = {}
+    if args.split == "all_1000":
+        # Mọi mã không bắt đầu bằng `sil-` thuộc 100 câu Golden (`dev-`/`ho-`).
+        golden_rows = [
+            r
+            for r in eval_out["per_query"]
+            if not str(r.get("id") or "").startswith("sil-")
+        ]
+        # Mọi mã bắt đầu bằng `sil-` thuộc 900 câu Silver.
+        silver_rows = [
+            r
+            for r in eval_out["per_query"]
+            if str(r.get("id") or "").startswith("sil-")
+        ]
+        report_by_tier = {
+            "golden": aggregate_report(
+                per_query_rows=golden_rows,  # 100 câu Golden thật.
+                k=args.k,  # Giữ cùng mốc Top K đầu ra.
+            ),
+            "silver": aggregate_report(
+                per_query_rows=silver_rows,  # 900 câu Silver thật.
+                k=args.k,  # Giữ cùng mốc Top K đầu ra.
+            ),
+        }
+
     result_payload: dict[str, Any] = {
         "metadata": {
             "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -1294,6 +1383,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "diagnostic_top_k": args.diagnostic_top_k,
         },
         "report": eval_out["report"],
+        "report_by_tier": report_by_tier,
         "score_distribution": eval_out["score_distribution"],
         "threshold_sweep": sweep_rows,
         "unmapped_urls": eval_out["unmapped_urls"],

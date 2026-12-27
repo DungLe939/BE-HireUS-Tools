@@ -1,12 +1,14 @@
-"""Unit test cho công thức đo lường RAG và toàn vẹn Golden Eval Set (100 câu).
+"""Unit test cho công thức RAG, bộ đề thật 1.000 câu (`v2.0.0`) và runner.
 
-Tệp kiểm thử gồm hai bộ test thuần thư viện chuẩn Python (không cần PyTorch,
+Tệp kiểm thử gồm bốn bộ test thuần thư viện chuẩn Python (không cần PyTorch,
 `sentence-transformers` hay `qdrant-client`):
-1. `RetrievalMetricsTests` (Track 1): kiểm chứng công thức `eval/metrics.py`
-   khớp đúng ví dụ tính nhẩm trong sổ tay `rag-evaluation-handbook.md`.
-2. `GoldenEvalDatasetTests` (Track 3): khóa toàn vẹn cho bộ đề 100 câu tại
-   `eval/data/` (`golden_dev.json`, `golden_holdout.json`) và bảng kiểm duyệt
-   tại `eval/docs/` (`review_sheet_dev.md`, `review_sheet_holdout.md`).
+1. `RetrievalMetricsTests`: kiểm chứng công thức `eval/metrics.py` khớp đúng
+   ví dụ tính nhẩm trong sổ tay `rag-evaluation-handbook.md`.
+2. `GoldenEvalDatasetTests`: khóa toàn vẹn 100 câu Golden thật (`80 dev` +
+   `20 hold-out`) trích nguyên văn từ bảng `public.job_opportunities`.
+3. `SilverEvalDatasetTests`: khóa toàn vẹn 900 câu Silver thật, cách ly
+   `job_id` tuyệt đối với Golden và độ phủ gộp 1.000 câu trên kho 599.
+4. `EvalRunnerTests`: kiểm thử `eval/run_eval.py` và notebook Colab.
 """
 
 from __future__ import annotations
@@ -45,11 +47,13 @@ from eval.metrics import (  # noqa: E402
     reciprocal_rank,  # Chỉ số nghịch đảo thứ hạng đầu tiên.
 )
 from eval.run_eval import (  # noqa: E402
+    DEFAULT_SILVER_PATH,  # Đường dẫn mặc định tới silver_test.json (900 câu).
     _CachingEmbedder,  # Lớp bọc đệm vector tránh mã hóa lặp khi quét ngưỡng.
     build_arg_parser,  # Bộ đọc cờ dòng lệnh của script đánh giá.
     classify_query_error,  # Phân loại 3 nhóm lỗi RAG chuẩn.
     evaluate_dataset,  # Hàm chạy đánh giá toàn bộ danh sách câu hỏi.
     format_console_report,  # Hàm in báo cáo tổng hợp và danh sách lỗi.
+    load_eval_queries,  # Hàm nạp câu hỏi theo từng cờ `--split`.
     map_items_to_doc_ids,  # Ánh xạ ngược `url.lower() -> doc_id`.
     parse_threshold_sweep,  # Tách chuỗi ngưỡng `--sweep-thresholds`.
     sweep_thresholds_inprocess,  # Quét nhanh nhiều ngưỡng trên RAM.
@@ -72,6 +76,10 @@ GOLDEN_HOLDOUT_PATH = EVAL_DATA_DIR / "golden_holdout.json"
 # Đường dẫn 2 bảng Markdown để người kiểm duyệt rà tay 100% nhãn đáp án.
 REVIEW_DEV_PATH = EVAL_DOCS_DIR / "review_sheet_dev.md"
 REVIEW_HOLDOUT_PATH = EVAL_DOCS_DIR / "review_sheet_holdout.md"
+
+# Đường dẫn bộ Silver Test Set 900 câu thật và bảng rút mẫu kiểm duyệt.
+SILVER_TEST_PATH = EVAL_DATA_DIR / "silver_test.json"
+REVIEW_SILVER_SAMPLE_PATH = EVAL_DOCS_DIR / "review_sheet_silver_sample.md"
 
 # Đường dẫn notebook benchmark chạy trên GPU Google Colab (Track 5).
 EVAL_NOTEBOOK_PATH = (
@@ -137,6 +145,42 @@ REQUIRED_REQUEST_KEYS = frozenset(
         "limit",  # Số lượng tài liệu tối đa cần trả (1..10).
     }
 )
+
+# Quy chuẩn khóa nguồn gốc tin tuyển dụng thật (`v2.0.0`) từ PostgreSQL DB.
+EXPECTED_DATASET_VERSION = "2.0.0"
+EXPECTED_QUERY_SOURCE = "public.job_opportunities"
+ALLOWED_PLATFORMS = frozenset({"TopCV", "ITviec"})
+ALLOWED_SOURCE_FIELDS = frozenset({"requirements", "raw_content"})
+REQUIRED_SOURCE_KEYS = frozenset(
+    {
+        "job_id",  # UUID khóa chính của tin tuyển dụng thật trong DB.
+        "platform",  # Nguồn cào tin thật (`TopCV` hoặc `ITviec`).
+        "job_title",  # Tiêu đề gốc của tin tuyển dụng.
+        "job_url",  # URL gốc của tin tuyển dụng để đối chiếu chéo.
+        "field",  # Cột chứa dòng trích nguyên văn (`requirements`/`raw_content`).
+    }
+)
+
+# Regex kiểm tra định dạng UUID chuẩn và URL HTTP/HTTPS hợp lệ cho `source`.
+UUID_REGEX = re.compile(
+    r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+    re.IGNORECASE,
+)
+HTTP_URL_REGEX = re.compile(
+    r"^https?://[^\s/?#]+([/?#]\S*)?$",
+    re.IGNORECASE,
+)
+
+# Số lượng câu phân tầng bắt buộc cho bộ Silver Test Set 900 câu thật.
+EXPECTED_SILVER_CATEGORY_COUNTS: dict[str, int] = {
+    "core_canonical": 140,  # 140/140 có mã KB.
+    "detailed_jd_competing": 180,  # 60 có mã + 120 `code=None`.
+    "vietnamese_synonym": 180,  # 180/180 `code=None`, JD tiếng Việt thật.
+    "acronym_exact_tech": 160,  # 160/160 `code=None`, viết tắt/công nghệ thật.
+    "role_disambiguation": 78,  # 28 có mã + 50 `code=None`, đa vai trò.
+    OUT_OF_DOMAIN_CATEGORY: 72,  # 72 bẫy ngoài kho học liệu IT từ DB.
+    IN_DOMAIN_ABSENT_CATEGORY: 90,  # 90 bẫy IT 0-hit trích từ DB.
+}
 
 
 def _load_kb_definitions(
@@ -785,6 +829,373 @@ class GoldenEvalDatasetTests(unittest.TestCase):
                 f"Bảng {sheet_path.name} bị lẫn mã câu hỏi tập khác.",
             )
 
+    def test_golden_real_db_provenance_and_job_isolation(self) -> None:
+        """Khóa 100 câu Golden đều từ DB thật và 0 tin trùng giữa 2 tập."""
+        job_ids_by_split: dict[str, set[str]] = {}
+        for split_name, dataset, _prefix in self._iter_splits():
+            metadata = dataset.get("metadata") or {}
+            self.assertEqual(
+                metadata.get("dataset_version"),
+                EXPECTED_DATASET_VERSION,
+            )
+            self.assertEqual(
+                metadata.get("query_source"),
+                EXPECTED_QUERY_SOURCE,
+            )
+            self.assertGreaterEqual(
+                int(metadata.get("source_job_count") or 0),
+                1000,
+            )
+
+            queries = dataset.get("queries") or []
+            job_ids: set[str] = set()
+            platforms: set[str] = set()
+            for query in queries:
+                qid = query["id"]
+                src = query.get("source")
+                self.assertIsInstance(src, dict, f"{qid}: thiếu source DB.")
+                self.assertEqual(
+                    set(src.keys()),
+                    REQUIRED_SOURCE_KEYS,
+                    f"{qid}: sai tập khóa của source.",
+                )
+                jid = str(src["job_id"])
+                self.assertRegex(jid, UUID_REGEX, f"{qid}: job_id sai UUID.")
+                self.assertNotIn(
+                    jid,
+                    job_ids,
+                    f"{qid}: lặp job_id {jid} trong tập {split_name}.",
+                )
+                job_ids.add(jid)
+                self.assertIn(src["platform"], ALLOWED_PLATFORMS)
+                platforms.add(src["platform"])
+                self.assertTrue(str(src["job_title"] or "").strip())
+                self.assertRegex(str(src["job_url"]), HTTP_URL_REGEX)
+                # Golden ưu tiên tuyệt đối trích trực tiếp từ cột requirements.
+                self.assertEqual(src["field"], "requirements")
+
+            # Cả 2 nguồn TopCV & ITviec đều phải hiện diện ở cả dev và holdout.
+            self.assertEqual(platforms, ALLOWED_PLATFORMS)
+            # Lưu tập `job_id` từng tập để kiểm tra giao nhau ở cuối test.
+            job_ids_by_split[split_name] = job_ids
+
+        # Bất biến: 80 tin dev riêng + 20 tin hold-out riêng = 100 tin khác nhau.
+        self.assertEqual(len(job_ids_by_split["dev"]), 80)
+        self.assertEqual(len(job_ids_by_split["holdout"]), 20)
+        # Cấm tuyệt đối rò rỉ `job_id` giữa dev và hold-out để tránh học tủ.
+        self.assertEqual(
+            job_ids_by_split["dev"] & job_ids_by_split["holdout"],
+            set(),
+            "Rò rỉ tin tuyển dụng (job_id) giữa dev và holdout!",
+        )
+
+
+class SilverEvalDatasetTests(unittest.TestCase):
+    """Khóa toàn vẹn Silver Test Set 900 câu thật và độ phủ gộp 1.000 câu."""
+
+    catalog: list[dict[str, Any]]
+    catalog_sha256_prefix: str
+    catalog_ids: set[str]
+    catalog_canonical_codes: set[str]
+    catalog_search_blob: str
+    id_to_doc: dict[str, dict[str, Any]]
+    dev_data: dict[str, Any]
+    holdout_data: dict[str, Any]
+    silver_data: dict[str, Any]
+    kb_feature_keys: set[str]
+    kb_canonical_ids: set[str]
+    kb_spec_roles: set[str]
+
+    # Decorator `@classmethod` nạp dùng chung kho 599 + 3 tệp JSON (1.000 câu)
+    # đúng một lần cho cả lớp test, tránh đọc đĩa lặp lại ở mỗi phương thức.
+    @classmethod
+    def setUpClass(cls) -> None:
+        """Nạp kho 599 bản ghi, 3 tập dữ liệu thật và từ điển KB."""
+        catalog_bytes = CATALOG_PATH.read_bytes()
+        cls.catalog_sha256_prefix = hashlib.sha256(
+            catalog_bytes
+        ).hexdigest()[:12]
+        cls.catalog = json.loads(catalog_bytes.decode("utf-8"))
+        cls.id_to_doc = {str(r["id"]): r for r in cls.catalog}
+        cls.catalog_ids = set(cls.id_to_doc.keys())
+        cls.catalog_canonical_codes = {
+            str(code).strip().upper()
+            for record in cls.catalog
+            for code in (record.get("canonical_codes") or [])
+            if str(code).strip()
+        }
+        cls.catalog_search_blob = "\n".join(
+            " ".join(
+                [
+                    str(record.get("id") or ""),
+                    str(record.get("title") or ""),
+                    str(record.get("url") or ""),
+                    str(record.get("relevance_note") or ""),
+                    str(record.get("content_summary") or ""),
+                    " ".join(record.get("canonical_codes") or []),
+                ]
+            )
+            for record in cls.catalog
+        )
+        cls.dev_data = json.loads(
+            GOLDEN_DEV_PATH.read_text(encoding="utf-8")
+        )
+        cls.holdout_data = json.loads(
+            GOLDEN_HOLDOUT_PATH.read_text(encoding="utf-8")
+        )
+        cls.silver_data = json.loads(
+            SILVER_TEST_PATH.read_text(encoding="utf-8")
+        )
+        (
+            cls.kb_feature_keys,
+            cls.kb_canonical_ids,
+            cls.kb_spec_roles,
+        ) = _load_kb_definitions(
+            kb_groups_dir=KB_GROUPS_DIR,  # Thư mục 10 tệp nhóm KB.
+        )
+
+    def test_silver_metadata_matches_catalog_and_db_source(self) -> None:
+        """Khóa metadata Silver khớp đúng kho 599 và nguồn DB thật."""
+        meta = self.silver_data.get("metadata") or {}
+        self.assertEqual(meta.get("split"), "silver")
+        self.assertEqual(meta.get("tier"), "silver")
+        self.assertEqual(meta.get("dataset_version"), EXPECTED_DATASET_VERSION)
+        self.assertEqual(meta.get("query_source"), EXPECTED_QUERY_SOURCE)
+        self.assertGreaterEqual(int(meta.get("source_job_count") or 0), 1000)
+        self.assertEqual(meta.get("catalog_path"), EXPECTED_CATALOG_PATH_META)
+        self.assertEqual(meta.get("catalog_record_count"), len(self.catalog))
+        self.assertEqual(
+            meta.get("catalog_sha256_prefix"),
+            self.catalog_sha256_prefix,
+        )
+
+    def test_silver_counts_stratification_and_ratios(self) -> None:
+        """Kiểm tra đúng 900 câu, phân tầng nhóm, 18% bẫy và >= 65% null."""
+        queries = self.silver_data.get("queries") or []
+        self.assertEqual(len(queries), 900)
+        counts = dict(Counter(q["category"] for q in queries))
+        self.assertEqual(counts, EXPECTED_SILVER_CATEGORY_COUNTS)
+
+        negatives = [q for q in queries if q.get("is_negative")]
+        positives = [q for q in queries if not q.get("is_negative")]
+        # Giữ tỷ lệ câu bẫy trong vùng 15%–20% (chuẩn 162/900 = 18%) để đo FPR.
+        neg_ratio = len(negatives) / len(queries)
+        self.assertGreaterEqual(neg_ratio, 0.15)
+        self.assertLessEqual(neg_ratio, 0.20)
+
+        # Tối thiểu 65% câu dương tính phải ẩn `canonical_code = None` để bài
+        # test đánh giá đúng năng lực truy xuất vector, tránh lọc cứng gánh hộ.
+        null_positives = sum(
+            1
+            for q in positives
+            if (q.get("request") or {}).get("canonical_code") is None
+        )
+        self.assertGreaterEqual(null_positives / len(positives), 0.65)
+
+    def test_silver_zero_leakage_ids_pairs_and_jobs_against_golden(
+        self,
+    ) -> None:
+        """Không trùng ID, cặp câu hỏi hoặc `job_id` giữa Silver và Golden."""
+        golden_queries = (
+            (self.dev_data.get("queries") or [])
+            + (self.holdout_data.get("queries") or [])
+        )
+        golden_ids = {q["id"] for q in golden_queries}
+        golden_pairs = {
+            (
+                str(q["request"]["label"]).strip().lower(),
+                str(q["request"]["jd_quote"]).strip().lower(),
+            )
+            for q in golden_queries
+        }
+        golden_jobs = {q["source"]["job_id"] for q in golden_queries}
+
+        silver_ids: set[str] = set()
+        silver_pairs: set[tuple[str, str]] = set()
+        silver_jobs: set[str] = set()
+        for query in self.silver_data.get("queries") or []:
+            qid = str(query.get("id") or "").strip()
+            self.assertTrue(qid.startswith("sil-"), f"Sai tiền tố: {qid!r}")
+            self.assertNotIn(qid, silver_ids, f"Trùng id Silver: {qid!r}")
+            silver_ids.add(qid)
+
+            req = query.get("request") or {}
+            pair = (
+                str(req.get("label") or "").strip().lower(),
+                str(req.get("jd_quote") or "").strip().lower(),
+            )
+            self.assertNotIn(pair, silver_pairs, f"Trùng cặp tại {qid}")
+            silver_pairs.add(pair)
+
+            src = query.get("source")
+            self.assertIsInstance(src, dict, f"{qid}: thiếu source DB.")
+            self.assertEqual(set(src.keys()), REQUIRED_SOURCE_KEYS)
+            self.assertRegex(str(src["job_id"]), UUID_REGEX)
+            self.assertIn(src["platform"], ALLOWED_PLATFORMS)
+            self.assertIn(src["field"], ALLOWED_SOURCE_FIELDS)
+            self.assertTrue(str(src["job_title"] or "").strip())
+            self.assertRegex(str(src["job_url"]), HTTP_URL_REGEX)
+            silver_jobs.add(str(src["job_id"]))
+
+        # Khóa 3 lớp chống rò rỉ tuyệt đối giữa Silver (900) và Golden (100):
+        # không trùng mã `id`, cặp `(label, jd_quote)`, lẫn `job_id` gốc DB.
+        self.assertEqual(silver_ids & golden_ids, set())
+        self.assertEqual(silver_pairs & golden_pairs, set())
+        self.assertEqual(
+            silver_jobs & golden_jobs,
+            set(),
+            "Rò rỉ tin tuyển dụng (job_id) giữa Silver và Golden!",
+        )
+
+    def test_silver_request_payload_matches_nestjs_contract_and_kb(
+        self,
+    ) -> None:
+        """Cả 900 câu Silver phải khớp schema `/resources/search` và KB."""
+        for query in self.silver_data.get("queries") or []:
+            qid = query["id"]
+            category = query.get("category")
+            req = query.get("request")
+            self.assertIsInstance(req, dict, f"{qid}: request phải là dict")
+            self.assertEqual(set(req.keys()), REQUIRED_REQUEST_KEYS)
+
+            label = req["label"]
+            jd_quote = req["jd_quote"]
+            self.assertIsInstance(label, str)
+            self.assertTrue(label.strip(), f"{qid}: label rỗng.")
+            self.assertIsInstance(jd_quote, str)
+            self.assertTrue(jd_quote.strip(), f"{qid}: jd_quote rỗng.")
+
+            feature_key = req["feature_key"]
+            self.assertIsInstance(feature_key, str)
+            if feature_key:
+                self.assertIn(feature_key, self.kb_feature_keys)
+
+            canonical_code = req["canonical_code"]
+            if canonical_code is not None:
+                self.assertIsInstance(canonical_code, str)
+                self.assertIn(canonical_code, self.kb_canonical_ids)
+                self.assertIn(
+                    canonical_code.upper(),
+                    self.catalog_canonical_codes,
+                )
+
+            target_role = req["target_role"]
+            if target_role is not None:
+                self.assertIsInstance(target_role, str)
+                self.assertIn(target_role, self.kb_spec_roles)
+
+            limit = req["limit"]
+            self.assertTrue(
+                isinstance(limit, int) and not isinstance(limit, bool),
+            )
+            self.assertGreaterEqual(limit, 1)
+            self.assertLessEqual(limit, 10)
+            self.assertIn(query.get("difficulty"), ALLOWED_DIFFICULTIES)
+            self.assertTrue(str(query.get("rationale") or "").strip())
+
+            if category == "core_canonical":
+                self.assertIsNotNone(canonical_code)
+            if category in NULL_CANONICAL_ONLY_CATEGORIES:
+                self.assertIsNone(canonical_code)
+
+    def test_silver_relevance_labels_and_absent_zero_hits(self) -> None:
+        """Khóa ID đáp án thật, bậc 1/2 và 90 câu bẫy IT 0-hit kho 599."""
+        absent_checked = 0
+        for query in self.silver_data.get("queries") or []:
+            qid = query["id"]
+            category = query.get("category")
+            is_negative = query.get("is_negative")
+            relevance = query.get("relevance")
+            canonical_code = (query.get("request") or {}).get("canonical_code")
+
+            if category in NEGATIVE_CATEGORIES:
+                self.assertIs(is_negative, True, f"{qid}: sai is_negative")
+                self.assertEqual(relevance, {}, f"{qid}: phải trả rỗng {{}}")
+                self.assertIsNone(canonical_code)
+                if category == IN_DOMAIN_ABSENT_CATEGORY:
+                    absent_checked += 1
+                    terms = query.get("absent_terms")
+                    self.assertIsInstance(terms, list)
+                    self.assertTrue(terms, f"{qid}: thiếu absent_terms.")
+                    for raw_term in terms:
+                        term = str(raw_term or "").strip()
+                        self.assertTrue(term)
+                        # Dùng lookaround thay `\b` để rà chính xác các công nghệ
+                        # chứa ký tự đặc biệt mà không bắt nhầm chuỗi con giữa từ.
+                        pattern = re.compile(
+                            rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])",
+                            re.IGNORECASE,
+                        )
+                        self.assertIsNone(
+                            pattern.search(self.catalog_search_blob),
+                            f"{qid}: từ khóa bẫy {term!r} đã có trong kho!",
+                        )
+                continue
+
+            self.assertIs(is_negative, False, f"{qid}: sai is_negative")
+            self.assertIsInstance(relevance, dict)
+            self.assertTrue(relevance, f"{qid}: thiếu đáp án.")
+            for doc_id, grade in relevance.items():
+                self.assertIn(doc_id, self.catalog_ids)
+                self.assertTrue(
+                    isinstance(grade, int)
+                    and not isinstance(grade, bool)
+                    and grade in (1, 2),
+                )
+            self.assertIn(2, relevance.values())
+
+        self.assertEqual(absent_checked, 90)
+
+    def test_combined_1000_real_coverage_floors(self) -> None:
+        """Khóa sàn độ phủ thực tế của 1.000 câu thật (tin DB, kho, mã KB)."""
+        silver_qs = self.silver_data.get("queries") or []
+        all_qs = (
+            (self.dev_data.get("queries") or [])
+            + (self.holdout_data.get("queries") or [])
+            + silver_qs
+        )
+        self.assertEqual(len(all_qs), 1000)
+
+        # Sàn tối thiểu 700 tin tuyển dụng duy nhất trong tổng 1.000 câu.
+        unique_jobs = {q["source"]["job_id"] for q in all_qs}
+        self.assertGreaterEqual(len(unique_jobs), 700)
+
+        # Cả hai nguồn TopCV và ITviec phải đóng góp ít nhất 200 câu ở Silver.
+        plat_counts = Counter(q["source"]["platform"] for q in silver_qs)
+        self.assertGreaterEqual(plat_counts["TopCV"], 200)
+        self.assertGreaterEqual(plat_counts["ITviec"], 200)
+
+        # Khóa sàn độ phủ tối thiểu 450/599 tài liệu trong kho học liệu.
+        covered_docs = {d for q in all_qs for d in (q.get("relevance") or {})}
+        self.assertGreaterEqual(len(covered_docs), 450)
+
+        # Khóa sàn độ phủ tối thiểu 220/260 mã chuẩn KB trên toàn bộ 1.000 câu.
+        covered_codes = {
+            str(code).strip().upper()
+            for doc_id in covered_docs
+            for code in (
+                (self.id_to_doc.get(doc_id) or {}).get("canonical_codes") or []
+            )
+            if str(code).strip()
+        }
+        self.assertGreaterEqual(len(covered_codes), 220)
+
+    def test_silver_sample_review_sheet_exists_and_clean(self) -> None:
+        """Bảng rút mẫu 60 câu Silver tồn tại, hợp lệ và không lẫn Golden."""
+        self.assertTrue(
+            REVIEW_SILVER_SAMPLE_PATH.is_file(),
+            f"Thiếu bảng rút mẫu Silver: {REVIEW_SILVER_SAMPLE_PATH}",
+        )
+        content = REVIEW_SILVER_SAMPLE_PATH.read_text(encoding="utf-8")
+        self.assertIn(EXPECTED_QUERY_SOURCE, content)
+        self.assertNotIn("`dev-", content)
+        self.assertNotIn("`ho-", content)
+
+        valid_sil_ids = {q["id"] for q in self.silver_data.get("queries") or []}
+        mentioned_ids = set(re.findall(r"`(sil-\d{3})`", content))
+        self.assertGreaterEqual(len(mentioned_ids), 60)
+        self.assertTrue(mentioned_ids.issubset(valid_sil_ids))
+
 
 @dataclass
 class _StubHit:
@@ -1252,6 +1663,53 @@ class EvalRunnerTests(unittest.TestCase):
             re.search(r'GITHUB_TOKEN\s*=\s*["\'][^"\']+["\']', full_code),
             "Phát hiện GITHUB_TOKEN chưa được xóa trống trong notebook!",
         )
+
+    def test_load_eval_queries_supports_silver_and_all_1000(self) -> None:
+        """Kiểm chứng cờ `--split silver`, `--split all_1000` và lỗi biên."""
+        catalog_hash = hashlib.sha256(
+            CATALOG_PATH.read_bytes()
+        ).hexdigest()[:12]
+
+        sil_queries, sil_meta = load_eval_queries(
+            split="silver",  # Chỉ nạp 900 câu Silver thật.
+            dev_path=GOLDEN_DEV_PATH,  # Đường dẫn golden_dev.json.
+            holdout_path=GOLDEN_HOLDOUT_PATH,  # Đường dẫn golden_holdout.json.
+            catalog_sha256_prefix=catalog_hash,  # Mã băm kho 599 hiện tại.
+            silver_path=SILVER_TEST_PATH,  # Đường dẫn silver_test.json.
+        )
+        self.assertEqual(len(sil_queries), 900)
+        self.assertTrue(sil_meta["catalog_hash_match"])
+        self.assertIn("silver", sil_meta["dataset_versions"])
+
+        all_queries, all_meta = load_eval_queries(
+            split="all_1000",  # Gộp 80 dev + 20 holdout + 900 silver.
+            dev_path=GOLDEN_DEV_PATH,  # Đường dẫn golden_dev.json.
+            holdout_path=GOLDEN_HOLDOUT_PATH,  # Đường dẫn golden_holdout.json.
+            catalog_sha256_prefix=catalog_hash,  # Mã băm kho 599 hiện tại.
+            silver_path=SILVER_TEST_PATH,  # Đường dẫn silver_test.json.
+        )
+        self.assertEqual(len(all_queries), 1000)
+        self.assertTrue(all_meta["catalog_hash_match"])
+        self.assertEqual(
+            set(all_meta["dataset_versions"].keys()),
+            {"dev", "holdout", "silver"},
+        )
+
+        # Kiểm chứng biên lỗi: tên split lạ phải ném `ValueError` rõ ràng.
+        with self.assertRaises(ValueError):
+            load_eval_queries(
+                split="invalid_split",  # Cố tình truyền giá trị ngoài allowlist.
+                dev_path=GOLDEN_DEV_PATH,  # Đường dẫn golden_dev.json.
+                holdout_path=GOLDEN_HOLDOUT_PATH,  # Đường dẫn hold-out.
+                catalog_sha256_prefix=catalog_hash,  # Mã băm kho 599 hiện tại.
+                silver_path=SILVER_TEST_PATH,  # Đường dẫn silver_test.json.
+            )
+
+        args_silver = build_arg_parser().parse_args(["--split", "silver"])
+        self.assertEqual(args_silver.split, "silver")
+        self.assertEqual(args_silver.silver_path, DEFAULT_SILVER_PATH)
+        args_all = build_arg_parser().parse_args(["--split", "all_1000"])
+        self.assertEqual(args_all.split, "all_1000")
 
 
 if __name__ == "__main__":

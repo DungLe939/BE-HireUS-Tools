@@ -1,16 +1,16 @@
-# Bảng kiểm duyệt Golden Eval Set — Tập HOLD-OUT (20 câu)
+# Bảng kiểm duyệt Golden Eval Set — Tập HOLD-OUT (20 câu JD thật)
 
-> CHỈ mở một lần để kiểm duyệt độ chính xác của nhãn; cất kín trong suốt quá trình tinh chỉnh Phase 1–2 để tránh học tủ.
-> Phiên bản bộ đề: `1.0.0` | Kho đối chiếu: `599` bản ghi (`sha256[:12] = f3377e615bee`) | Số câu: **20**.
+> CHỈ mở một lần để duyệt nhãn; cất kín trong suốt quá trình tinh chỉnh Phase 1–2 để tránh học tủ.
+> Phiên bản bộ đề: `2.0.0` | Nguồn: **`public.job_opportunities`** (TopCV: **12**, ITviec: **8**) | Kho đối chiếu: `599` bản ghi (`sha256[:12] = f3377e615bee`).
 
 ## Quy ước chấm độ sát (`relevance`)
-- **`2` (Rất sát):** đúng kỹ năng + khớp trực tiếp chủ đề trong `jd_quote` và/hoặc đúng `target_role`.
-- **`1` (Tạm dùng được):** đúng kỹ năng nhưng rộng/tổng quan hơn hoặc lệch Role phụ.
-- **`∅` (Câu bẫy):** `is_negative = true`, đáp án mong đợi là **trả rỗng `[]`**.
+- **`2` (Rất sát):** đúng kỹ năng + khớp chủ đề/Role từ JD thật.
+- **`1` (Tạm dùng được):** cùng mã kỹ năng nhưng rộng hoặc lệch Role.
+- **`∅` (Câu bẫy):** `is_negative = true`, kỳ vọng trả rỗng `[]`.
 
 ## Phân bổ theo nhóm
 
-| Nhóm (`category`) | Số câu | Có `canonical_code` | `canonical_code = null` |
+| Nhóm (`category`) | Số câu | Có `canonical_code` | `code=null` |
 | --- | :---: | :---: | :---: |
 | `acronym_exact_tech` | 4 | 0 | 4 |
 | `core_canonical` | 3 | 3 | 0 |
@@ -20,178 +20,207 @@
 | `role_disambiguation` | 1 | 1 | 0 |
 | `vietnamese_synonym` | 4 | 0 | 4 |
 
-## Chi tiết từng câu hỏi để kiểm duyệt
+## Chi tiết từng câu hỏi (trích nguyên văn JD thật)
 
-### 1. `ho-001` — TestRail Test Management (`core_canonical` · `easy`)
-- **Input:** `canonical_code`=`TOOL_TESTRAIL` | `feature_key`=`skills.tools` | `target_role`=`SPEC_QA_TEST`
-- **JD quote:** "Quản lý bộ test case, test run và báo cáo tiến độ kiểm thử bằng TestRail."
+### 1. `ho-001` — Java (`core_canonical` · `easy`)
+- **Nguồn tin thật:** `ITviec` — **QA Intern (Anti-Spoofing Testing)** (`c1fe34bf-b840-4538-b05f-7fef99f10284`)
+- **Input:** `canonical_code`=`PL_JAVA` | `feature_key`=`skills.programming_languages` | `target_role`=`SPEC_QA_TEST`
+- **JD quote:** "Good programming skills in at least one language (Python, Java, Kotlin, Swift or JavaScript), shown through coursework, personal projects or a GitHub profile."
 - **Đáp án bậc `2` (Rất sát):**
-  - `exp-tool-testrail-docs` — **TestRail Support — Test Management User Guide** (`docs` / `beginner` / `SPEC_QA_TEST`)
-- **Ghi chú:** Hold-out chốt chặn mã TOOL_TESTRAIL mới bổ sung cho SPEC_QA_TEST.
-
-### 2. `ho-002` — Android Room / Local Mobile Database (`core_canonical` · `easy`)
-- **Input:** `canonical_code`=`DB_REALM` | `feature_key`=`skills.databases` | `target_role`=`SPEC_MOBILE`
-- **JD quote:** "Thiết kế lưu trữ cục bộ ngoại tuyến cho ứng dụng Android bằng Room Database."
-- **Đáp án bậc `2` (Rất sát):**
-  - `exp-db-android-room` — **Android Developers — Save Data in a Local Database Using Room** (`docs` / `intermediate` / `SPEC_MOBILE`)
-- **Ghi chú:** Hold-out chốt chặn mã DB_REALM mới bổ sung cho SPEC_MOBILE.
-
-### 3. `ho-003` — Chứng chỉ Linux LPI / LPIC (`core_canonical` · `medium`)
-- **Input:** `canonical_code`=`PCERT_LPI` | `feature_key`=`certifications.professional` | `target_role`=`SPEC_IT_SUPPORT`
-- **JD quote:** "Ưu tiên ứng viên đạt chứng chỉ quản trị hệ thống Linux LPI hoặc LPIC-1/2."
-- **Đáp án bậc `2` (Rất sát):**
-  - `exp-pcert-lpi-learning` — **LPI Learning Materials — Free Linux Certification Guides** (`book` / `intermediate` / `SPEC_DEVOPS_CLOUD, SPEC_IT_SUPPORT, SPEC_BACKEND`)
-- **Ghi chú:** Hold-out chốt chặn mã PCERT_LPI mới bổ sung cho SPEC_IT_SUPPORT.
-
-### 4. `ho-004` — NestJS Unit & E2E Testing (`detailed_jd_competing` · `medium`)
-- **Input:** `canonical_code`=`FW_NESTJS` | `feature_key`=`skills.frameworks` | `target_role`=`SPEC_BACKEND`
-- **JD quote:** "Viết unit test mock provider và kiểm thử E2E luồng HTTP cho các module NestJS bằng Jest."
-- **Đáp án bậc `2` (Rất sát):**
-  - `deeplink-nestjs-documentation-testing-unit-e2e` — **NestJS Documentation — Testing (Unit & E2E)** (`docs` / `intermediate` / `SPEC_BACKEND, SPEC_FULLSTACK, SPEC_QA_TEST, SPEC_SOFTWARE_ENG`)
+  - `gh-course-introduction-to-java` — **Introduction to Java**
 - **Đáp án bậc `1` (Tạm dùng được):**
-  - `fw-jest-official` — Jest Official Documentation — Getting Started & Mocking (`docs` / `beginner` / `SPEC_QA_TEST, SPEC_SOFTWARE_ENG`)
-  - `fw-nestjs-official-docs` — NestJS Official Documentation (`docs` / `beginner` / `SPEC_BACKEND, SPEC_FULLSTACK`)
-- **Ghi chú:** Hold-out kiểm tra Deep Link Testing (Unit & E2E) thắng Docs NestJS chung.
+  - `coursera-duke-java-swe` — Java Programming and Software Engineering Fundamentals
+  - `pl-java-dev-learn` — Dev.java — Learn Java
+  - `gh-course-java-programming` — Java Programming
+  - `gh-course-cs106a-programming-methodology` — CS106A - Programming Methodology
+  - `se-practice-project-based-learning` — Project-Based Learning — Hands-on Tutorials Across Languages
 
-### 5. `ho-005` — Next.js App Router Authentication (`detailed_jd_competing` · `medium`)
-- **Input:** `canonical_code`=`FW_NEXTJS` | `feature_key`=`skills.frameworks` | `target_role`=`SPEC_FRONTEND`
-- **JD quote:** "Xây dựng luồng xác thực phiên đăng nhập và bảo vệ route trong Next.js App Router."
+### 2. `ho-002` — Microsoft Office (`core_canonical` · `easy`)
+- **Nguồn tin thật:** `TopCV` — **Senior Product Developer Executive** (`c5d23d84-faef-53f2-89dd-ef90c30353ef`)
+- **Input:** `canonical_code`=`TOOL_OFFICE_BI` | `feature_key`=`skills.tools` | `target_role`=`SPEC_SOFTWARE_ENG`
+- **JD quote:** "Be proficient in computer skills (Microsoft Office, Power BI etc.)"
 - **Đáp án bậc `2` (Rất sát):**
-  - `deeplink-next-js-docs-authentication-guide` — **Next.js Docs — Authentication Guide** (`docs` / `intermediate` / `SPEC_FRONTEND, SPEC_FULLSTACK, SPEC_SECURITY, SPEC_DEVOPS_CLOUD`)
+  - `exp-pl-vba-docs` — **Microsoft Learn — Office VBA Reference**
 - **Đáp án bậc `1` (Tạm dùng được):**
-  - `fw-nextjs-official-docs` — Next.js Documentation (`docs` / `beginner` / `SPEC_FRONTEND, SPEC_FULLSTACK`)
-  - `deeplink-next-js-docs-app-router-installation-setup` — Next.js Docs — App Router Installation & Setup (`docs` / `intermediate` / `SPEC_FRONTEND, SPEC_FULLSTACK`)
-- **Ghi chú:** Hold-out kiểm tra Deep Link Authentication Guide của Next.js thắng docs chung.
+  - `mslearn-hieu-khai-niem-du-lieu` — Microsoft Learn — Hiểu khái niệm dữ liệu
+  - `mslearn-chuan-bi-giang-day-pl-300-nha-phan-tich-du-lieu-microsoft-power-bi` — Microsoft Learn — Chuẩn bị giảng dạy PL-300: Nhà phân tích Dữ liệu Microsoft Power BI
+  - `mslearn-trien-khai-va-quan-ly-duy-tri-va-khoi-phuc-microsoft-365` — Microsoft Learn — Triển khai và quản lý duy trì và khôi phục Microsoft 365
+  - `coursera-google-data-analytics` — Google Data Analytics Professional Certificate
 
-### 6. `ho-006` — Flutter Rendering & Memory Performance (`detailed_jd_competing` · `hard`)
-- **Input:** `canonical_code`=`null` | `feature_key`=`skills.frameworks` | `target_role`=`SPEC_MOBILE`
-- **JD quote:** "Giảm hiện tượng jank khung hình, tối ưu widget rebuild và profiling bộ nhớ với Impeller trên Flutter."
+### 3. `ho-003` — FastAPI (`core_canonical` · `easy`)
+- **Nguồn tin thật:** `TopCV` — **Kỹ Sư Trí Tuệ Nhân Tạo AI ENGINEER** (`05ab6076-ebf0-5d5d-a4f9-4d921d201172`)
+- **Input:** `canonical_code`=`FW_FASTAPI` | `feature_key`=`skills.frameworks` | `target_role`=`SPEC_AI_ML`
+- **JD quote:** "Có kinh nghiệm với FastAPI, Flask, Docker, CI/CD, MLOps/LLMOps và Model Monitoring."
 - **Đáp án bậc `2` (Rất sát):**
-  - `exp-adv-flutter-perf` — **Flutter Official Performance Best Practices** (`docs` / `advanced` / `SPEC_MOBILE`)
+  - `deeplink-fastapi-sql-databases-integration` — **FastAPI — SQL Databases Integration**
 - **Đáp án bậc `1` (Tạm dùng được):**
-  - `fw-flutter-official` — Flutter Official Documentation & Codelabs (`docs` / `beginner` / `SPEC_MOBILE`)
-  - `roadmap-flutter` — roadmap.sh — Flutter Roadmap (`roadmap` / `all` / `SPEC_MOBILE`)
-- **Ghi chú:** Hold-out không có mã KB: bài Flutter Performance nâng cao phải thắng docs Flutter cơ bản.
+  - `fw-fastapi-user-guide` — FastAPI User Guide
+  - `deeplink-fastapi-security-oauth2-jwt-tutorial` — FastAPI — Security & OAuth2/JWT Tutorial
+  - `deeplink-fastapi-concurrency-async-await` — FastAPI — Concurrency & Async/Await
+  - `deeplink-fastapi-automated-testing-with-testclient` — FastAPI — Automated Testing with TestClient
+  - `be-guide-awesome-python` — Awesome Python — Curated Frameworks & Tools Directory
 
-### 7. `ho-007` — Docker Compose Local Multi-Service (`detailed_jd_competing` · `medium`)
-- **Input:** `canonical_code`=`null` | `feature_key`=`skills.tools` | `target_role`=`SPEC_BACKEND`
-- **JD quote:** "Khởi chạy đồng bộ ứng dụng web, Redis và PostgreSQL cục bộ bằng tệp Docker Compose."
+### 4. `ho-004` — MongoDB (`detailed_jd_competing` · `medium`)
+- **Nguồn tin thật:** `TopCV` — **IT Executive** (`772738e9-993c-5bb2-a758-e5bfd22a23c3`)
+- **Input:** `canonical_code`=`DB_MONGODB` | `feature_key`=`skills.databases` | `target_role`=`SPEC_SOFTWARE_ENG`
+- **JD quote:** "Hiểu biết về cơ sở dữ liệu (MySQL, Firebase, MongoDB…)."
 - **Đáp án bậc `2` (Rất sát):**
-  - `deeplink-docker-docs-get-started-with-docker-compose` — **Docker Docs — Get Started with Docker Compose** (`docs` / `beginner` / `SPEC_DEVOPS_CLOUD, SPEC_BACKEND`)
+  - `db-mongodb-manual` — **MongoDB Manual**
 - **Đáp án bậc `1` (Tạm dùng được):**
-  - `tool-docker-get-started` — Docker Get Started & Manuals (`docs` / `beginner` / `SPEC_DEVOPS_CLOUD, SPEC_BACKEND`)
-  - `roadmap-docker` — roadmap.sh — Docker Roadmap (`roadmap` / `all` / `SPEC_DEVOPS_CLOUD, SPEC_BACKEND`)
-- **Ghi chú:** Hold-out không có mã KB: Deep Link Docker Compose phải vượt lên trên Docker chung.
+  - `roadmap-mongodb` — roadmap.sh — Mongodb Roadmap
 
-### 8. `ho-008` — Xây dựng tác nhân AI tự chủ gọi công cụ (`vietnamese_synonym` · `medium`)
+### 5. `ho-005` — ERP (`detailed_jd_competing` · `medium`)
+- **Nguồn tin thật:** `ITviec` — **ERP Developer (Python, Odoo & Digital Transformation)** (`96156cc7-0654-4184-ae5c-6ab77e519346`)
+- **Input:** `canonical_code`=`DOMK_ERP_CRM` | `feature_key`=`skills.domain_knowledge` | `target_role`=`SPEC_BACKEND`
+- **JD quote:** "Có kinh nghiệm triển khai ERP/HRM/CRM hoặc hiểu quy trình doanh nghiệp trong lĩnh vực du lịch – dịch vụ."
+- **Đáp án bậc `2` (Rất sát):**
+  - `exp-domk-odoo-docs` — **Odoo Official Documentation — ERP & Developer Guides**
+- **Đáp án bậc `1` (Tạm dùng được):**
+  - `exp-pl-abap-sap` — SAP Developers — ABAP Programming Tutorials
+  - `exp-pcert-salesforce-trailhead` — Salesforce Trailhead — Official Free Learning Platform
+
+### 6. `ho-006` — Cisco (`detailed_jd_competing` · `hard`)
+- **Nguồn tin thật:** `TopCV` — **System Integration - Kỹ Sư Tích Hợp Hệ Thống** (`2a2007ea-6cb2-5d60-8904-03c6a220401c`)
+- **Input:** `canonical_code`=`null` | `feature_key`=`skills.foundations` | `target_role`=`SPEC_SOFTWARE_ENG`
+- **JD quote:** "Có kinh nghiêm triển khai hạ tầng trên nền tảng Cisco, HP, Dell, IBM Lenovo, ..."
+- **Đáp án bậc `2` (Rất sát):**
+  - `pcert-ccna-cisco` — **Cisco Networking Academy — CCNA Learning Path**
+- **Đáp án bậc `1` (Tạm dùng được):**
+  - `exp-pcert-ccnp-cisco` — Cisco CCNP Enterprise Certification Roadmap
+  - `exp-pcert-ccie-cisco` — Cisco CCIE Enterprise Infrastructure Certification
+  - `exp-net-cisco-ccna-guide` — Cisco Learning Network — CCNA Official Study Hub
+  - `exp-net-cnp3-book` — Computer Networking: Principles, Protocols and Practice (Open Book)
+  - `exp-net-cloudflare-bgp` — Cloudflare Learning Center — What Is BGP Routing?
+
+### 7. `ho-007` — LangGraph (`detailed_jd_competing` · `hard`)
+- **Nguồn tin thật:** `TopCV` — **AI Engineering** (`ee319586-9f6a-562c-8b9b-4b04b2b6f2c3`)
+- **Input:** `canonical_code`=`null` | `feature_key`=`skills.frameworks` | `target_role`=`SPEC_AI_ML`
+- **JD quote:** "Có Kiến thức chuyên sâu hệ thống RAG, Vector DB (Qdrant, pgvector) và điều phối Multi-Agent (CrewAI, AutoGen, LangChain, LangGraph)."
+- **Đáp án bậc `2` (Rất sát):**
+  - `fw-langgraph-docs` — **LangGraph Documentation**
+  - `ai-practice-genai-agents` — **GenAI Agents — 50+ Agent Tutorials & Workflows**
+
+### 8. `ho-008` — UML (`vietnamese_synonym` · `medium`)
+- **Nguồn tin thật:** `TopCV` — **Lead IT Business Analyst - FTE** (`9b880539-c945-5132-acea-e1a5ac9be5bd`)
+- **Input:** `canonical_code`=`null` | `feature_key`=`skills.foundations` | `target_role`=`SPEC_PRODUCT_BA_PM`
+- **JD quote:** "Mô hình hóa quy trình và hệ thống: User Flow, BPMN, UML, ERD; thành thạo Draw.io, Visio hoặc Visual Paradigm."
+- **Đáp án bậc `2` (Rất sát):**
+  - `exp-pm-iiba-babok` — **IIBA — Guide to Business Analysis & BABOK Overview**
+- **Đáp án bậc `1` (Tạm dùng được):**
+  - `ba-cert-iiba` — IIBA Business Analysis Certifications (ECBA / CCBA / CBAP)
+  - `coursera-uva-product-mgmt` — Digital Product Management Specialization
+
+### 9. `ho-009` — Jira (`vietnamese_synonym` · `medium`)
+- **Nguồn tin thật:** `ITviec` — **Chuyên viên Cao Cấp Quản Lý Dự Án** (`38718ab3-fc4a-4a76-8e05-7410bfd3163b`)
+- **Input:** `canonical_code`=`null` | `feature_key`=`skills.tools` | `target_role`=`SPEC_PRODUCT_BA_PM`
+- **JD quote:** "Quen thuộc với mô hình Agile, các công cụ Jira, Confluence"
+- **Đáp án bậc `2` (Rất sát):**
+  - `coursera-atlassian-jira` — **Agile with Atlassian Jira**
+  - `tool-jira-atlassian` — **Atlassian Jira Guides & Agile Workflows**
+- **Đáp án bậc `1` (Tạm dùng được):**
+  - `exp-pm-atlassian-agile-coach` — Atlassian Agile Coach — Scrum, Kanban & Estimation
+  - `gh-book-the-math-behind-artificial-intelligence` — The Math Behind Artificial Intelligence
+
+### 10. `ho-010` — Python (`vietnamese_synonym` · `medium`)
+- **Nguồn tin thật:** `ITviec` — **Senior Security Engineer** (`10fb563a-f32b-4183-8b1e-9a6d3599a804`)
+- **Input:** `canonical_code`=`null` | `feature_key`=`skills.programming_languages` | `target_role`=`SPEC_SECURITY`
+- **JD quote:** "Có thể sử dụng Python, Bash hoặc ngôn ngữ scripting khác để tự động hóa công việc."
+- **Đáp án bậc `2` (Rất sát):**
+  - `pl-python-real-python-paths` — **Python Wiki — Beginner's Guide & Learning Resources**
+- **Đáp án bậc `1` (Tạm dùng được):**
+  - `pl-python-official-tutorial` — The Python Tutorial — Official Documentation
+  - `gh-the-algorithms-python` — The Algorithms — Python
+  - `gh-scrapy` — Scrapy — Fast Python Web Crawling Framework
+  - `gh-pallets-flask` — Flask — Official Python Micro-framework Repository
+  - `be-guide-awesome-python` — Awesome Python — Curated Frameworks & Tools Directory
+
+### 11. `ho-011` — Docker (`vietnamese_synonym` · `medium`)
+- **Nguồn tin thật:** `TopCV` — **Fullstack Developer** (`3ba83c89-42f6-5cff-aa51-e1ce226a563e`)
+- **Input:** `canonical_code`=`null` | `feature_key`=`skills.tools` | `target_role`=`SPEC_FULLSTACK`
+- **JD quote:** "Kinh nghiệm thực tế với PostgreSQL; sử dụng thành thạo Git, Docker."
+- **Đáp án bậc `2` (Rất sát):**
+  - `tool-docker-get-started` — **Docker Get Started & Manuals**
+- **Đáp án bậc `1` (Tạm dùng được):**
+  - `gh-book-ci-cd-with-docker-and-kubernetes-book` — CI/CD with Docker and Kubernetes Book
+  - `deeplink-docker-docs-get-started-with-docker-compose` — Docker Docs — Get Started with Docker Compose
+  - `deeplink-docker-docs-dockerfile-best-practices` — Docker Docs — Dockerfile Best Practices
+  - `deeplink-docker-docs-container-security-overview` — Docker Docs — Container Security Overview
+  - `roadmap-docker` — roadmap.sh — Docker Roadmap
+
+### 12. `ho-012` — Git (`acronym_exact_tech` · `hard`)
+- **Nguồn tin thật:** `ITviec` — **Senior Operations Manager (Engineering & Delivery)** (`bf928767-bb27-4227-a023-837a73b0440b`)
+- **Input:** `canonical_code`=`null` | `feature_key`=`skills.tools` | `target_role`=`SPEC_SOFTWARE_ENG`
+- **JD quote:** "Strong grasp of Git, code review, CI/CD, test automation, Dev/Staging/Production environments, and deployment/rollback workflows from a task and release-risk management perspective."
+- **Đáp án bậc `2` (Rất sát):**
+  - `tool-git-pro-book` — **Pro Git Book (Official Reference)**
+  - `roadmap-git-github` — **roadmap.sh — Git Github Roadmap**
+- **Đáp án bậc `1` (Tạm dùng được):**
+  - `se-practice-build-your-own-x` — Build Your Own X — Learn by Recreating Core Technologies
+
+### 13. `ho-013` — AI (`acronym_exact_tech` · `hard`)
+- **Nguồn tin thật:** `ITviec` — **AI Engineer (LLM/RAG) - Signing Bonus Up to 30M** (`3d3d5fc8-d2b8-4e8d-8e41-b1f818504e64`)
 - **Input:** `canonical_code`=`null` | `feature_key`=`skills.domain_knowledge` | `target_role`=`SPEC_AI_ML`
-- **JD quote:** "Thiết kế kiến trúc tác nhân AI biết tự lập kế hoạch, quản lý bộ nhớ ngữ cảnh và gọi hàm ngoài."
+- **JD quote:** "years of experience building and shipping AI/ML and production LLM/RAG systems."
 - **Đáp án bậc `2` (Rất sát):**
-  - `exp-adv-lilog-agents` — **Lil'Log — LLM Powered Autonomous Agents (Lilian Weng)** (`guide` / `advanced` / `SPEC_AI_ML`)
-  - `domk-ai-agent-anthropic` — **Building Effective AI Agents** (`docs` / `beginner` / `SPEC_AI_ML`)
-  - `ai-practice-genai-agents` — **GenAI Agents — 50+ Agent Tutorials & Workflows** (`practice` / `intermediate` / `SPEC_AI_ML`)
+  - `ai-course-ms-genai-beginners` — **Microsoft Generative AI for Beginners (21 Lessons)**
+  - `domk-prompt-eng-guide` — **Prompt Engineering Guide (DAIR.AI)**
 - **Đáp án bậc `1` (Tạm dùng được):**
-  - `gh-ms-ai-agents-beginners` — Microsoft AI Agents for Beginners (18 Lessons) (`course` / `beginner` / `SPEC_AI_ML`)
-  - `gh-book-how-to-build-optimal-ai-agents-that-actually-work` — How to Build Optimal AI Agents That Actually Work (`book` / `intermediate` / `SPEC_AI_ML`)
-  - `mslearn-chung-nhan-microsoft-cong-tac-vien-xay-dung-tac-nhan-ai` — Microsoft Learn — Chứng nhận Microsoft: Cộng tác viên xây dựng tác nhân AI (`certification` / `intermediate` / `SPEC_AI_ML`)
-- **Ghi chú:** Hold-out diễn đạt tiếng Việt hoàn toàn cho chủ đề AI Agents.
+  - `gh-ms-ai-agents-beginners` — Microsoft AI Agents for Beginners (18 Lessons)
+  - `ai-course-deeplearning-short` — DeepLearning.AI — Short Courses on LLMs, RAG & AI Agents
+  - `coursera-dlai-genai-llms` — Generative AI with Large Language Models
+  - `exp-adv-lilog-agents` — Lil'Log — LLM Powered Autonomous Agents (Lilian Weng)
 
-### 9. `ho-009` — Bắt tay mã hóa và chứng chỉ bảo mật kết nối web (`vietnamese_synonym` · `hard`)
-- **Input:** `canonical_code`=`null` | `feature_key`=`skills.foundations` | `target_role`=`SPEC_NETWORK`
-- **JD quote:** "Hiểu quy trình trao đổi khóa mã hóa trên tầng vận chuyển và xác thực chứng chỉ số cho HTTPS."
-- **Đáp án bậc `2` (Rất sát):**
-  - `exp-net-cloudflare-tls` — **Cloudflare Learning Center — TLS/SSL Handshake & Cryptography** (`guide` / `intermediate` / `SPEC_NETWORK, SPEC_SECURITY, SPEC_BACKEND`)
-- **Đáp án bậc `1` (Tạm dùng được):**
-  - `be-book-hpbn` — High Performance Browser Networking (Open Book) (`book` / `advanced` / `SPEC_BACKEND, SPEC_NETWORK, SPEC_FRONTEND, SPEC_DEVOPS_CLOUD`)
-  - `exp-net-cnp3-book` — Computer Networking: Principles, Protocols and Practice (Open Book) (`book` / `advanced` / `SPEC_NETWORK, SPEC_BACKEND`)
-- **Ghi chú:** Hold-out diễn đạt tiếng Việt cho TLS/SSL Handshake & Cryptography.
-
-### 10. `ho-010` — Triển khai hệ thống hoạch định nguồn lực doanh nghiệp (`vietnamese_synonym` · `medium`)
-- **Input:** `canonical_code`=`null` | `feature_key`=`skills.domain_knowledge` | `target_role`=`SPEC_PRODUCT_BA_PM`
-- **JD quote:** "Tư vấn quy trình kế toán, kho vận, bán hàng và tùy biến phân hệ phần mềm quản trị doanh nghiệp."
-- **Đáp án bậc `2` (Rất sát):**
-  - `exp-domk-odoo-docs` — **Odoo Official Documentation — ERP & Developer Guides** (`docs` / `intermediate` / `SPEC_PRODUCT_BA_PM, SPEC_BACKEND`)
-  - `exp-pcert-salesforce-trailhead` — **Salesforce Trailhead — Official Free Learning Platform** (`course` / `beginner` / `SPEC_PRODUCT_BA_PM, SPEC_BACKEND`)
-- **Đáp án bậc `1` (Tạm dùng được):**
-  - `exp-pl-abap-sap` — SAP Developers — ABAP Programming Tutorials (`course` / `intermediate` / `SPEC_BACKEND, SPEC_SOFTWARE_ENG`)
-- **Ghi chú:** Hold-out diễn đạt tiếng Việt cho ERP/CRM Implementation (Odoo/Salesforce/SAP).
-
-### 11. `ho-011` — Đồng bộ triển khai liên tục theo kho Git cho cụm container (`vietnamese_synonym` · `medium`)
-- **Input:** `canonical_code`=`null` | `feature_key`=`skills.tools` | `target_role`=`SPEC_DEVOPS_CLOUD`
-- **JD quote:** "Áp dụng quy trình tự động đồng bộ khai báo YAML từ Git vào cụm Kubernetes và tự chữa lành sai lệch."
-- **Đáp án bậc `2` (Rất sát):**
-  - `tool-argocd-docs` — **Argo CD Official Documentation** (`docs` / `intermediate` / `SPEC_DEVOPS_CLOUD, SPEC_BACKEND`)
-  - `gh-argocd` — **Argo CD — Declarative GitOps CD for Kubernetes** (`docs` / `intermediate` / `SPEC_DEVOPS_CLOUD`)
-- **Ghi chú:** Hold-out diễn đạt tiếng Việt cho GitOps / Argo CD.
-
-### 12. `ho-012` — ITIL 4 (`acronym_exact_tech` · `medium`)
-- **Input:** `canonical_code`=`null` | `feature_key`=`certifications.professional` | `target_role`=`SPEC_PRODUCT_BA_PM`
-- **JD quote:** "Vận hành quy trình quản lý sự cố, thay đổi và dịch vụ CNTT theo chuẩn ITIL 4."
-- **Đáp án bậc `2` (Rất sát):**
-  - `exp-pcert-itil-atlassian` — **Atlassian ITSM Guide — ITIL 4 Practices Explained** (`guide` / `beginner` / `SPEC_PRODUCT_BA_PM, SPEC_IT_SUPPORT`)
-- **Ghi chú:** Hold-out từ viết tắt chuẩn quản trị dịch vụ ITSM ITIL 4.
-
-### 13. `ho-013` — CCSP (`acronym_exact_tech` · `hard`)
-- **Input:** `canonical_code`=`null` | `feature_key`=`certifications.professional` | `target_role`=`SPEC_SECURITY`
-- **JD quote:** "Ưu tiên ứng viên có chứng chỉ bảo mật đám mây CCSP của ISC2."
-- **Đáp án bậc `2` (Rất sát):**
-  - `exp-pcert-sec-gov-isc2-ccsp` — **ISC2 CCSP — Certified Cloud Security Professional** (`certification` / `advanced` / `SPEC_SECURITY, SPEC_DEVOPS_CLOUD`)
-- **Đáp án bậc `1` (Tạm dùng được):**
-  - `exp-pcert-sec-gov-isaca-cisa` — ISACA CISA Certification Overview (`certification` / `advanced` / `SPEC_SECURITY, SPEC_PRODUCT_BA_PM`)
-  - `coursera-isc2-cc` — ISC2 Certified in Cybersecurity (CC) Specialization (`certification` / `beginner` / `SPEC_SECURITY`)
-- **Ghi chú:** Hold-out từ viết tắt chứng chỉ quản trị bảo mật đám mây CCSP.
-
-### 14. `ho-014` — OpenTelemetry (OTel) (`acronym_exact_tech` · `medium`)
-- **Input:** `canonical_code`=`null` | `feature_key`=`skills.tools` | `target_role`=`SPEC_DEVOPS_CLOUD`
-- **JD quote:** "Tích hợp thu thập traces, metrics và logs chuẩn hóa qua OpenTelemetry Collector."
-- **Đáp án bậc `2` (Rất sát):**
-  - `tool-otel-docs` — **OpenTelemetry Official Documentation** (`docs` / `intermediate` / `SPEC_DEVOPS_CLOUD, SPEC_BACKEND`)
-  - `gh-opentelemetry` — **OpenTelemetry — Official Docs & Observability Guides** (`docs` / `advanced` / `SPEC_DEVOPS_CLOUD, SPEC_BACKEND`)
-- **Ghi chú:** Hold-out viết tắt OTel / OpenTelemetry cho observability.
-
-### 15. `ho-015` — Ragas (`acronym_exact_tech` · `hard`)
-- **Input:** `canonical_code`=`null` | `feature_key`=`skills.domain_knowledge` | `target_role`=`SPEC_AI_ML`
-- **JD quote:** "Đánh giá tự động faithfulness và context recall cho pipeline RAG bằng framework Ragas."
-- **Đáp án bậc `2` (Rất sát):**
-  - `domk-genai-eval-ragas` — **Ragas — Evaluation Framework for RAG Pipelines** (`docs` / `intermediate` / `SPEC_AI_ML`)
-- **Đáp án bậc `1` (Tạm dùng được):**
-  - `ai-practice-llm-zoomcamp` — DataTalksClub — LLM Zoomcamp (RAG & Evaluation Practice) (`practice` / `beginner` / `SPEC_AI_ML`)
-- **Ghi chú:** Hold-out tên công cụ ngắn Ragas (chuyên đánh giá RAG).
-
-### 16. `ho-016` — Kiến trúc phần mềm doanh nghiệp & Microservices (`role_disambiguation` · `hard`)
-- **Input:** `canonical_code`=`FOUND_SYSTEM_DESIGN` | `feature_key`=`skills.foundations` | `target_role`=`SPEC_SOLUTION_ARCH`
-- **JD quote:** "Thiết kế kiến trúc hướng sự kiện, phân tách domain DDD và quản trị kiến trúc hệ thống quy mô lớn."
-- **Đáp án bậc `2` (Rất sát):**
-  - `exp-adv-fowler-architecture` — **Martin Fowler — Software Architecture Guide & Patterns** (`guide` / `advanced` / `SPEC_SOLUTION_ARCH, SPEC_BACKEND, SPEC_SOFTWARE_ENG`)
-  - `found-microservices-io` — **Microservices.io — Microservice Architecture Patterns** (`guide` / `advanced` / `SPEC_BACKEND, SPEC_SOFTWARE_ENG, SPEC_SOLUTION_ARCH`)
-  - `se-book-system-design-primer` — **The System Design Primer (GitHub 380k+ Stars)** (`book` / `advanced` / `SPEC_BACKEND, SPEC_SOLUTION_ARCH, SPEC_SOFTWARE_ENG`)
-  - `gh-bytebytego-sd101` — **ByteByteGo System Design 101 (Visual Guides)** (`guide` / `advanced` / `SPEC_BACKEND, SPEC_SOLUTION_ARCH`)
-- **Đáp án bậc `1` (Tạm dùng được):**
-  - `exp-pcert-togaf-opengroup` — The Open Group — TOGAF Standard Introduction (`certification` / `advanced` / `SPEC_SOLUTION_ARCH, SPEC_PRODUCT_BA_PM`)
-  - `exp-adv-mit-65840` — MIT 6.5840 (6.824) — Distributed Systems Engineering (`course` / `advanced` / `SPEC_BACKEND, SPEC_SOLUTION_ARCH, SPEC_SOFTWARE_ENG`)
-  - `prefix-skills-foundations-system-design` — System Design Primer & CS Foundations (`roadmap` / `all` / `SPEC_SOFTWARE_ENG, SPEC_BACKEND, SPEC_SOLUTION_ARCH`)
-- **Ghi chú:** Hold-out kiểm tra Role SPEC_SOLUTION_ARCH kéo lên các tài liệu kiến trúc nâng cao.
-
-### 17. `ho-017` — Chế biến món ăn bếp Âu (`negative_out_of_domain` · `easy`)
-- **Input:** `canonical_code`=`null` | `feature_key`=`""` | `target_role`=`SPEC_NON_IT_OTHER`
-- **JD quote:** "Lên thực đơn món Âu cao cấp, quản lý định lượng nguyên liệu và vệ sinh an toàn thực phẩm nhà hàng."
-- **Đáp án mong đợi:** **Trả rỗng `[]` (câu bẫy)**
-- **Ghi chú:** Hold-out câu bẫy ngoài ngành IT (ẩm thực/nhà hàng).
-
-### 18. `ho-018` — Kiểm toán báo cáo tài chính IFRS (`negative_out_of_domain` · `easy`)
-- **Input:** `canonical_code`=`null` | `feature_key`=`""` | `target_role`=`SPEC_NON_IT_OTHER`
-- **JD quote:** "Soát xét báo cáo tài chính hợp nhất theo chuẩn mực kế toán quốc tế IFRS và VAS."
-- **Đáp án mong đợi:** **Trả rỗng `[]` (câu bẫy)**
-- **Ghi chú:** Hold-out câu bẫy ngoài ngành IT (tài chính/kiểm toán).
-
-### 19. `ho-019` — Unreal Engine 5 (`negative_in_domain_absent` · `hard`)
-- **Input:** `canonical_code`=`null` | `feature_key`=`skills.frameworks` | `target_role`=`SPEC_GAME`
-- **JD quote:** "Phát triển game 3D thế giới mở bằng Unreal Engine 5, C++ và hệ thống Blueprints."
-- **Đáp án mong đợi:** **Trả rỗng `[]` (câu bẫy)** (`absent_terms`: `unreal engine`, `ue5`)
-- **Ghi chú:** Hold-out bẫy IT vắng mặt trong kho 599 (dễ bị kéo nhầm Cocos/Blender ở SPEC_GAME).
-
-### 20. `ho-020` — Zig Systems Programming (`negative_in_domain_absent` · `hard`)
+### 14. `ho-014` — C++ (`acronym_exact_tech` · `hard`)
+- **Nguồn tin thật:** `TopCV` — **Embedded Linux Middleware Engineer** (`d679dcf9-7cef-5a63-a3d3-8b500c256f2d`)
 - **Input:** `canonical_code`=`null` | `feature_key`=`skills.programming_languages` | `target_role`=`SPEC_EMBEDDED_IOT`
-- **JD quote:** "Lập trình hệ thống hiệu năng cao không garbage collector và biên dịch chéo bằng ngôn ngữ Zig."
-- **Đáp án mong đợi:** **Trả rỗng `[]` (câu bẫy)** (`absent_terms`: `ziglang`, `zig`)
-- **Ghi chú:** Hold-out bẫy IT vắng mặt trong kho 599 (dễ kéo nhầm Rust/C nếu ngưỡng cắt lỏng).
+- **JD quote:** "Strong programming skills in C/C++ on Linux environment."
+- **Đáp án bậc `2` (Rất sát):**
+  - `pl-cpp-cppreference` — **cppreference.com — C and C++ Standard Library Reference**
+- **Đáp án bậc `1` (Tạm dùng được):**
+  - `pl-cpp-learncpp` — LearnCpp.com — Modern C++ Tutorial
+  - `se-practice-project-based-learning` — Project-Based Learning — Hands-on Tutorials Across Languages
+  - `roadmap-cpp` — roadmap.sh — Cpp Roadmap
+
+### 15. `ho-015` — SQL (`acronym_exact_tech` · `hard`)
+- **Nguồn tin thật:** `ITviec` — **Low-Code Developer (SQL, Java, RakStudio)** (`3b9c212b-10fd-48f7-978f-406f5b58784d`)
+- **Input:** `canonical_code`=`null` | `feature_key`=`skills.programming_languages` | `target_role`=`SPEC_BACKEND`
+- **JD quote:** "Practical development experience using SQL and relational database management systems (RDBMS)."
+- **Đáp án bậc `2` (Rất sát):**
+  - `deeplink-fastapi-sql-databases-integration` — **FastAPI — SQL Databases Integration**
+  - `exp-adv-use-the-index-luke` — **Use The Index, Luke! — SQL Indexing & Query Tuning**
+- **Đáp án bậc `1` (Tạm dùng được):**
+  - `mslearn-viet-truy-van-transact-sql-nang-cao` — Microsoft Learn — Viết truy vấn Transact-SQL nâng cao
+  - `pl-sql-postgresql-reference` — PostgreSQL Tutorial & SQL Language Reference
+  - `roadmap-sql` — roadmap.sh — Sql Roadmap
+  - `coursera-ucdavis-sql-ds` — Learn SQL Basics for Data Science Specialization
+
+### 16. `ho-016` — Fortinet (`role_disambiguation` · `medium`)
+- **Nguồn tin thật:** `TopCV` — **Kỹ Sư An Toàn Thông Tin** (`0f653d75-637d-5cb6-8a9a-ed07a13d8e9c`)
+- **Input:** `canonical_code`=`PCERT_FORTINET` | `feature_key`=`certifications.professional` | `target_role`=`SPEC_SECURITY`
+- **JD quote:** "Chứng chỉ ưu tiên: CISSP; GIAC (GSEC, GCIA, GCIH); CCNP Security; Palo Alto Networks PCNSA/PCNSE; Fortinet FCP/FCSS; hoặc tương đương."
+- **Đáp án bậc `2` (Rất sát):**
+  - `exp-pcert-fortinet-training` — **Fortinet Training Institute — Cybersecurity Certifications**
+
+### 17. `ho-017` — Quy trình Logistics & kho vận (`negative_out_of_domain` · `easy`)
+- **Nguồn tin thật:** `TopCV` — **SENIOR Product Owner - CRM DOMAIN** (`c9b192dc-2534-5c4c-b148-7fd94671f485`)
+- **Input:** `canonical_code`=`null` | `feature_key`=`""` | `target_role`=`SPEC_NON_IT_OTHER`
+- **JD quote:** "Có kinh nghiệm trong lĩnh vực tài chính, logistics hoặc các ngành có chu trình bán hàng phức tạp."
+- **Đáp án:** `[]` (bẫy ngoài kho học liệu IT)
+
+### 18. `ho-018` — Nghiệp vụ ngân hàng & chứng khoán (`negative_out_of_domain` · `easy`)
+- **Nguồn tin thật:** `TopCV` — **CV/CVCC Backend Software** (`a0daefc5-eb5c-5715-b94b-e3fc975a4b7d`)
+- **Input:** `canonical_code`=`null` | `feature_key`=`""` | `target_role`=`SPEC_NON_IT_OTHER`
+- **JD quote:** "Có kinh nghiệm với FIX Protocol hoặc các chuẩn, phương thức kết nối được sử dụng trong hệ sinh thái giao dịch chứng khoán."
+- **Đáp án:** `[]` (bẫy ngoài kho học liệu IT)
+
+### 19. `ho-019` — Mastercam CAM (`negative_in_domain_absent` · `hard`)
+- **Nguồn tin thật:** `TopCV` — **Application Engineer - Mastercam Software** (`a3ec1091-f664-5e0c-a005-f601bf769ecf`)
+- **Input:** `canonical_code`=`null` | `feature_key`=`skills.tools` | `target_role`=`SPEC_SOFTWARE_ENG`
+- **JD quote:** "Knowledge/ Experience with Mastercam or similar CAM software will be advantageous."
+- **Đáp án:** `[]` (bẫy IT 0-hit, `absent_terms`: `mastercam`)
+
+### 20. `ho-020` — ROS 2 Robotics (`negative_in_domain_absent` · `hard`)
+- **Nguồn tin thật:** `ITviec` — **Robotics Software Engineer (Python/C++, Linux)** (`e016a57d-0b81-45e0-90e9-2a08fa25a47c`)
+- **Input:** `canonical_code`=`null` | `feature_key`=`skills.frameworks` | `target_role`=`SPEC_BACKEND`
+- **JD quote:** "ROS/ROS 2 and AMRs – or willingness to learn quickly"
+- **Đáp án:** `[]` (bẫy IT 0-hit, `absent_terms`: `ros2`, `ros 2`)

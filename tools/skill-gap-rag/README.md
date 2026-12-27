@@ -16,15 +16,18 @@ backend/tools/skill-gap-rag/
 ├── data/
 │   └── verified_resources.json  # Kho 599 tài liệu học tập chính thống đã kiểm duyệt
 ├── eval/
-│   ├── __init__.py        # Khởi tạo gói đánh giá offline thuần Python
-│   ├── metrics.py         # Công thức Hit@K, Recall@K, Precision@K, MRR@K, nDCG@K, FPR
-│   ├── run_eval.py        # Bộ chạy đánh giá inprocess/HTTP, quét ngưỡng và phân tích lỗi
+│   ├── __init__.py             # Khởi tạo gói đánh giá offline thuần Python
+│   ├── metrics.py              # Công thức Hit@K, Recall@K, Precision@K, MRR@K, nDCG@K, FPR
+│   ├── run_eval.py             # Bộ chạy đánh giá inprocess/HTTP, quét ngưỡng và phân tích lỗi
+│   ├── build_real_eval_sets.py # Script dựng bộ 1.000 câu thật từ public.job_opportunities
 │   ├── data/
-│   │   ├── golden_dev.json      # Tập DEV 80 câu dùng tinh chỉnh & error analysis
-│   │   └── golden_holdout.json  # Tập HOLD-OUT 20 câu cất kín kiểm tra cuối
+│   │   ├── golden_dev.json     # Tập DEV 80 câu JD thật (tinh chỉnh & error analysis)
+│   │   ├── golden_holdout.json # Tập HOLD-OUT 20 câu JD thật (cất kín kiểm tra cuối)
+│   │   └── silver_test.json    # Tập SILVER 900 câu JD thật (0 tin trùng Golden)
 │   └── docs/
-│       ├── review_sheet_dev.md      # Bảng rà tay 80 câu DEV kèm tiêu đề thật
-│       └── review_sheet_holdout.md  # Bảng rà tay 20 câu HOLD-OUT
+│       ├── review_sheet_dev.md           # Bảng rà tay 80 câu DEV kèm nguồn tin thật
+│       ├── review_sheet_holdout.md       # Bảng rà tay 20 câu HOLD-OUT
+│       └── review_sheet_silver_sample.md # Bảng thống kê & 60 câu rút mẫu Silver
 ├── scripts/
 │   └── ingest.py          # Script CLI nạp dữ liệu từ JSON vào Qdrant
 ├── notebooks/
@@ -32,7 +35,7 @@ backend/tools/skill-gap-rag/
 │   └── eval_benchmark_colab.ipynb # Notebook đo Baseline, quét ngưỡng COSINE trên Colab GPU
 ├── tests/
 │   ├── test_retriever.py     # Unit test luồng truy xuất, dữ liệu JSON và colab_runner
-│   └── test_eval_dataset.py  # Unit test công thức, bộ đề 100 câu, run_eval và eval notebook
+│   └── test_eval_dataset.py  # Unit test công thức, bộ 1.000 câu thật, run_eval và notebook
 ├── .env.example
 ├── .gitignore
 ├── requirements.txt
@@ -105,34 +108,51 @@ python3 -m unittest discover -s backend/tools/skill-gap-rag/tests -v
 
 ## 6. Đánh giá chất lượng truy xuất (`eval/`) & Benchmark trên Google Colab
 
-Thư mục `eval/` chứa bộ đề **Golden Eval Set 100 câu** (`80 dev` / `20 hold-out`, gồm 18 câu bẫy) bám chặt phiên bản kho `599` bản ghi (`sha256[:12] = f3377e615bee`) và chạy hoàn toàn độc lập với hợp đồng HTTP của NestJS (ánh xạ ngược `url.lower() -> id`).
+Thư mục `eval/` chứa bộ đề **`v2.0.0` gồm 1.000 câu dữ liệu thật** trích nguyên văn từ **1.068 tin tuyển dụng TopCV & ITviec** trong bảng `public.job_opportunities` (chia tách tuyệt đối theo `job_id`, **0 tin rò rỉ** giữa 3 tập):
 
-### Cấu trúc JSON của bộ đề (`eval/data/golden_dev.json`, `golden_holdout.json`)
+- **Golden `dev` (80 câu, 80 tin riêng):** dùng phân tích lỗi sâu và tinh chỉnh Phase 1–2.
+- **Golden `hold-out` (20 câu, 20 tin riêng):** cất kín, chỉ mở kiểm tra chốt cuối cùng để chống học tủ.
+- **Silver `silver` (900 câu, 668 tin riêng không trùng Golden):** stress-test độ phủ thực tế (phủ **471 / 599 tài liệu** và **230 / 260 mã KB** theo phân phối thị trường TopCV/ITviec).
+
+Toàn bộ dữ liệu bám chặt phiên bản kho `599` bản ghi (`sha256[:12] = f3377e615bee`) và chạy hoàn toàn độc lập với hợp đồng HTTP của NestJS (ánh xạ ngược `url.lower() -> id`).
+
+### Cấu trúc JSON của bộ đề (`eval/data/golden_dev.json`, `golden_holdout.json`, `silver_test.json`)
 
 Vì JSON không hỗ trợ comment trực tiếp, ý nghĩa từng trường được giải thích tại đây:
 
 | Trường | Kiểu dữ liệu | Ý nghĩa |
 | --- | --- | --- |
-| `metadata.dataset_version` | `string` | Phiên bản bộ đề (hiện tại `"1.0.0"`). |
-| `metadata.split` | `string` | Nhãn tập dữ liệu: `"dev"` (80 câu) hoặc `"holdout"` (20 câu). |
+| `metadata.dataset_version` | `string` | Phiên bản bộ đề dữ liệu thật (hiện tại `"2.0.0"`). |
+| `metadata.query_source` | `string` | Nguồn bảng cơ sở dữ liệu (`"public.job_opportunities"`). |
+| `metadata.source_job_count` | `integer` | Tổng số tin tuyển dụng thật tại thời điểm sinh bộ đề (`1068`). |
+| `metadata.seed` | `integer` | Hạt giống tất định (`20261227`) để tái lập byte-for-byte. |
+| `metadata.split` | `string` | Nhãn tập dữ liệu: `"dev"` (80), `"holdout"` (20) hoặc `"silver"` (900). |
+| `metadata.tier` | `string` | Chỉ có ở Silver (`"silver"`), kèm `generation_method = "real_db_opportunities_v2"`. |
 | `metadata.catalog_path` | `string` | Đường dẫn tương đối tới kho đối chiếu (`"data/verified_resources.json"`). |
 | `metadata.catalog_record_count` | `integer` | Số bản ghi kho tại thời điểm gắn nhãn (`599`). |
 | `metadata.catalog_sha256_prefix` | `string` | 12 ký tự đầu mã băm SHA-256 của kho tài liệu để phát hiện lệch phiên bản. |
 | `metadata.created_at` | `string` | Ngày tạo/cập nhật bộ đề (`YYYY-MM-DD`). |
 | `metadata.relevance_scale` | `object` | Quy ước thang điểm độ sát (`2`: rất sát, `1`: tạm dùng được, `0`: lạc đề). |
-| `queries[].id` | `string` | Mã duy nhất của câu hỏi (tiền tố `dev-` hoặc `ho-`). |
+| `queries[].id` | `string` | Mã duy nhất của câu hỏi (tiền tố `dev-`, `ho-` hoặc `sil-`). |
 | `queries[].category` | `string` | 1 trong 7 nhãn nhóm (`core_canonical`, `detailed_jd_competing`, `vietnamese_synonym`, `acronym_exact_tech`, `role_disambiguation`, `negative_out_of_domain`, `negative_in_domain_absent`). |
 | `queries[].difficulty` | `string` | Độ khó ước lượng: `"easy"`, `"medium"` hoặc `"hard"`. |
+| `queries[].source` | `object` | Truy vết tin tuyển dụng gốc: `job_id` (UUID), `platform` (`TopCV`/`ITviec`), `job_title`, `job_url`, `field` (`requirements`/`raw_content`). |
 | `queries[].request` | `object` | Payload giống `POST /resources/search` (`label`, `jd_quote`, `feature_key`, `canonical_code`, `target_role`, `limit`). |
 | `queries[].is_negative` | `boolean` | `true` với câu bẫy không có đáp án trong kho hiện tại (kỳ vọng trả `[]`). |
 | `queries[].relevance` | `object` | Bản đồ `doc_id -> 1 \| 2` đối chiếu ID thật trong `verified_resources.json` (`{}` nếu là câu bẫy). |
 | `queries[].absent_terms` | `string[]` | Chỉ có ở câu `negative_in_domain_absent`; test tự fail nếu kho sau này thêm từ khóa này. |
 | `queries[].rationale` | `string` | Giải thích lý do chọn câu hỏi và mục tiêu kiểm tra. |
 
-### Kiểm duyệt nhãn và nguyên tắc bảo vệ tập `hold-out`
+### Kiểm duyệt nhãn, bảo vệ `hold-out` và tái sinh từ DB
 
-- Dùng [review_sheet_dev.md](eval/docs/review_sheet_dev.md) để rà tay toàn bộ 80 câu `dev` và phân tích lỗi trong suốt quá trình tinh chỉnh Phase 1–2.
+- Dùng [review_sheet_dev.md](eval/docs/review_sheet_dev.md) để rà tay 80 câu `dev`, và [review_sheet_silver_sample.md](eval/docs/review_sheet_silver_sample.md) để spot-check nhanh 60 câu rút mẫu Silver.
 - Chỉ mở [review_sheet_holdout.md](eval/docs/review_sheet_holdout.md) **một lần** để kiểm duyệt nhãn; giữ mặc định `--split dev` và chỉ chạy `--split holdout` khi chốt kết quả cuối cùng.
+- Khi nhóm cập nhật thêm tin tuyển dụng mới vào DB hoặc nâng cấp kho học liệu, chạy lại script tất định (chỉ đọc DB):
+
+```bash
+cd backend/tools/skill-gap-rag
+python3 -m eval.build_real_eval_sets --from-db --db-target local --targets all
+```
 
 ### Chạy đo Baseline (`v0`) trên Google Colab GPU
 
@@ -145,11 +165,19 @@ Ví dụ chạy trực tiếp bằng CLI (khi môi trường đã cài `requirem
 
 ```bash
 cd backend/tools/skill-gap-rag
-# Đo trực tiếp in-process kèm quét ngưỡng COSINE
+# 1) Đo Golden DEV (80 câu thật) kèm quét ngưỡng COSINE
 python3 -m eval.run_eval --mode inprocess --split dev \
   --sweep-thresholds 0.50,0.55,0.60,0.65,0.70,0.75,0.80 \
   --diagnostic-top-k 20 --show-errors 15 --out eval/results/baseline_v0_dev.json
 
-# Hoặc đo đầu-cuối qua HTTP tới máy chủ FastAPI đang chạy
+# 2) Đo Silver (900 câu thật) kiểm tra độ phủ diện rộng & độ ổn định FPR
+python3 -m eval.run_eval --mode inprocess --split silver \
+  --diagnostic-top-k 20 --show-errors 15 --out eval/results/baseline_v0_silver.json
+
+# 3) Đo gộp 1.000 câu (tự in bảng tách riêng golden vs silver)
+python3 -m eval.run_eval --mode inprocess --split all_1000 \
+  --out eval/results/baseline_v0_all_1000.json
+
+# 4) Hoặc đo đầu-cuối qua HTTP tới máy chủ FastAPI đang chạy
 python3 -m eval.run_eval --mode http --split dev --api-url http://127.0.0.1:8000
 ```

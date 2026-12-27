@@ -1,13 +1,16 @@
 {
   "metadata": {
-    "dataset_version": "1.0.0",
+    "dataset_version": "2.0.0",
+    "query_source": "public.job_opportunities",
+    "source_job_count": 1068,
+    "seed": 20261227,
     "catalog_path": "data/verified_resources.json",
     "catalog_record_count": 599,
     "catalog_sha256_prefix": "f3377e615bee",
     "created_at": "2026-12-27",
     "relevance_scale": {
-      "2": "Rất sát: đúng kỹ năng + sát chủ đề trong jd_quote và/hoặc đúng target_role",
-      "1": "Tạm dùng được: đúng kỹ năng nhưng tổng quan/rộng hơn hoặc khác Role phụ",
+      "2": "Rất sát: đúng kỹ năng + khớp chủ đề/Role trong JD thật",
+      "1": "Tạm dùng được: cùng mã kỹ năng nhưng tổng quan hơn hoặc lệch Role phụ",
       "0": "Không ghi trong relevance = lạc đề"
     },
     "split": "holdout"
@@ -17,282 +20,356 @@
       "id": "ho-001",
       "category": "core_canonical",
       "difficulty": "easy",
+      "source": {
+        "job_id": "c1fe34bf-b840-4538-b05f-7fef99f10284",
+        "platform": "ITviec",
+        "job_title": "QA Intern (Anti-Spoofing Testing)",
+        "job_url": "https://itviec.com/it-jobs/qa-intern-anti-spoofing-testing-geocomply-geotech-hub-vietnam-0547",
+        "field": "requirements"
+      },
       "request": {
-        "label": "TestRail Test Management",
-        "jd_quote": "Quản lý bộ test case, test run và báo cáo tiến độ kiểm thử bằng TestRail.",
-        "feature_key": "skills.tools",
-        "canonical_code": "TOOL_TESTRAIL",
+        "label": "Java",
+        "jd_quote": "Good programming skills in at least one language (Python, Java, Kotlin, Swift or JavaScript), shown through coursework, personal projects or a GitHub profile.",
+        "feature_key": "skills.programming_languages",
+        "canonical_code": "PL_JAVA",
         "target_role": "SPEC_QA_TEST",
         "limit": 3
       },
       "is_negative": false,
       "relevance": {
-        "exp-tool-testrail-docs": 2
+        "gh-course-introduction-to-java": 2,
+        "coursera-duke-java-swe": 1,
+        "pl-java-dev-learn": 1,
+        "gh-course-java-programming": 1,
+        "gh-course-cs106a-programming-methodology": 1,
+        "se-practice-project-based-learning": 1
       },
-      "rationale": "Hold-out chốt chặn mã TOOL_TESTRAIL mới bổ sung cho SPEC_QA_TEST."
+      "rationale": "Trích nguyên văn từ tin thật ITviec (PL_JAVA; có mã KB)."
     },
     {
       "id": "ho-002",
       "category": "core_canonical",
       "difficulty": "easy",
+      "source": {
+        "job_id": "c5d23d84-faef-53f2-89dd-ef90c30353ef",
+        "platform": "TopCV",
+        "job_title": "Senior Product Developer Executive",
+        "job_url": "https://www.topcv.vn/viec-lam/senior-product-developer-executive/2329342.html",
+        "field": "requirements"
+      },
       "request": {
-        "label": "Android Room / Local Mobile Database",
-        "jd_quote": "Thiết kế lưu trữ cục bộ ngoại tuyến cho ứng dụng Android bằng Room Database.",
-        "feature_key": "skills.databases",
-        "canonical_code": "DB_REALM",
-        "target_role": "SPEC_MOBILE",
+        "label": "Microsoft Office",
+        "jd_quote": "Be proficient in computer skills (Microsoft Office, Power BI etc.)",
+        "feature_key": "skills.tools",
+        "canonical_code": "TOOL_OFFICE_BI",
+        "target_role": "SPEC_SOFTWARE_ENG",
         "limit": 3
       },
       "is_negative": false,
       "relevance": {
-        "exp-db-android-room": 2
+        "exp-pl-vba-docs": 2,
+        "mslearn-hieu-khai-niem-du-lieu": 1,
+        "mslearn-chuan-bi-giang-day-pl-300-nha-phan-tich-du-lieu-microsoft-power-bi": 1,
+        "mslearn-trien-khai-va-quan-ly-duy-tri-va-khoi-phuc-microsoft-365": 1,
+        "coursera-google-data-analytics": 1
       },
-      "rationale": "Hold-out chốt chặn mã DB_REALM mới bổ sung cho SPEC_MOBILE."
+      "rationale": "Trích nguyên văn từ tin thật TopCV (TOOL_OFFICE_BI; có mã KB)."
     },
     {
       "id": "ho-003",
       "category": "core_canonical",
-      "difficulty": "medium",
+      "difficulty": "easy",
+      "source": {
+        "job_id": "05ab6076-ebf0-5d5d-a4f9-4d921d201172",
+        "platform": "TopCV",
+        "job_title": "Kỹ Sư Trí Tuệ Nhân Tạo AI ENGINEER",
+        "job_url": "https://www.topcv.vn/viec-lam/ky-su-tri-tue-nhan-tao-ai-engineer/2324807.html",
+        "field": "requirements"
+      },
       "request": {
-        "label": "Chứng chỉ Linux LPI / LPIC",
-        "jd_quote": "Ưu tiên ứng viên đạt chứng chỉ quản trị hệ thống Linux LPI hoặc LPIC-1/2.",
-        "feature_key": "certifications.professional",
-        "canonical_code": "PCERT_LPI",
-        "target_role": "SPEC_IT_SUPPORT",
+        "label": "FastAPI",
+        "jd_quote": "Có kinh nghiệm với FastAPI, Flask, Docker, CI/CD, MLOps/LLMOps và Model Monitoring.",
+        "feature_key": "skills.frameworks",
+        "canonical_code": "FW_FASTAPI",
+        "target_role": "SPEC_AI_ML",
         "limit": 3
       },
       "is_negative": false,
       "relevance": {
-        "exp-pcert-lpi-learning": 2
+        "deeplink-fastapi-sql-databases-integration": 2,
+        "fw-fastapi-user-guide": 1,
+        "deeplink-fastapi-security-oauth2-jwt-tutorial": 1,
+        "deeplink-fastapi-concurrency-async-await": 1,
+        "deeplink-fastapi-automated-testing-with-testclient": 1,
+        "be-guide-awesome-python": 1
       },
-      "rationale": "Hold-out chốt chặn mã PCERT_LPI mới bổ sung cho SPEC_IT_SUPPORT."
+      "rationale": "Trích nguyên văn từ tin thật TopCV (FW_FASTAPI; có mã KB)."
     },
     {
       "id": "ho-004",
       "category": "detailed_jd_competing",
       "difficulty": "medium",
+      "source": {
+        "job_id": "772738e9-993c-5bb2-a758-e5bfd22a23c3",
+        "platform": "TopCV",
+        "job_title": "IT Executive",
+        "job_url": "https://www.topcv.vn/viec-lam/it-executive/2362401.html",
+        "field": "requirements"
+      },
       "request": {
-        "label": "NestJS Unit & E2E Testing",
-        "jd_quote": "Viết unit test mock provider và kiểm thử E2E luồng HTTP cho các module NestJS bằng Jest.",
-        "feature_key": "skills.frameworks",
-        "canonical_code": "FW_NESTJS",
-        "target_role": "SPEC_BACKEND",
+        "label": "MongoDB",
+        "jd_quote": "Hiểu biết về cơ sở dữ liệu (MySQL, Firebase, MongoDB…).",
+        "feature_key": "skills.databases",
+        "canonical_code": "DB_MONGODB",
+        "target_role": "SPEC_SOFTWARE_ENG",
         "limit": 3
       },
       "is_negative": false,
       "relevance": {
-        "deeplink-nestjs-documentation-testing-unit-e2e": 2,
-        "fw-jest-official": 1,
-        "fw-nestjs-official-docs": 1
+        "db-mongodb-manual": 2,
+        "roadmap-mongodb": 1
       },
-      "rationale": "Hold-out kiểm tra Deep Link Testing (Unit & E2E) thắng Docs NestJS chung."
+      "rationale": "Trích nguyên văn từ tin thật TopCV (DB_MONGODB; có mã KB)."
     },
     {
       "id": "ho-005",
       "category": "detailed_jd_competing",
       "difficulty": "medium",
+      "source": {
+        "job_id": "96156cc7-0654-4184-ae5c-6ab77e519346",
+        "platform": "ITviec",
+        "job_title": "ERP Developer (Python, Odoo & Digital Transformation)",
+        "job_url": "https://itviec.com/it-jobs/erp-developer-python-odoo-digital-transformation-cong-ty-tnhh-jtb-tnt-0311",
+        "field": "requirements"
+      },
       "request": {
-        "label": "Next.js App Router Authentication",
-        "jd_quote": "Xây dựng luồng xác thực phiên đăng nhập và bảo vệ route trong Next.js App Router.",
-        "feature_key": "skills.frameworks",
-        "canonical_code": "FW_NEXTJS",
-        "target_role": "SPEC_FRONTEND",
-        "limit": 3
-      },
-      "is_negative": false,
-      "relevance": {
-        "deeplink-next-js-docs-authentication-guide": 2,
-        "fw-nextjs-official-docs": 1,
-        "deeplink-next-js-docs-app-router-installation-setup": 1
-      },
-      "rationale": "Hold-out kiểm tra Deep Link Authentication Guide của Next.js thắng docs chung."
-    },
-    {
-      "id": "ho-006",
-      "category": "detailed_jd_competing",
-      "difficulty": "hard",
-      "request": {
-        "label": "Flutter Rendering & Memory Performance",
-        "jd_quote": "Giảm hiện tượng jank khung hình, tối ưu widget rebuild và profiling bộ nhớ với Impeller trên Flutter.",
-        "feature_key": "skills.frameworks",
-        "canonical_code": null,
-        "target_role": "SPEC_MOBILE",
-        "limit": 3
-      },
-      "is_negative": false,
-      "relevance": {
-        "exp-adv-flutter-perf": 2,
-        "fw-flutter-official": 1,
-        "roadmap-flutter": 1
-      },
-      "rationale": "Hold-out không có mã KB: bài Flutter Performance nâng cao phải thắng docs Flutter cơ bản."
-    },
-    {
-      "id": "ho-007",
-      "category": "detailed_jd_competing",
-      "difficulty": "medium",
-      "request": {
-        "label": "Docker Compose Local Multi-Service",
-        "jd_quote": "Khởi chạy đồng bộ ứng dụng web, Redis và PostgreSQL cục bộ bằng tệp Docker Compose.",
-        "feature_key": "skills.tools",
-        "canonical_code": null,
+        "label": "ERP",
+        "jd_quote": "Có kinh nghiệm triển khai ERP/HRM/CRM hoặc hiểu quy trình doanh nghiệp trong lĩnh vực du lịch – dịch vụ.",
+        "feature_key": "skills.domain_knowledge",
+        "canonical_code": "DOMK_ERP_CRM",
         "target_role": "SPEC_BACKEND",
         "limit": 3
       },
       "is_negative": false,
       "relevance": {
-        "deeplink-docker-docs-get-started-with-docker-compose": 2,
-        "tool-docker-get-started": 1,
-        "roadmap-docker": 1
+        "exp-domk-odoo-docs": 2,
+        "exp-pl-abap-sap": 1,
+        "exp-pcert-salesforce-trailhead": 1
       },
-      "rationale": "Hold-out không có mã KB: Deep Link Docker Compose phải vượt lên trên Docker chung."
+      "rationale": "Trích nguyên văn từ tin thật ITviec (DOMK_ERP_CRM; có mã KB)."
     },
     {
-      "id": "ho-008",
-      "category": "vietnamese_synonym",
-      "difficulty": "medium",
+      "id": "ho-006",
+      "category": "detailed_jd_competing",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "2a2007ea-6cb2-5d60-8904-03c6a220401c",
+        "platform": "TopCV",
+        "job_title": "System Integration - Kỹ Sư Tích Hợp Hệ Thống",
+        "job_url": "https://www.topcv.vn/viec-lam/system-integration-ky-su-tich-hop-he-thong/2352881.html",
+        "field": "requirements"
+      },
       "request": {
-        "label": "Xây dựng tác nhân AI tự chủ gọi công cụ",
-        "jd_quote": "Thiết kế kiến trúc tác nhân AI biết tự lập kế hoạch, quản lý bộ nhớ ngữ cảnh và gọi hàm ngoài.",
-        "feature_key": "skills.domain_knowledge",
+        "label": "Cisco",
+        "jd_quote": "Có kinh nghiêm triển khai hạ tầng trên nền tảng Cisco, HP, Dell, IBM Lenovo, ...",
+        "feature_key": "skills.foundations",
+        "canonical_code": null,
+        "target_role": "SPEC_SOFTWARE_ENG",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "pcert-ccna-cisco": 2,
+        "exp-pcert-ccnp-cisco": 1,
+        "exp-pcert-ccie-cisco": 1,
+        "exp-net-cisco-ccna-guide": 1,
+        "exp-net-cnp3-book": 1,
+        "exp-net-cloudflare-bgp": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (FOUND_NETWORKING; code=null)."
+    },
+    {
+      "id": "ho-007",
+      "category": "detailed_jd_competing",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "ee319586-9f6a-562c-8b9b-4b04b2b6f2c3",
+        "platform": "TopCV",
+        "job_title": "AI Engineering",
+        "job_url": "https://www.topcv.vn/viec-lam/ai-engineering/2353712.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "LangGraph",
+        "jd_quote": "Có Kiến thức chuyên sâu hệ thống RAG, Vector DB (Qdrant, pgvector) và điều phối Multi-Agent (CrewAI, AutoGen, LangChain, LangGraph).",
+        "feature_key": "skills.frameworks",
         "canonical_code": null,
         "target_role": "SPEC_AI_ML",
         "limit": 3
       },
       "is_negative": false,
       "relevance": {
-        "exp-adv-lilog-agents": 2,
-        "domk-ai-agent-anthropic": 2,
-        "ai-practice-genai-agents": 2,
-        "gh-ms-ai-agents-beginners": 1,
-        "gh-book-how-to-build-optimal-ai-agents-that-actually-work": 1,
-        "mslearn-chung-nhan-microsoft-cong-tac-vien-xay-dung-tac-nhan-ai": 1
+        "fw-langgraph-docs": 2,
+        "ai-practice-genai-agents": 2
       },
-      "rationale": "Hold-out diễn đạt tiếng Việt hoàn toàn cho chủ đề AI Agents."
+      "rationale": "Trích nguyên văn từ tin thật TopCV (FW_LANGGRAPH; code=null)."
     },
     {
-      "id": "ho-009",
+      "id": "ho-008",
       "category": "vietnamese_synonym",
-      "difficulty": "hard",
+      "difficulty": "medium",
+      "source": {
+        "job_id": "9b880539-c945-5132-acea-e1a5ac9be5bd",
+        "platform": "TopCV",
+        "job_title": "Lead IT Business Analyst - FTE",
+        "job_url": "https://www.topcv.vn/viec-lam/lead-it-business-analyst-fte/2351741.html",
+        "field": "requirements"
+      },
       "request": {
-        "label": "Bắt tay mã hóa và chứng chỉ bảo mật kết nối web",
-        "jd_quote": "Hiểu quy trình trao đổi khóa mã hóa trên tầng vận chuyển và xác thực chứng chỉ số cho HTTPS.",
+        "label": "UML",
+        "jd_quote": "Mô hình hóa quy trình và hệ thống: User Flow, BPMN, UML, ERD; thành thạo Draw.io, Visio hoặc Visual Paradigm.",
         "feature_key": "skills.foundations",
         "canonical_code": null,
-        "target_role": "SPEC_NETWORK",
+        "target_role": "SPEC_PRODUCT_BA_PM",
         "limit": 3
       },
       "is_negative": false,
       "relevance": {
-        "exp-net-cloudflare-tls": 2,
-        "be-book-hpbn": 1,
-        "exp-net-cnp3-book": 1
+        "exp-pm-iiba-babok": 2,
+        "ba-cert-iiba": 1,
+        "coursera-uva-product-mgmt": 1
       },
-      "rationale": "Hold-out diễn đạt tiếng Việt cho TLS/SSL Handshake & Cryptography."
+      "rationale": "Trích nguyên văn từ tin thật TopCV (FOUND_BA_MODELING; code=null)."
+    },
+    {
+      "id": "ho-009",
+      "category": "vietnamese_synonym",
+      "difficulty": "medium",
+      "source": {
+        "job_id": "38718ab3-fc4a-4a76-8e05-7410bfd3163b",
+        "platform": "ITviec",
+        "job_title": "Chuyên viên Cao Cấp Quản Lý Dự Án",
+        "job_url": "https://itviec.com/it-jobs/chuyen-vien-cao-cap-quan-ly-du-an-sacombank-3839",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Jira",
+        "jd_quote": "Quen thuộc với mô hình Agile, các công cụ Jira, Confluence",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_PRODUCT_BA_PM",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "coursera-atlassian-jira": 2,
+        "tool-jira-atlassian": 2,
+        "exp-pm-atlassian-agile-coach": 1,
+        "gh-book-the-math-behind-artificial-intelligence": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật ITviec (TOOL_JIRA; code=null)."
     },
     {
       "id": "ho-010",
       "category": "vietnamese_synonym",
       "difficulty": "medium",
+      "source": {
+        "job_id": "10fb563a-f32b-4183-8b1e-9a6d3599a804",
+        "platform": "ITviec",
+        "job_title": "Senior Security Engineer",
+        "job_url": "https://itviec.com/it-jobs/senior-security-engineer-cong-ty-tnhh-finan-5904",
+        "field": "requirements"
+      },
       "request": {
-        "label": "Triển khai hệ thống hoạch định nguồn lực doanh nghiệp",
-        "jd_quote": "Tư vấn quy trình kế toán, kho vận, bán hàng và tùy biến phân hệ phần mềm quản trị doanh nghiệp.",
-        "feature_key": "skills.domain_knowledge",
-        "canonical_code": null,
-        "target_role": "SPEC_PRODUCT_BA_PM",
-        "limit": 3
-      },
-      "is_negative": false,
-      "relevance": {
-        "exp-domk-odoo-docs": 2,
-        "exp-pcert-salesforce-trailhead": 2,
-        "exp-pl-abap-sap": 1
-      },
-      "rationale": "Hold-out diễn đạt tiếng Việt cho ERP/CRM Implementation (Odoo/Salesforce/SAP)."
-    },
-    {
-      "id": "ho-011",
-      "category": "vietnamese_synonym",
-      "difficulty": "medium",
-      "request": {
-        "label": "Đồng bộ triển khai liên tục theo kho Git cho cụm container",
-        "jd_quote": "Áp dụng quy trình tự động đồng bộ khai báo YAML từ Git vào cụm Kubernetes và tự chữa lành sai lệch.",
-        "feature_key": "skills.tools",
-        "canonical_code": null,
-        "target_role": "SPEC_DEVOPS_CLOUD",
-        "limit": 3
-      },
-      "is_negative": false,
-      "relevance": {
-        "tool-argocd-docs": 2,
-        "gh-argocd": 2
-      },
-      "rationale": "Hold-out diễn đạt tiếng Việt cho GitOps / Argo CD."
-    },
-    {
-      "id": "ho-012",
-      "category": "acronym_exact_tech",
-      "difficulty": "medium",
-      "request": {
-        "label": "ITIL 4",
-        "jd_quote": "Vận hành quy trình quản lý sự cố, thay đổi và dịch vụ CNTT theo chuẩn ITIL 4.",
-        "feature_key": "certifications.professional",
-        "canonical_code": null,
-        "target_role": "SPEC_PRODUCT_BA_PM",
-        "limit": 3
-      },
-      "is_negative": false,
-      "relevance": {
-        "exp-pcert-itil-atlassian": 2
-      },
-      "rationale": "Hold-out từ viết tắt chuẩn quản trị dịch vụ ITSM ITIL 4."
-    },
-    {
-      "id": "ho-013",
-      "category": "acronym_exact_tech",
-      "difficulty": "hard",
-      "request": {
-        "label": "CCSP",
-        "jd_quote": "Ưu tiên ứng viên có chứng chỉ bảo mật đám mây CCSP của ISC2.",
-        "feature_key": "certifications.professional",
+        "label": "Python",
+        "jd_quote": "Có thể sử dụng Python, Bash hoặc ngôn ngữ scripting khác để tự động hóa công việc.",
+        "feature_key": "skills.programming_languages",
         "canonical_code": null,
         "target_role": "SPEC_SECURITY",
         "limit": 3
       },
       "is_negative": false,
       "relevance": {
-        "exp-pcert-sec-gov-isc2-ccsp": 2,
-        "exp-pcert-sec-gov-isaca-cisa": 1,
-        "coursera-isc2-cc": 1
+        "pl-python-real-python-paths": 2,
+        "pl-python-official-tutorial": 1,
+        "gh-the-algorithms-python": 1,
+        "gh-scrapy": 1,
+        "gh-pallets-flask": 1,
+        "be-guide-awesome-python": 1
       },
-      "rationale": "Hold-out từ viết tắt chứng chỉ quản trị bảo mật đám mây CCSP."
+      "rationale": "Trích nguyên văn từ tin thật ITviec (PL_PYTHON; code=null)."
     },
     {
-      "id": "ho-014",
-      "category": "acronym_exact_tech",
+      "id": "ho-011",
+      "category": "vietnamese_synonym",
       "difficulty": "medium",
+      "source": {
+        "job_id": "3ba83c89-42f6-5cff-aa51-e1ce226a563e",
+        "platform": "TopCV",
+        "job_title": "Fullstack Developer",
+        "job_url": "https://www.topcv.vn/viec-lam/fullstack-developer/2361565.html",
+        "field": "requirements"
+      },
       "request": {
-        "label": "OpenTelemetry (OTel)",
-        "jd_quote": "Tích hợp thu thập traces, metrics và logs chuẩn hóa qua OpenTelemetry Collector.",
+        "label": "Docker",
+        "jd_quote": "Kinh nghiệm thực tế với PostgreSQL; sử dụng thành thạo Git, Docker.",
         "feature_key": "skills.tools",
         "canonical_code": null,
-        "target_role": "SPEC_DEVOPS_CLOUD",
+        "target_role": "SPEC_FULLSTACK",
         "limit": 3
       },
       "is_negative": false,
       "relevance": {
-        "tool-otel-docs": 2,
-        "gh-opentelemetry": 2
+        "tool-docker-get-started": 2,
+        "gh-book-ci-cd-with-docker-and-kubernetes-book": 1,
+        "deeplink-docker-docs-get-started-with-docker-compose": 1,
+        "deeplink-docker-docs-dockerfile-best-practices": 1,
+        "deeplink-docker-docs-container-security-overview": 1,
+        "roadmap-docker": 1
       },
-      "rationale": "Hold-out viết tắt OTel / OpenTelemetry cho observability."
+      "rationale": "Trích nguyên văn từ tin thật TopCV (TOOL_DOCKER; code=null)."
     },
     {
-      "id": "ho-015",
+      "id": "ho-012",
       "category": "acronym_exact_tech",
       "difficulty": "hard",
+      "source": {
+        "job_id": "bf928767-bb27-4227-a023-837a73b0440b",
+        "platform": "ITviec",
+        "job_title": "Senior Operations Manager (Engineering & Delivery)",
+        "job_url": "https://itviec.com/it-jobs/senior-operations-manager-engineering-delivery-merlot-technologies-5359",
+        "field": "requirements"
+      },
       "request": {
-        "label": "Ragas",
-        "jd_quote": "Đánh giá tự động faithfulness và context recall cho pipeline RAG bằng framework Ragas.",
+        "label": "Git",
+        "jd_quote": "Strong grasp of Git, code review, CI/CD, test automation, Dev/Staging/Production environments, and deployment/rollback workflows from a task and release-risk management perspective.",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_SOFTWARE_ENG",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "tool-git-pro-book": 2,
+        "roadmap-git-github": 2,
+        "se-practice-build-your-own-x": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật ITviec (TOOL_GIT; code=null)."
+    },
+    {
+      "id": "ho-013",
+      "category": "acronym_exact_tech",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "3d3d5fc8-d2b8-4e8d-8e41-b1f818504e64",
+        "platform": "ITviec",
+        "job_title": "AI Engineer (LLM/RAG) - Signing Bonus Up to 30M",
+        "job_url": "https://itviec.com/it-jobs/ai-engineer-llm-rag-signing-bonus-up-to-30m-fpt-software-3337",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "AI",
+        "jd_quote": "years of experience building and shipping AI/ML and production LLM/RAG systems.",
         "feature_key": "skills.domain_knowledge",
         "canonical_code": null,
         "target_role": "SPEC_AI_ML",
@@ -300,106 +377,196 @@
       },
       "is_negative": false,
       "relevance": {
-        "domk-genai-eval-ragas": 2,
-        "ai-practice-llm-zoomcamp": 1
+        "ai-course-ms-genai-beginners": 2,
+        "domk-prompt-eng-guide": 2,
+        "gh-ms-ai-agents-beginners": 1,
+        "ai-course-deeplearning-short": 1,
+        "coursera-dlai-genai-llms": 1,
+        "exp-adv-lilog-agents": 1
       },
-      "rationale": "Hold-out tên công cụ ngắn Ragas (chuyên đánh giá RAG)."
+      "rationale": "Trích nguyên văn từ tin thật ITviec (DOMK_GENAI_LLM; code=null)."
     },
     {
-      "id": "ho-016",
-      "category": "role_disambiguation",
+      "id": "ho-014",
+      "category": "acronym_exact_tech",
       "difficulty": "hard",
-      "request": {
-        "label": "Kiến trúc phần mềm doanh nghiệp & Microservices",
-        "jd_quote": "Thiết kế kiến trúc hướng sự kiện, phân tách domain DDD và quản trị kiến trúc hệ thống quy mô lớn.",
-        "feature_key": "skills.foundations",
-        "canonical_code": "FOUND_SYSTEM_DESIGN",
-        "target_role": "SPEC_SOLUTION_ARCH",
-        "limit": 3
+      "source": {
+        "job_id": "d679dcf9-7cef-5a63-a3d3-8b500c256f2d",
+        "platform": "TopCV",
+        "job_title": "Embedded Linux Middleware Engineer",
+        "job_url": "https://www.topcv.vn/viec-lam/embedded-linux-middleware-engineer/2153582.html",
+        "field": "requirements"
       },
-      "is_negative": false,
-      "relevance": {
-        "exp-adv-fowler-architecture": 2,
-        "found-microservices-io": 2,
-        "se-book-system-design-primer": 2,
-        "gh-bytebytego-sd101": 2,
-        "exp-pcert-togaf-opengroup": 1,
-        "exp-adv-mit-65840": 1,
-        "prefix-skills-foundations-system-design": 1
-      },
-      "rationale": "Hold-out kiểm tra Role SPEC_SOLUTION_ARCH kéo lên các tài liệu kiến trúc nâng cao."
-    },
-    {
-      "id": "ho-017",
-      "category": "negative_out_of_domain",
-      "difficulty": "easy",
       "request": {
-        "label": "Chế biến món ăn bếp Âu",
-        "jd_quote": "Lên thực đơn món Âu cao cấp, quản lý định lượng nguyên liệu và vệ sinh an toàn thực phẩm nhà hàng.",
-        "feature_key": "",
-        "canonical_code": null,
-        "target_role": "SPEC_NON_IT_OTHER",
-        "limit": 3
-      },
-      "is_negative": true,
-      "relevance": {},
-      "rationale": "Hold-out câu bẫy ngoài ngành IT (ẩm thực/nhà hàng)."
-    },
-    {
-      "id": "ho-018",
-      "category": "negative_out_of_domain",
-      "difficulty": "easy",
-      "request": {
-        "label": "Kiểm toán báo cáo tài chính IFRS",
-        "jd_quote": "Soát xét báo cáo tài chính hợp nhất theo chuẩn mực kế toán quốc tế IFRS và VAS.",
-        "feature_key": "",
-        "canonical_code": null,
-        "target_role": "SPEC_NON_IT_OTHER",
-        "limit": 3
-      },
-      "is_negative": true,
-      "relevance": {},
-      "rationale": "Hold-out câu bẫy ngoài ngành IT (tài chính/kiểm toán)."
-    },
-    {
-      "id": "ho-019",
-      "category": "negative_in_domain_absent",
-      "difficulty": "hard",
-      "request": {
-        "label": "Unreal Engine 5",
-        "jd_quote": "Phát triển game 3D thế giới mở bằng Unreal Engine 5, C++ và hệ thống Blueprints.",
-        "feature_key": "skills.frameworks",
-        "canonical_code": null,
-        "target_role": "SPEC_GAME",
-        "limit": 3
-      },
-      "is_negative": true,
-      "relevance": {},
-      "rationale": "Hold-out bẫy IT vắng mặt trong kho 599 (dễ bị kéo nhầm Cocos/Blender ở SPEC_GAME).",
-      "absent_terms": [
-        "unreal engine",
-        "ue5"
-      ]
-    },
-    {
-      "id": "ho-020",
-      "category": "negative_in_domain_absent",
-      "difficulty": "hard",
-      "request": {
-        "label": "Zig Systems Programming",
-        "jd_quote": "Lập trình hệ thống hiệu năng cao không garbage collector và biên dịch chéo bằng ngôn ngữ Zig.",
+        "label": "C++",
+        "jd_quote": "Strong programming skills in C/C++ on Linux environment.",
         "feature_key": "skills.programming_languages",
         "canonical_code": null,
         "target_role": "SPEC_EMBEDDED_IOT",
         "limit": 3
       },
+      "is_negative": false,
+      "relevance": {
+        "pl-cpp-cppreference": 2,
+        "pl-cpp-learncpp": 1,
+        "se-practice-project-based-learning": 1,
+        "roadmap-cpp": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (PL_CPP; code=null)."
+    },
+    {
+      "id": "ho-015",
+      "category": "acronym_exact_tech",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "3b9c212b-10fd-48f7-978f-406f5b58784d",
+        "platform": "ITviec",
+        "job_title": "Low-Code Developer (SQL, Java, RakStudio)",
+        "job_url": "https://itviec.com/it-jobs/low-code-developer-sql-java-rakstudio-icd-vietnam-0700",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "SQL",
+        "jd_quote": "Practical development experience using SQL and relational database management systems (RDBMS).",
+        "feature_key": "skills.programming_languages",
+        "canonical_code": null,
+        "target_role": "SPEC_BACKEND",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "deeplink-fastapi-sql-databases-integration": 2,
+        "exp-adv-use-the-index-luke": 2,
+        "mslearn-viet-truy-van-transact-sql-nang-cao": 1,
+        "pl-sql-postgresql-reference": 1,
+        "roadmap-sql": 1,
+        "coursera-ucdavis-sql-ds": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật ITviec (PL_SQL; code=null)."
+    },
+    {
+      "id": "ho-016",
+      "category": "role_disambiguation",
+      "difficulty": "medium",
+      "source": {
+        "job_id": "0f653d75-637d-5cb6-8a9a-ed07a13d8e9c",
+        "platform": "TopCV",
+        "job_title": "Kỹ Sư An Toàn Thông Tin",
+        "job_url": "https://www.topcv.vn/viec-lam/ky-su-an-toan-thong-tin/2358086.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Fortinet",
+        "jd_quote": "Chứng chỉ ưu tiên: CISSP; GIAC (GSEC, GCIA, GCIH); CCNP Security; Palo Alto Networks PCNSA/PCNSE; Fortinet FCP/FCSS; hoặc tương đương.",
+        "feature_key": "certifications.professional",
+        "canonical_code": "PCERT_FORTINET",
+        "target_role": "SPEC_SECURITY",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-pcert-fortinet-training": 2
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (PCERT_FORTINET; có mã KB)."
+    },
+    {
+      "id": "ho-017",
+      "category": "negative_out_of_domain",
+      "difficulty": "easy",
+      "source": {
+        "job_id": "c9b192dc-2534-5c4c-b148-7fd94671f485",
+        "platform": "TopCV",
+        "job_title": "SENIOR Product Owner - CRM DOMAIN",
+        "job_url": "https://www.topcv.vn/viec-lam/senior-product-owner-crm-domain/2363494.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Quy trình Logistics & kho vận",
+        "jd_quote": "Có kinh nghiệm trong lĩnh vực tài chính, logistics hoặc các ngành có chu trình bán hàng phức tạp.",
+        "feature_key": "",
+        "canonical_code": null,
+        "target_role": "SPEC_NON_IT_OTHER",
+        "limit": 3
+      },
       "is_negative": true,
       "relevance": {},
-      "rationale": "Hold-out bẫy IT vắng mặt trong kho 599 (dễ kéo nhầm Rust/C nếu ngưỡng cắt lỏng).",
+      "rationale": "Yêu cầu nghiệp vụ ngoài kho học liệu IT từ tin thật TopCV; kỳ vọng trả rỗng []."
+    },
+    {
+      "id": "ho-018",
+      "category": "negative_out_of_domain",
+      "difficulty": "easy",
+      "source": {
+        "job_id": "a0daefc5-eb5c-5715-b94b-e3fc975a4b7d",
+        "platform": "TopCV",
+        "job_title": "CV/CVCC Backend Software",
+        "job_url": "https://www.topcv.vn/viec-lam/cv-cvcc-backend-software/2347066.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Nghiệp vụ ngân hàng & chứng khoán",
+        "jd_quote": "Có kinh nghiệm với FIX Protocol hoặc các chuẩn, phương thức kết nối được sử dụng trong hệ sinh thái giao dịch chứng khoán.",
+        "feature_key": "",
+        "canonical_code": null,
+        "target_role": "SPEC_NON_IT_OTHER",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "rationale": "Yêu cầu nghiệp vụ ngoài kho học liệu IT từ tin thật TopCV; kỳ vọng trả rỗng []."
+    },
+    {
+      "id": "ho-019",
+      "category": "negative_in_domain_absent",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "a3ec1091-f664-5e0c-a005-f601bf769ecf",
+        "platform": "TopCV",
+        "job_title": "Application Engineer - Mastercam Software",
+        "job_url": "https://www.topcv.vn/viec-lam/application-engineer-mastercam-software/2071877.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Mastercam CAM",
+        "jd_quote": "Knowledge/ Experience with Mastercam or similar CAM software will be advantageous.",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_SOFTWARE_ENG",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
       "absent_terms": [
-        "ziglang",
-        "zig"
-      ]
+        "mastercam"
+      ],
+      "rationale": "Tin thật TopCV yêu cầu Mastercam CAM (0-hit trên kho 599); dùng đo độ lỏng score_threshold."
+    },
+    {
+      "id": "ho-020",
+      "category": "negative_in_domain_absent",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "e016a57d-0b81-45e0-90e9-2a08fa25a47c",
+        "platform": "ITviec",
+        "job_title": "Robotics Software Engineer (Python/C++, Linux)",
+        "job_url": "https://itviec.com/it-jobs/robotics-software-engineer-python-c-linux-i3-dvr-international-0424",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "ROS 2 Robotics",
+        "jd_quote": "ROS/ROS 2 and AMRs – or willingness to learn quickly",
+        "feature_key": "skills.frameworks",
+        "canonical_code": null,
+        "target_role": "SPEC_BACKEND",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "absent_terms": [
+        "ros2",
+        "ros 2"
+      ],
+      "rationale": "Tin thật ITviec yêu cầu ROS 2 Robotics (0-hit trên kho 599); dùng đo độ lỏng score_threshold."
     }
   ]
 }
