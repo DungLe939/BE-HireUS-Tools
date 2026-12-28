@@ -1,0 +1,123 @@
+{
+  "group_number": 10,
+  "group_key": "source_condition",
+  "title_vi": "Điều kiện nguồn khác",
+  "title_en": "Other Source Conditions",
+  "purpose_vi": "Ghi nhận trung thực các điều kiện bổ sung xuất hiện trong tin tuyển dụng gốc (độ tuổi, giới tính, phương tiện di chuyển, thiết bị cá nhân, đi công tác). Dữ liệu nhóm này chỉ nhằm lưu vết nguồn nguyên văn, tuyệt đối không tự dùng làm quy tắc loại trừ hay chấm điểm phân biệt đối xử.",
+  "scoring_role": "source_record_only",
+  "features": [
+    {
+      "key": "conditions.age",
+      "label_vi": "Giới hạn tuổi được JD nêu",
+      "label_en": "Stated Age Range",
+      "value_type": "object",
+      "allowed_values": null,
+      "value_fields": {
+        "min": "number hoặc null",
+        "max": "number hoặc null",
+        "min_inclusive": "boolean hoặc null",
+        "max_inclusive": "boolean hoặc null",
+        "unit": "year"
+      },
+      "definition_vi": "Khoảng độ tuổi hoặc giới hạn tuổi nguyên văn được tin tuyển dụng công bố (ghi nhận dữ liệu nguồn).",
+      "taxonomy": []
+    },
+    {
+      "key": "conditions.gender",
+      "label_vi": "Giới tính được JD nêu",
+      "label_en": "Stated Gender Condition",
+      "value_type": "enum[]",
+      "allowed_values": [
+        "male",
+        "female",
+        "other"
+      ],
+      "value_fields": null,
+      "definition_vi": "Giới tính được nêu nguyên văn trong metadata hoặc nội dung JD (chỉ lưu vết dữ liệu nguồn).",
+      "taxonomy": [
+        {
+          "canonical_id": "GEN_MALE",
+          "category": "source_gender",
+          "label_vi": "Nam",
+          "label_en": "male",
+          "aliases": [
+            "Nam",
+            "Male"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "GEN_FEMALE",
+          "category": "source_gender",
+          "label_vi": "Nữ",
+          "label_en": "female",
+          "aliases": [
+            "Nữ",
+            "Female"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "GEN_OTHER",
+          "category": "source_gender",
+          "label_vi": "Khác",
+          "label_en": "other",
+          "aliases": [
+            "Khác",
+            "Other"
+          ],
+          "related_ids": []
+        }
+      ]
+    },
+    {
+      "key": "conditions.transport",
+      "label_vi": "Phương tiện di chuyển",
+      "label_en": "Personal Transport Condition",
+      "value_type": "string",
+      "allowed_values": null,
+      "value_fields": null,
+      "definition_vi": "Yêu cầu phương tiện di chuyển cá nhân phục vụ công việc (nếu JD nêu rõ).",
+      "taxonomy": []
+    },
+    {
+      "key": "conditions.personal_devices",
+      "label_vi": "Thiết bị cá nhân",
+      "label_en": "Personal Devices Required",
+      "value_type": "string[]",
+      "allowed_values": null,
+      "value_fields": null,
+      "definition_vi": "Thiết bị cá nhân ứng viên cần tự trang bị (thường gặp nhất là laptop cá nhân).",
+      "taxonomy": []
+    },
+    {
+      "key": "conditions.travel",
+      "label_vi": "Yêu cầu đi công tác",
+      "label_en": "Business Travel Condition",
+      "value_type": "object",
+      "allowed_values": null,
+      "value_fields": {
+        "required": "boolean hoặc null",
+        "scope_raw": "string hoặc null",
+        "frequency_raw": "string hoặc null"
+      },
+      "definition_vi": "Điều kiện sẵn sàng đi công tác trong nước/quốc tế, phạm vi dự án và tần suất nếu JD nêu rõ.",
+      "taxonomy": []
+    },
+    {
+      "key": "conditions.work_authorization",
+      "label_vi": "Điều kiện pháp lý / visa / quốc tịch",
+      "label_en": "Work Authorization & Visa Condition",
+      "value_type": "object",
+      "allowed_values": null,
+      "value_fields": {
+        "work_permit_required": "boolean hoặc null",
+        "visa_sponsorship": "boolean hoặc null",
+        "nationality_raw": "string hoặc null",
+        "notes_raw": "string hoặc null"
+      },
+      "definition_vi": "Điều kiện về quyền làm việc hợp pháp tại quốc gia tuyển dụng, chính sách bảo lãnh visa/giấy phép lao động hoặc điều kiện quốc tịch/cư trú nêu trong nguồn.",
+      "taxonomy": []
+    }
+  ]
+}

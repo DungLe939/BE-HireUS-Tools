@@ -1,0 +1,298 @@
+{
+  "group_number": 9,
+  "group_key": "work_condition",
+  "title_vi": "Điều kiện làm việc",
+  "title_en": "Work Conditions",
+  "purpose_vi": "Chuẩn hóa 5 điều kiện vận hành công việc: lịch toàn thời gian/bán thời gian, hình thức onsite/remote/hybrid, thời gian cam kết thực tập/chương trình, lịch giờ làm việc cụ thể và ngày có thể bắt đầu.",
+  "scoring_role": "requirement",
+  "features": [
+    {
+      "key": "work.employment_type",
+      "label_vi": "Lịch toàn thời gian/bán thời gian",
+      "label_en": "Employment Type",
+      "value_type": "enum[]",
+      "allowed_values": [
+        "full_time",
+        "part_time",
+        "other"
+      ],
+      "value_fields": null,
+      "definition_vi": "Chế độ thời lượng làm việc theo toàn thời gian, bán thời gian hoặc khác.",
+      "taxonomy": [
+        {
+          "canonical_id": "EMP_FULL_TIME",
+          "category": "time_mode",
+          "label_vi": "Toàn thời gian (Full-time)",
+          "label_en": "full_time",
+          "aliases": [
+            "full time",
+            "fulltime",
+            "full-time",
+            "toàn thời gian"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "EMP_PART_TIME",
+          "category": "time_mode",
+          "label_vi": "Bán thời gian (Part-time)",
+          "label_en": "part_time",
+          "aliases": [
+            "part time",
+            "parttime",
+            "part-time",
+            "bán thời gian"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "EMP_OTHER",
+          "category": "time_mode",
+          "label_vi": "Chế độ khác",
+          "label_en": "other",
+          "aliases": [
+            "linh hoạt buổi",
+            "theo ca",
+            "theo dự án"
+          ],
+          "related_ids": []
+        }
+      ]
+    },
+    {
+      "key": "work.arrangement",
+      "label_vi": "Cách thức làm việc tại chỗ/từ xa",
+      "label_en": "Work Arrangement",
+      "value_type": "enum[]",
+      "allowed_values": [
+        "onsite",
+        "remote",
+        "hybrid",
+        "other"
+      ],
+      "value_fields": null,
+      "definition_vi": "Hình thức làm việc trực tiếp tại văn phòng/khách hàng, làm việc từ xa hoặc kết hợp linh hoạt.",
+      "taxonomy": [
+        {
+          "canonical_id": "ARR_ONSITE",
+          "category": "workplace_mode",
+          "label_vi": "Làm việc tại chỗ / Văn phòng (Onsite)",
+          "label_en": "onsite",
+          "aliases": [
+            "onsite",
+            "tại văn phòng",
+            "làm việc trực tiếp"
+          ],
+          "related_ids": [
+            "ARR_HYBRID"
+          ]
+        },
+        {
+          "canonical_id": "ARR_REMOTE",
+          "category": "workplace_mode",
+          "label_vi": "Làm việc từ xa (Remote)",
+          "label_en": "remote",
+          "aliases": [
+            "remote",
+            "từ xa",
+            "WFH",
+            "work from home"
+          ],
+          "related_ids": [
+            "ARR_HYBRID"
+          ]
+        },
+        {
+          "canonical_id": "ARR_HYBRID",
+          "category": "workplace_mode",
+          "label_vi": "Làm việc kết hợp (Hybrid)",
+          "label_en": "hybrid",
+          "aliases": [
+            "hybrid",
+            "linh hoạt tại văn phòng và từ xa"
+          ],
+          "related_ids": [
+            "ARR_ONSITE",
+            "ARR_REMOTE"
+          ]
+        },
+        {
+          "canonical_id": "ARR_OTHER",
+          "category": "workplace_mode",
+          "label_vi": "Hình thức khác",
+          "label_en": "other",
+          "aliases": [
+            "linh hoạt theo lịch thống nhất"
+          ],
+          "related_ids": []
+        }
+      ]
+    },
+    {
+      "key": "work.commitment",
+      "label_vi": "Thời gian cam kết/thực tập",
+      "label_en": "Work / Internship Commitment Duration",
+      "value_type": "object",
+      "allowed_values": null,
+      "value_fields": {
+        "amount": "number",
+        "unit": "day / week / month / year",
+        "condition_raw": "string hoặc null"
+      },
+      "definition_vi": "Thời gian ứng viên cần cam kết gắn bó tối thiểu cho kỳ thực tập, đào tạo hoặc chương trình trainee.",
+      "taxonomy": []
+    },
+    {
+      "key": "work.schedule",
+      "label_vi": "Lịch/ngày/giờ làm việc",
+      "label_en": "Work Schedule",
+      "value_type": "string",
+      "allowed_values": null,
+      "value_fields": null,
+      "definition_vi": "Lịch làm việc theo ngày trong tuần, khung giờ hành chính hoặc chế độ xoay ca được nguồn nêu rõ.",
+      "taxonomy": []
+    },
+    {
+      "key": "work.start_date",
+      "label_vi": "Thời điểm có thể bắt đầu",
+      "label_en": "Start Date",
+      "value_type": "object",
+      "allowed_values": null,
+      "value_fields": {
+        "date": "YYYY-MM-DD hoặc null",
+        "raw": "string hoặc null",
+        "timezone": "string hoặc null"
+      },
+      "definition_vi": "Ngày dự kiến nhận việc hoặc bắt đầu làm việc nếu được nêu trong JD.",
+      "taxonomy": []
+    },
+    {
+      "key": "work.contract_type",
+      "label_vi": "Loại hình hợp đồng lao động",
+      "label_en": "Contract Type",
+      "value_type": "enum[]",
+      "allowed_values": [
+        "permanent",
+        "fixed_term",
+        "contractor",
+        "freelance",
+        "internship",
+        "outsourced",
+        "other"
+      ],
+      "value_fields": null,
+      "definition_vi": "Loại hình hợp đồng lao động hoặc quan hệ pháp lý tuyển dụng mà nhà tuyển dụng đề cập (hợp đồng chính thức, có thời hạn, contractor, freelance, thực tập, gia công).",
+      "taxonomy": [
+        {
+          "canonical_id": "CONT_PERMANENT",
+          "category": "contract",
+          "label_vi": "Hợp đồng lao động chính thức",
+          "label_en": "permanent",
+          "aliases": [
+            "hợp đồng chính thức",
+            "hợp đồng không xác định thời hạn",
+            "hợp đồng lao động toàn thời gian",
+            "full-time employment contract",
+            "permanent contract",
+            "FTE"
+          ],
+          "related_ids": [
+            "CONT_FIXED_TERM"
+          ]
+        },
+        {
+          "canonical_id": "CONT_FIXED_TERM",
+          "category": "contract",
+          "label_vi": "Hợp đồng có thời hạn",
+          "label_en": "fixed_term",
+          "aliases": [
+            "hợp đồng có thời hạn",
+            "hợp đồng 1 năm",
+            "fixed-term contract",
+            "fixed term"
+          ],
+          "related_ids": [
+            "CONT_PERMANENT"
+          ]
+        },
+        {
+          "canonical_id": "CONT_CONTRACTOR",
+          "category": "contract",
+          "label_vi": "Hợp đồng cộng tác viên / Contractor",
+          "label_en": "contractor",
+          "aliases": [
+            "contractor",
+            "hợp đồng dịch vụ",
+            "cộng tác viên"
+          ],
+          "related_ids": [
+            "CONT_FREELANCE"
+          ]
+        },
+        {
+          "canonical_id": "CONT_FREELANCE",
+          "category": "contract",
+          "label_vi": "Hợp đồng Freelance",
+          "label_en": "freelance",
+          "aliases": [
+            "hợp đồng freelance",
+            "freelance contract"
+          ],
+          "related_ids": [
+            "CONT_CONTRACTOR"
+          ]
+        },
+        {
+          "canonical_id": "CONT_INTERNSHIP",
+          "category": "contract",
+          "label_vi": "Hợp đồng / Thỏa thuận thực tập",
+          "label_en": "internship",
+          "aliases": [
+            "hợp đồng thực tập",
+            "internship agreement",
+            "internship contract"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "CONT_OUTSOURCED",
+          "category": "contract",
+          "label_vi": "Hợp đồng thuê ngoài / Outsourcing",
+          "label_en": "outsourced",
+          "aliases": [
+            "outsourced",
+            "labor outsourcing",
+            "thuê ngoài nhân sự"
+          ],
+          "related_ids": [
+            "CONT_CONTRACTOR"
+          ]
+        },
+        {
+          "canonical_id": "CONT_OTHER",
+          "category": "contract",
+          "label_vi": "Loại hợp đồng khác",
+          "label_en": "other",
+          "aliases": [
+            "hợp đồng khác"
+          ],
+          "related_ids": []
+        }
+      ]
+    },
+    {
+      "key": "work.on_call_shift",
+      "label_vi": "Yêu cầu trực on-call / ca đêm / xoay ca",
+      "label_en": "On-call & Shift Duty",
+      "value_type": "object",
+      "allowed_values": null,
+      "value_fields": {
+        "required": "boolean hoặc null",
+        "shift_type_raw": "string hoặc null",
+        "frequency_raw": "string hoặc null"
+      },
+      "definition_vi": "Yêu cầu trực sự cố 24/7, trực on-call ngoài giờ, hỗ trợ vận hành ca đêm hoặc làm việc theo múi giờ nước ngoài.",
+      "taxonomy": []
+    }
+  ]
+}

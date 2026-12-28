@@ -1,0 +1,296 @@
+{
+  "group_number": 4,
+  "group_key": "language",
+  "title_vi": "Ngoại ngữ",
+  "title_en": "Languages",
+  "purpose_vi": "Phân tách rạch ròi ba khía cạnh ngoại ngữ: tên ngôn ngữ (languages.names), kỹ năng sử dụng kèm mức độ nguyên văn (languages.usage) và chứng chỉ/điểm hoặc cấp độ (languages.certificates). Ngăn việc quy đổi sai giữa kỹ năng đọc hiểu với điểm thi hay giữa các chứng chỉ khác nhau.",
+  "scoring_role": "requirement",
+  "features": [
+    {
+      "key": "languages.names",
+      "label_vi": "Ngôn ngữ",
+      "label_en": "Language Names",
+      "value_type": "enum[]",
+      "allowed_values": [
+        "english",
+        "japanese",
+        "chinese",
+        "korean",
+        "vietnamese",
+        "other"
+      ],
+      "value_fields": null,
+      "definition_vi": "Danh sách các ngôn ngữ được nhắc đến trong phần yêu cầu ngoại ngữ của tin tuyển dụng.",
+      "taxonomy": [
+        {
+          "canonical_id": "LANG_EN",
+          "category": "foreign_language",
+          "label_vi": "Tiếng Anh",
+          "label_en": "english",
+          "aliases": [
+            "Tiếng Anh",
+            "English",
+            "Anh văn",
+            "TA"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "LANG_JA",
+          "category": "foreign_language",
+          "label_vi": "Tiếng Nhật",
+          "label_en": "japanese",
+          "aliases": [
+            "Tiếng Nhật",
+            "Japanese",
+            "Nhật ngữ",
+            "JLPT"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "LANG_ZH",
+          "category": "foreign_language",
+          "label_vi": "Tiếng Trung",
+          "label_en": "chinese",
+          "aliases": [
+            "Tiếng Trung",
+            "Tiếng Hoa",
+            "Chinese",
+            "Mandarin",
+            "HSK"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "LANG_KO",
+          "category": "foreign_language",
+          "label_vi": "Tiếng Hàn",
+          "label_en": "korean",
+          "aliases": [
+            "Tiếng Hàn",
+            "Korean",
+            "TOPIK"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "LANG_VI",
+          "category": "native_or_business_language",
+          "label_vi": "Tiếng Việt",
+          "label_en": "vietnamese",
+          "aliases": [
+            "Tiếng Việt",
+            "Vietnamese"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "LANG_OTHER",
+          "category": "foreign_language",
+          "label_vi": "Ngoại ngữ khác",
+          "label_en": "other",
+          "aliases": [
+            "Tiếng Đức",
+            "Tiếng Pháp",
+            "Tiếng Khác"
+          ],
+          "related_ids": []
+        }
+      ]
+    },
+    {
+      "key": "languages.usage",
+      "label_vi": "Kỹ năng sử dụng ngoại ngữ",
+      "label_en": "Language Usage Skills",
+      "value_type": "object[]",
+      "allowed_values": null,
+      "value_fields": {
+        "language": "string",
+        "skills": "reading / writing / listening / speaking / communication / other, dạng array",
+        "level_raw": "string hoặc null"
+      },
+      "definition_vi": "Kỹ năng ngôn ngữ thực tế (đọc, viết, nghe, nói, giao tiếp) và mô tả trình độ nguyên văn mà JD yêu cầu.",
+      "taxonomy": []
+    },
+    {
+      "key": "languages.certificates",
+      "label_vi": "Chứng chỉ/điểm ngoại ngữ",
+      "label_en": "Language Certificates & Scores",
+      "value_type": "object[]",
+      "allowed_values": null,
+      "value_fields": {
+        "name": "string",
+        "variant": "string hoặc null",
+        "score": "number hoặc null",
+        "level": "string hoặc null",
+        "equivalence_raw": "string hoặc null"
+      },
+      "definition_vi": "Các chứng chỉ ngoại ngữ chuẩn hóa kèm biến thể, ngưỡng điểm số hoặc bậc năng lực và cụm tương đương theo nguồn.",
+      "taxonomy": [
+        {
+          "canonical_id": "LCERT_IELTS",
+          "category": "english_cert",
+          "label_vi": "IELTS",
+          "label_en": "IELTS",
+          "aliases": [
+            "IELTS",
+            "IELTS Academic",
+            "IELTS General"
+          ],
+          "related_ids": [
+            "LCERT_TOEIC",
+            "LCERT_TOEFL",
+            "LCERT_CAMBRIDGE"
+          ]
+        },
+        {
+          "canonical_id": "LCERT_TOEIC",
+          "category": "english_cert",
+          "label_vi": "TOEIC",
+          "label_en": "TOEIC",
+          "aliases": [
+            "TOEIC",
+            "TOEIC L&R",
+            "TOEIC 4 skills"
+          ],
+          "related_ids": [
+            "LCERT_IELTS",
+            "LCERT_TOEFL"
+          ]
+        },
+        {
+          "canonical_id": "LCERT_TOEFL",
+          "category": "english_cert",
+          "label_vi": "TOEFL",
+          "label_en": "TOEFL",
+          "aliases": [
+            "TOEFL",
+            "TOEFL iBT",
+            "TOEFL ITP"
+          ],
+          "related_ids": [
+            "LCERT_IELTS",
+            "LCERT_TOEIC"
+          ]
+        },
+        {
+          "canonical_id": "LCERT_CAMBRIDGE",
+          "category": "english_cert",
+          "label_vi": "Chứng chỉ Cambridge",
+          "label_en": "Cambridge English",
+          "aliases": [
+            "Cambridge",
+            "Cambridge C1",
+            "CAE",
+            "FCE",
+            "CPE"
+          ],
+          "related_ids": [
+            "LCERT_IELTS",
+            "LCERT_CEFR_VSTEP"
+          ]
+        },
+        {
+          "canonical_id": "LCERT_CEFR_VSTEP",
+          "category": "english_cert",
+          "label_vi": "Khung năng lực CEFR / VSTEP",
+          "label_en": "CEFR / VSTEP",
+          "aliases": [
+            "CEFR",
+            "VSTEP",
+            "Bậc 3",
+            "B1",
+            "B2",
+            "C1",
+            "C2"
+          ],
+          "related_ids": [
+            "LCERT_CAMBRIDGE"
+          ]
+        },
+        {
+          "canonical_id": "LCERT_VN_OLD_ABC",
+          "category": "vn_legacy_cert",
+          "label_vi": "Chứng chỉ Ngoại ngữ Quốc gia (Trình độ A/B/C cũ)",
+          "label_en": "Vietnam Legacy A/B/C Language Certificate",
+          "aliases": [
+            "trình độ A",
+            "trình độ B",
+            "trình độ C",
+            "chứng chỉ B",
+            "bằng A",
+            "bằng B",
+            "bằng C",
+            "Trình độ tương đương bằng B"
+          ],
+          "related_ids": [
+            "LCERT_CEFR_VSTEP"
+          ]
+        },
+        {
+          "canonical_id": "LCERT_JLPT",
+          "category": "japanese_cert",
+          "label_vi": "JLPT (Tiếng Nhật)",
+          "label_en": "JLPT",
+          "aliases": [
+            "JLPT",
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "LCERT_TOPIK",
+          "category": "korean_cert",
+          "label_vi": "TOPIK (Tiếng Hàn)",
+          "label_en": "TOPIK",
+          "aliases": [
+            "TOPIK",
+            "TOPIK Level 1",
+            "TOPIK Level 2",
+            "TOPIK Level 3",
+            "TOPIK Level 4",
+            "TOPIK Level 5",
+            "TOPIK Level 6"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "LCERT_HSK",
+          "category": "chinese_cert",
+          "label_vi": "HSK (Tiếng Trung)",
+          "label_en": "HSK",
+          "aliases": [
+            "HSK",
+            "HSK 4",
+            "HSK 5",
+            "HSK 6"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "LCERT_PTE_APTIS",
+          "category": "english_cert",
+          "label_vi": "PTE Academic / Aptis / VEPT",
+          "label_en": "PTE Academic / Aptis ESOL / VEPT",
+          "aliases": [
+            "PTE Academic",
+            "PTE",
+            "Aptis",
+            "Aptis ESOL",
+            "VEPT"
+          ],
+          "related_ids": [
+            "LCERT_IELTS",
+            "LCERT_TOEIC",
+            "LANG_EN"
+          ]
+        }
+      ]
+    }
+  ]
+}

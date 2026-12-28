@@ -5,7 +5,10 @@ import {
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import type { AuthenticatedUser } from '../auth/auth.types';
+import {
+  type AuthenticatedUser,
+  requireVerifiedAccessToken,
+} from '../auth/auth.types';
 import type { UpdateProfileDto } from './profile.dto';
 import {
   PROFILE_REPOSITORY,
@@ -27,12 +30,13 @@ export class ProfileService {
     private readonly profileRepository: ProfileRepository,
   ) {}
 
-  // Profile chưa có hàng vẫn trả projection rỗng cùng email Auth nếu token có email.
+  // Profile chưa có hàng vẫn trả projection rỗng cùng email Auth nếu token có email; chặn request thiếu JWT accessToken.
   async getCurrentProfile(user: AuthenticatedUser): Promise<ProfileResponse> {
+    const accessToken = requireVerifiedAccessToken(user);
     try {
       const stored = await this.profileRepository.findOwnedProfile(
         user.id,
-        user.accessToken,
+        accessToken,
       );
       return this.toResponse(stored, user.email);
     } catch {
@@ -61,11 +65,12 @@ export class ProfileService {
       });
     }
 
+    const accessToken = requireVerifiedAccessToken(user);
     let stored: StoredProfile | null;
     try {
       stored = await this.profileRepository.updateOwnedProfile(
         user.id,
-        user.accessToken,
+        accessToken,
         changes,
       );
     } catch {

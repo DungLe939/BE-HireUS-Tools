@@ -1,0 +1,543 @@
+{
+  "group_number": 7,
+  "group_key": "professional_certificate",
+  "title_vi": "Chứng chỉ chuyên môn",
+  "title_en": "Professional Certifications",
+  "purpose_vi": "Chuẩn hóa việc bóc tách chứng chỉ nghề nghiệp và chuyên môn (IT & liên quan). Phân biệt rạch ròi 3 thuộc tính con bên trong object chứng chỉ (name, level_raw, validity_raw) với 2 thuộc tính thuộc lớp điều kiện bên ngoài (importance và source.quote).",
+  "scoring_role": "requirement",
+  "features": [
+    {
+      "key": "certifications.professional",
+      "label_vi": "Chứng chỉ chuyên môn",
+      "label_en": "Professional Certifications",
+      "value_type": "object[]",
+      "allowed_values": null,
+      "value_fields": {
+        "name": "string",
+        "level_raw": "string hoặc null",
+        "validity_raw": "string hoặc null"
+      },
+      "definition_vi": "Danh sách chứng chỉ chuyên môn ngành CNTT (QA, Cloud, Network, Security, BA/PM) hoặc chứng chỉ nghề nghiệp khác được JD nêu.",
+      "taxonomy": [
+        {
+          "canonical_id": "PCERT_ISTQB",
+          "category": "qa_testing",
+          "label_vi": "ISTQB",
+          "label_en": "ISTQB",
+          "aliases": [
+            "ISTQB",
+            "ISTQB Foundation",
+            "ISTQB Advanced"
+          ],
+          "related_ids": [
+            "PCERT_CSTE",
+            "DOMK_QA_AUTOMATION"
+          ]
+        },
+        {
+          "canonical_id": "PCERT_CSTE",
+          "category": "qa_testing",
+          "label_vi": "CSTE",
+          "label_en": "CSTE",
+          "aliases": [
+            "CSTE"
+          ],
+          "related_ids": [
+            "PCERT_ISTQB"
+          ]
+        },
+        {
+          "canonical_id": "PCERT_CCBA",
+          "category": "ba_pm",
+          "label_vi": "CCBA / ECBA (IIBA)",
+          "label_en": "CCBA / ECBA",
+          "aliases": [
+            "CCBA",
+            "ECBA"
+          ],
+          "related_ids": [
+            "PCERT_CBAP",
+            "SPEC_PRODUCT_BA_PM"
+          ]
+        },
+        {
+          "canonical_id": "PCERT_CBAP",
+          "category": "ba_pm",
+          "label_vi": "CBAP / PMI-PBA",
+          "label_en": "CBAP / PMI-PBA",
+          "aliases": [
+            "CBAP",
+            "PBA",
+            "PMI-PBA"
+          ],
+          "related_ids": [
+            "PCERT_CCBA",
+            "PCERT_PMP",
+            "SPEC_PRODUCT_BA_PM"
+          ]
+        },
+        {
+          "canonical_id": "PCERT_PMP",
+          "category": "ba_pm",
+          "label_vi": "PMP / Scrum Certification (PSM/CSM)",
+          "label_en": "PMP / PSM / CSM",
+          "aliases": [
+            "PMP",
+            "PSM",
+            "CSM",
+            "CSPO",
+            "PMI-ACP",
+            "SAFe",
+            "Scrum Master",
+            "PRINCE2",
+            "CAPM",
+            "ACP",
+            "PMI-PgMP",
+            "CSP"
+          ],
+          "related_ids": [
+            "PCERT_CBAP",
+            "SPEC_PRODUCT_BA_PM"
+          ]
+        },
+        {
+          "canonical_id": "PCERT_CCNA",
+          "category": "networking",
+          "label_vi": "CCNA (Cisco)",
+          "label_en": "CCNA",
+          "aliases": [
+            "CCNA"
+          ],
+          "related_ids": [
+            "PCERT_CCNP",
+            "SPEC_NETWORK"
+          ]
+        },
+        {
+          "canonical_id": "PCERT_CCNP",
+          "category": "networking",
+          "label_vi": "CCNP / JNCIP",
+          "label_en": "CCNP / JNCIP",
+          "aliases": [
+            "CCNP",
+            "JNCIP"
+          ],
+          "related_ids": [
+            "PCERT_CCNA",
+            "PCERT_CCIE",
+            "SPEC_NETWORK"
+          ]
+        },
+        {
+          "canonical_id": "PCERT_CCIE",
+          "category": "networking",
+          "label_vi": "CCIE",
+          "label_en": "CCIE",
+          "aliases": [
+            "CCIE",
+            "Cisco Certified Internetwork Expert"
+          ],
+          "related_ids": [
+            "PCERT_CCNP",
+            "SPEC_NETWORK"
+          ]
+        },
+        {
+          "canonical_id": "PCERT_FORTINET",
+          "category": "networking",
+          "label_vi": "Fortinet NSE",
+          "label_en": "Fortinet Certification",
+          "aliases": [
+            "Fortinet",
+            "FortiGate",
+            "Fortinet NSE"
+          ],
+          "related_ids": [
+            "PCERT_CCNA",
+            "SPEC_NETWORK",
+            "SPEC_SECURITY"
+          ]
+        },
+        {
+          "canonical_id": "PCERT_OSCP",
+          "category": "cybersecurity",
+          "label_vi": "OSCP / OSWE (Offensive Security)",
+          "label_en": "OSCP / OSWE",
+          "aliases": [
+            "OSCP",
+            "OSWE"
+          ],
+          "related_ids": [
+            "PCERT_CEH",
+            "PCERT_GIAC",
+            "SPEC_SECURITY",
+            "DOMK_PENTEST_SOC"
+          ]
+        },
+        {
+          "canonical_id": "PCERT_CEH",
+          "category": "cybersecurity",
+          "label_vi": "CEH (Certified Ethical Hacker)",
+          "label_en": "CEH",
+          "aliases": [
+            "CEH",
+            "Certified Ethical Hacker"
+          ],
+          "related_ids": [
+            "PCERT_CHFI",
+            "PCERT_GIAC",
+            "PCERT_OSCP",
+            "PCERT_COMPTIA_SEC",
+            "SPEC_SECURITY"
+          ]
+        },
+        {
+          "canonical_id": "PCERT_CHFI",
+          "category": "cybersecurity",
+          "label_vi": "CHFI (Điều tra số EC-Council)",
+          "label_en": "CHFI",
+          "aliases": [
+            "CHFI",
+            "Computer Hacking Forensic Investigator"
+          ],
+          "related_ids": [
+            "PCERT_CEH",
+            "PCERT_GIAC",
+            "SPEC_SECURITY"
+          ]
+        },
+        {
+          "canonical_id": "PCERT_GIAC",
+          "category": "cybersecurity",
+          "label_vi": "GIAC Security (GCIH / GCFA / GCFE / GPEN)",
+          "label_en": "GIAC",
+          "aliases": [
+            "GIAC",
+            "GCIH",
+            "GCFA",
+            "GCFE",
+            "GREM",
+            "GCTI",
+            "GPEN",
+            "GWAPT"
+          ],
+          "related_ids": [
+            "PCERT_CHFI",
+            "PCERT_CEH",
+            "PCERT_OSCP",
+            "SPEC_SECURITY"
+          ]
+        },
+        {
+          "canonical_id": "PCERT_COMPTIA_SEC",
+          "category": "cybersecurity",
+          "label_vi": "CompTIA Security+",
+          "label_en": "CompTIA Security+",
+          "aliases": [
+            "CompTIA",
+            "CompTIA Security+"
+          ],
+          "related_ids": [
+            "PCERT_CEH",
+            "PCERT_CISSP",
+            "SPEC_SECURITY"
+          ]
+        },
+        {
+          "canonical_id": "PCERT_CISSP",
+          "category": "cybersecurity",
+          "label_vi": "CISSP / CSSLP",
+          "label_en": "CISSP / CSSLP",
+          "aliases": [
+            "CISSP",
+            "CSSLP"
+          ],
+          "related_ids": [
+            "PCERT_COMPTIA_SEC",
+            "SPEC_SECURITY"
+          ]
+        },
+        {
+          "canonical_id": "PCERT_AWS",
+          "category": "cloud_sysadmin",
+          "label_vi": "AWS Certified",
+          "label_en": "AWS Certified",
+          "aliases": [
+            "AWS Certified",
+            "AWS certifications",
+            "AWS Security",
+            "AWS Solutions Architect",
+            "Solutions Architect",
+            "Security Specialty",
+            "AWS Solutions Architect Professional",
+            "AWS Associate-level certification",
+            "AWS Developer Associate",
+            "Chứng chỉ Data/AI AWS"
+          ],
+          "related_ids": [
+            "PCERT_AZURE",
+            "PCERT_GCP",
+            "SPEC_DEVOPS_CLOUD"
+          ]
+        },
+        {
+          "canonical_id": "PCERT_AZURE",
+          "category": "cloud_sysadmin",
+          "label_vi": "Microsoft Azure Certified",
+          "label_en": "Azure Certified",
+          "aliases": [
+            "Azure Certified",
+            "Azure certifications",
+            "Azure certification",
+            "Microsoft Certified: Azure Administrator Associate",
+            "Azure Administrator",
+            "Azure Solutions Architect Expert",
+            "Microsoft Certified: Azure Solutions Architect Expert",
+            "Azure Data Engineer Associate",
+            "Azure Developer Associate",
+            "Azure AI Fundamentals AI-900",
+            "AZ-900",
+            "AZ-104",
+            "AZ-305",
+            "AZ-400",
+            "SC-300"
+          ],
+          "related_ids": [
+            "PCERT_AWS",
+            "PCERT_GCP",
+            "SPEC_DEVOPS_CLOUD"
+          ]
+        },
+        {
+          "canonical_id": "PCERT_GCP",
+          "category": "cloud_sysadmin",
+          "label_vi": "Google Cloud Certified (GCP)",
+          "label_en": "GCP Certified",
+          "aliases": [
+            "GCP Certified",
+            "Google Cloud Certified",
+            "GCP certifications",
+            "Google Professional Cloud Architect",
+            "Professional Cloud Architect",
+            "Google Professional Data Engineer",
+            "Professional Cloud DevOps Engineer",
+            "Chứng chỉ Data/AI Google"
+          ],
+          "related_ids": [
+            "PCERT_AWS",
+            "PCERT_AZURE",
+            "SPEC_DEVOPS_CLOUD"
+          ]
+        },
+        {
+          "canonical_id": "PCERT_CKA",
+          "category": "cloud_sysadmin",
+          "label_vi": "Kubernetes (CKA / CKAD)",
+          "label_en": "CKA / CKAD",
+          "aliases": [
+            "CKA",
+            "CKAD",
+            "CKS"
+          ],
+          "related_ids": [
+            "TOOL_K8S",
+            "SPEC_DEVOPS_CLOUD"
+          ]
+        },
+        {
+          "canonical_id": "PCERT_LPI",
+          "category": "cloud_sysadmin",
+          "label_vi": "LPIC / LPI (Linux)",
+          "label_en": "LPI",
+          "aliases": [
+            "LPI",
+            "LPIC"
+          ],
+          "related_ids": [
+            "PCERT_MCSA_MCSE",
+            "SPEC_DEVOPS_CLOUD"
+          ]
+        },
+        {
+          "canonical_id": "PCERT_MCSA_MCSE",
+          "category": "cloud_sysadmin",
+          "label_vi": "MCSA / MCSE (Microsoft)",
+          "label_en": "MCSA / MCSE",
+          "aliases": [
+            "MCSA",
+            "MCSE",
+            "MSCA",
+            "Microsoft Certified"
+          ],
+          "related_ids": [
+            "PCERT_LPI",
+            "PCERT_VMWARE",
+            "SPEC_DEVOPS_CLOUD"
+          ]
+        },
+        {
+          "canonical_id": "PCERT_VMWARE",
+          "category": "cloud_sysadmin",
+          "label_vi": "VMware Certification",
+          "label_en": "VMware",
+          "aliases": [
+            "VMware",
+            "VCP",
+            "VMware VCP"
+          ],
+          "related_ids": [
+            "PCERT_MCSA_MCSE",
+            "SPEC_DEVOPS_CLOUD"
+          ]
+        },
+        {
+          "canonical_id": "PCERT_OTHER_NON_IT",
+          "category": "non_it_cert",
+          "label_vi": "Chứng chỉ nghề nghiệp ngoài IT",
+          "label_en": "Other Domain Certifications",
+          "aliases": [
+            "Chứng chỉ Nghiệp vụ đấu thầu",
+            "Chứng chỉ nghiệp vụ sư phạm",
+            "chứng chỉ giảng dạy",
+            "chứng chỉ liên quan đến giảng dạy"
+          ],
+          "related_ids": []
+        },
+        {
+          "canonical_id": "PCERT_ITIL",
+          "category": "itsm_governance",
+          "label_vi": "ITIL (IT Service Management)",
+          "label_en": "ITIL",
+          "aliases": [
+            "ITIL",
+            "ITIL v4",
+            "ITIL Foundation"
+          ],
+          "related_ids": [
+            "SPEC_IT_SUPPORT",
+            "SPEC_PRODUCT_BA_PM"
+          ]
+        },
+        {
+          "canonical_id": "PCERT_SEC_GOV",
+          "category": "cybersecurity",
+          "label_vi": "CISA / CISM / CRISC / CCSP (ISACA & Cloud Security)",
+          "label_en": "CISA / CISM / CRISC / CCSP",
+          "aliases": [
+            "CISA",
+            "CISM",
+            "CRISC",
+            "CCSP",
+            "ISO 27001 Lead Auditor",
+            "ISO 27001 Lead Implementer"
+          ],
+          "related_ids": [
+            "PCERT_CISSP",
+            "SPEC_SECURITY"
+          ]
+        },
+        {
+          "canonical_id": "PCERT_TOGAF",
+          "category": "enterprise_architecture",
+          "label_vi": "TOGAF (Enterprise Architecture)",
+          "label_en": "TOGAF",
+          "aliases": [
+            "TOGAF"
+          ],
+          "related_ids": [
+            "SPEC_SOLUTION_ARCH"
+          ]
+        },
+        {
+          "canonical_id": "PCERT_REDHAT",
+          "category": "cloud_sysadmin",
+          "label_vi": "Red Hat Certified (RHCSA / RHCE)",
+          "label_en": "RHCSA / RHCE",
+          "aliases": [
+            "RHCSA",
+            "RHCE",
+            "Red Hat Certified",
+            "Red Hat OpenShift"
+          ],
+          "related_ids": [
+            "PCERT_LPI",
+            "TOOL_LINUX"
+          ]
+        },
+        {
+          "canonical_id": "PCERT_SALESFORCE",
+          "category": "enterprise_apps",
+          "label_vi": "Salesforce Certified",
+          "label_en": "Salesforce Certified",
+          "aliases": [
+            "Salesforce Certified",
+            "Salesforce Administrator",
+            "Salesforce Developer"
+          ],
+          "related_ids": [
+            "DOMK_ERP_CRM"
+          ]
+        },
+        {
+          "canonical_id": "PCERT_PALO_ALTO",
+          "category": "network_security",
+          "label_vi": "Palo Alto Networks Certified (PCNSE)",
+          "label_en": "Palo Alto Networks Certified (PCNSE)",
+          "aliases": [
+            "PCNSE",
+            "Palo Alto PCNSE",
+            "Palo Alto Networks"
+          ],
+          "related_ids": [
+            "PCERT_FORTINET",
+            "TOOL_NETWORK_APPLIANCE"
+          ]
+        },
+        {
+          "canonical_id": "PCERT_VEEAM",
+          "category": "system_cloud",
+          "label_vi": "Veeam Certified Engineer (VMCE)",
+          "label_en": "Veeam Certified Engineer (VMCE)",
+          "aliases": [
+            "Veeam VMCE",
+            "VMCE"
+          ],
+          "related_ids": [
+            "PCERT_VMWARE",
+            "TOOL_VIRTUALIZATION"
+          ]
+        },
+        {
+          "canonical_id": "PCERT_DATABRICKS",
+          "category": "data_cloud",
+          "label_vi": "Databricks Certified",
+          "label_en": "Databricks Certified",
+          "aliases": [
+            "Databricks Certified Data Engineer",
+            "Databricks Certified"
+          ],
+          "related_ids": [
+            "DB_DATABRICKS",
+            "DOMK_DATA_ENG_ETL"
+          ]
+        },
+        {
+          "canonical_id": "PCERT_ORACLE",
+          "category": "database",
+          "label_vi": "Oracle Certified (OCA / OCP)",
+          "label_en": "Oracle Certified",
+          "aliases": [
+            "Oracle certifications",
+            "Oracle Certified",
+            "OCA",
+            "OCP"
+          ],
+          "related_ids": [
+            "DB_ORACLE",
+            "CLD_OCI"
+          ]
+        }
+      ]
+    }
+  ]
+}

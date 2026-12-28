@@ -1,0 +1,608 @@
+# Bộ từ vựng chuyên ngành CNTT mở rộng cho CTC Beam Search Hotword Boosting của Eliana-ASR-2.0-vi.
+# Tổng hợp từ stack kỹ thuật HireUS VMI + chọn lọc sạch từ bộ 1000 IT Words (đã loại bỏ idioms, từ phần cứng cổ, chữ số và token ngắn 1–2 ký tự).
+# Quy chuẩn bắt buộc: chữ thường, không dấu câu, không chữ số (khớp 100% tokenizer units.model, 0 <unk>).
+
+# Vai trò, kiến trúc hệ thống & tính toán phân tán
+backend
+frontend
+fullstack
+devops
+microservice
+microservices
+monolith
+architecture
+system design
+load balancer
+reverse proxy
+rate limit
+circuit breaker
+exponential backoff
+idempotent
+scalability
+latency
+throughput
+concurrency
+deadlock
+race condition
+thread pool
+event loop
+async await
+client side
+server side
+cloud computing
+hybrid cloud
+distributed system
+fault tolerance
+high availability
+disaster recovery
+virtualization
+virtual memory
+multitasking
+quantum computing
+
+# Cơ sở dữ liệu, lưu trữ & bộ nhớ đệm
+postgresql
+postgres
+mysql
+sqlite
+mongodb
+redis
+elasticsearch
+supabase
+firebase
+prisma
+typeorm
+sequelize
+hibernate
+sql
+nosql
+jsonb
+database
+index
+composite index
+primary key
+foreign key
+on delete cascade
+transaction
+acid
+migration
+data migration
+schema
+query
+query optimization
+join
+group by
+where
+having
+eager loading
+lazy loading
+cache
+caching
+cache aside
+cache miss
+ttl
+object storage
+big data
+hadoop
+data analytics
+data center
+data cleansing
+data mapping
+knowledge base
+
+# API, mạng & giao thức
+rest
+rest api
+restful api
+graphql
+grpc
+endpoint
+endpoints
+openapi
+swagger
+yaml
+json
+xml
+http
+https
+tls
+ssl
+cors
+webhook
+websocket
+server sent events
+polling
+pagination
+cursor pagination
+offset pagination
+request
+response
+payload
+header
+status code
+bff proxy
+client
+server
+protocol
+proxy
+proxy server
+bandwidth
+browser
+buffer
+dns
+dhcp
+domain
+ftp
+smtp
+tcp ip
+ip address
+mac address
+nat
+lan
+wan
+vlan
+vpn
+wifi
+voip
+router
+packet
+ping
+peer to peer
+streaming
+url
+hyperlink
+download
+upload
+qr code
+search engine
+seo
+cms
+
+# Xác thực, bảo mật & an toàn mạng
+authentication
+authorization
+access control
+jwt
+access token
+refresh token
+oauth
+cookie
+http only
+xss
+csrf
+sql injection
+rbac
+bcrypt
+argon
+salt
+hmac
+hash
+hash function
+token
+secret key
+api key
+encryption
+data encryption
+ciphertext
+firewall
+waf
+ddos
+brute force
+phishing
+malware
+ransomware
+spyware
+rootkit
+botnet
+keylogger
+antivirus
+honeypot
+hacker
+vulnerability
+vulnerability assessment
+penetration testing
+zero day
+zero trust
+two factor authentication
+certificate authority
+root certificate
+pki
+ssh
+ipsec
+ldap
+kerberos
+dmz
+siem
+intrusion detection
+incident response
+threat intelligence
+network segmentation
+packet filtering
+patch management
+endpoint security
+data breach
+identity management
+social engineering
+captcha
+red team
+
+# Ngôn ngữ, lập trình & nền tảng cốt lõi
+typescript
+javascript
+python
+java
+golang
+csharp
+ruby
+rust
+nodejs
+nestjs
+nextjs
+react
+angular
+vuejs
+express
+fastapi
+uvicorn
+django
+flask
+spring boot
+tailwind
+css
+css modules
+html
+bootstrap
+ajax
+dto
+dependency injection
+validation pipe
+whitelist
+app router
+server components
+media recorder
+audio context
+session storage
+local storage
+responsive
+wcag
+algorithm
+argument
+array
+binary
+boolean
+camel case
+class
+compilation
+compiler
+constant
+constructor
+cursor
+daemon
+encapsulation
+event
+expression
+for loop
+while loop
+framework
+hardcode
+inheritance
+input
+output
+integer
+interface
+iteration
+library
+linux
+unix
+loop
+memory
+method
+namespace
+nested
+object oriented programming
+oop
+open source
+operating system
+operator
+parameter
+polymorphism
+quicksort
+queue
+recursion
+scope
+scripting language
+software
+software development
+source code
+statement
+string
+syntax
+variable
+version control
+hardware
+cpu
+gpu
+ram
+gui
+pixel
+plugin
+mime
+pdf
+username
+chatbot
+internet of things
+iot
+
+# Mẫu thiết kế, kiểm thử & QA
+solid
+single responsibility principle
+open closed principle
+builder pattern
+factory pattern
+singleton
+strategy pattern
+repository pattern
+observer pattern
+unit test
+integration test
+end to end
+jest
+pytest
+supertest
+cypress
+playwright
+mock
+coverage
+lint
+typecheck
+quality assurance
+acceptance testing
+accessibility testing
+automated testing
+black box testing
+white box testing
+boundary testing
+compatibility testing
+cross browser testing
+end to end testing
+equivalence partitioning
+exploratory testing
+failover testing
+functional testing
+non functional testing
+integration testing
+load testing
+performance testing
+regression testing
+reliability testing
+sanity testing
+scalability testing
+security testing
+smoke testing
+static testing
+stress testing
+system testing
+usability testing
+user acceptance testing
+uat
+validation testing
+defect
+release candidate
+sdlc
+test case
+test coverage
+test data
+test driven development
+tdd
+test environment
+test harness
+test plan
+test scenario
+test strategy
+test suite
+
+# DevOps, SRE, Cloud & Git
+docker
+docker compose
+multi stage build
+container
+containerization
+kubernetes
+orchestration
+helm
+terraform
+ansible
+nginx
+git
+github
+github actions
+gitlab
+pull request
+code review
+branch
+merge
+rebase
+pipeline
+ci cd
+continuous integration
+continuous deployment
+continuous monitoring
+deploy
+deployment
+blue green deployment
+canary deployment
+zero downtime deployment
+production
+staging
+health check
+logging
+monitoring
+prometheus
+grafana
+aws
+gcp
+azure
+vercel
+cloudflare
+artifact
+automation
+bdd
+configuration management
+dashboard
+elasticity
+feature flag
+infrastructure as code
+iac
+jenkins
+provisioning
+release management
+resilience
+serverless
+sla
+sre
+traceability
+backup
+hosting
+agile
+scrum
+sprint
+kanban
+waterfall
+
+# AI, Machine Learning, NLP & xử lý dữ liệu
+gemini
+openai
+claude
+llm
+rag
+ocr
+asr
+tts
+stt
+whisper
+eliana
+qwen
+transformer
+embedding
+word embeddings
+vector
+vector database
+cosine
+cosine similarity
+semantic
+semantics
+prompt
+fine tune
+fine tuning
+lora
+checkpoint
+tokenizer
+inference
+batch size
+epoch
+message queue
+rabbitmq
+kafka
+machine learning
+deep learning
+neural network
+convolutional neural network
+reinforcement learning
+ensemble learning
+active learning
+supervised learning
+unsupervised learning
+nlp
+pytorch
+tensorflow
+scikit learn
+accuracy
+precision
+recall
+confusion matrix
+cross validation
+overfitting
+underfitting
+regularization
+normalization
+batch normalization
+dropout
+early stopping
+gradient descent
+learning rate
+loss function
+objective function
+hyperparameter
+feature engineering
+feature selection
+dimensionality reduction
+data augmentation
+data preprocessing
+imbalanced dataset
+anomaly detection
+attention mechanism
+autoencoder
+autoencoders
+bagging
+boosting
+classification
+clustering
+decision tree
+random forest
+linear regression
+regression
+knn
+svm
+mae
+mse
+rmse
+bias
+
+# UX, Product & Business Analysis
+accessibility
+affordance
+screen reader
+design system
+design thinking
+wireframe
+prototype
+prototyping
+user flow
+user journey
+user persona
+user research
+user stories
+usability
+persona
+modal
+microcopy
+microinteractions
+onboarding
+card sorting
+cognitive load
+grid system
+heuristic evaluation
+information architecture
+interaction design
+feedback
+business analysis
+business requirements
+brd
+functional requirements
+non functional requirements
+entity relationship diagram
+erd
+data analysis
+feasibility study
+gap analysis
+impact analysis
+requirements gathering
+risk analysis
+root cause analysis
+scope creep
+stakeholder
+minimum viable product
+mvp
+product market fit
+use case
+workflow

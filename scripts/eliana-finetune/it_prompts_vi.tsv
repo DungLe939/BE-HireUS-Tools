@@ -1,0 +1,61 @@
+id	category	text
+it_001	intro	em chào anh chị em là sinh viên năm ba ngành công nghệ thông tin đang ứng tuyển vị trí thực tập sinh backend
+it_002	intro	em có kinh nghiệm làm dự án fullstack bằng typescript nextjs và nestjs kết nối cơ sở dữ liệu postgresql
+it_003	intro	mục tiêu của em hôm nay là rèn luyện kỹ năng phỏng vấn chuyên môn backend developer và cải thiện cách trình bày mạch lạc
+it_004	intro	trong học kỳ vừa rồi em phụ trách xây dựng api cho nền tảng luyện phỏng vấn giọng nói và triển khai bằng docker
+it_005	intro	em quen làm việc với quy trình git pull request code review và chạy kiểm thử tự động trên github actions
+it_006	db	trong dự án gần nhất em dùng postgresql làm cơ sở dữ liệu chính và redis để cache dữ liệu truy cập thường xuyên
+it_007	db	em tạo composite index cho cột email và status để tăng tốc độ truy vấn sql trên bảng có hàng triệu bản ghi
+it_008	db	em dùng database transaction để đảm bảo tính acid khi xử lý thanh toán hoặc trừ số dư trong hệ thống ngân hàng
+it_009	db	sự khác biệt giữa where và having trong sql là where lọc trước khi gom nhóm còn having lọc sau group by
+it_010	db	các hàm tổng hợp phổ biến trong sql gồm count sum avg min và max dùng kết hợp với group by
+it_011	db	để tránh lỗi n plus one query khi dùng orm như prisma hoặc typeorm em sử dụng eager loading hoặc join trực tiếp
+it_012	db	em sử dụng migration sql trên supabase để quản lý thay đổi schema giữa môi trường local staging và production
+it_013	db	khi thiết kế khóa ngoại foreign key em đặt on delete cascade có kiểm soát để tránh mất dữ liệu lịch sử ngoài ý muốn
+it_014	db	redis hỗ trợ các cấu trúc dữ liệu như string hash list set và sorted set rất phù hợp cho caching và rate limit
+it_015	db	với dữ liệu không có cấu trúc cố định hoặc log sự kiện em cân nhắc dùng mongodb hoặc cột jsonb trong postgresql
+it_016	api	rest api và graphql khác nhau ở cách client lấy dữ liệu từ server
+it_017	api	với rest mỗi endpoint trả về cấu trúc cố định nên đôi khi client nhận thừa hoặc thiếu dữ liệu
+it_018	api	với graphql client tự khai báo các trường cần lấy trong một query duy nhất nhưng server phải giới hạn độ sâu của query
+it_019	api	em thiết kế hợp đồng openapi yaml để đội frontend và backend thống nhất request body response và mã lỗi http
+it_020	api	em dùng mã trạng thái http hai trăm cho thành công bốn trăm lẻ một cho chưa xác thực và bốn trăm hai hai cho lỗi dữ liệu
+it_021	api	khi làm tính năng chat hoặc thông báo thời gian thực em dùng websocket hoặc server sent events thay vì polling liên tục
+it_022	api	em cài đặt cơ chế phân trang cursor pagination cho danh sách lớn để truy vấn ổn định hơn offset pagination
+it_023	api	để bảo vệ api công khai em áp dụng rate limit theo địa chỉ ip và user id bằng redis
+it_024	api	em cấu hình cors chặt chẽ chỉ cho phép domain frontend hợp lệ gọi vào backend và dùng bff proxy trên nextjs
+it_025	api	khi tích hợp webhook thanh toán em luôn xác minh chữ ký hmac và đảm bảo xử lý idempotent để không trừ tiền hai lần
+it_026	auth	em dùng jwt access token thời hạn ngắn kết hợp refresh token lưu trong http only cookie để chống tấn công xss
+it_027	auth	với đăng nhập google hoặc github em triển khai luồng oauth hai chấm không thông qua supabase auth
+it_028	auth	em phân tách rõ authentication là xác thực danh tính còn authorization là kiểm tra quyền truy cập tài nguyên theo vai trò rbac
+it_029	auth	mật khẩu người dùng luôn được băm bằng bcrypt hoặc argon hai kèm salt trước khi lưu xuống database
+it_030	auth	em áp dụng validation pipe và whitelist trong nestjs để chặn người dùng gửi thêm trường lạ vào dto
+it_031	oop	nguyên lý trách nhiệm đơn duy nhất single responsibility principle yêu cầu mỗi class chỉ nên có một lý do để thay đổi
+it_032	oop	dependency injection trong nestjs giúp tách biệt interface với implementation để dễ thay thế provider và viết unit test
+it_033	oop	builder pattern giúp khởi tạo đối tượng phức tạp theo từng bước rõ ràng bằng các phương thức setter rồi gọi hàm build
+it_034	oop	strategy pattern rất hữu ích khi hệ thống cần chuyển đổi linh hoạt giữa nhiều nhà cung cấp stt như whisper và eliana
+it_035	oop	em áp dụng repository pattern để chuyển đổi dễ dàng giữa bộ nhớ tạm in memory khi test và supabase postgres khi chạy thật
+it_036	testing	hệ thống xử lý khoảng mười nghìn request mỗi phút với độ trễ trung bình dưới hai trăm mili giây
+it_037	testing	pipeline ci cd chạy tự động trên github actions gồm các bước lint typecheck build và chạy unit test bằng jest
+it_038	testing	em viết unit test và end to end test bằng jest và supertest với độ phủ code coverage đạt khoảng tám mươi phần trăm
+it_039	testing	khi kiểm thử dịch vụ gọi api bên ngoài em mock tầng http client để test chạy nhanh ổn định và không tốn quota thật
+it_040	testing	em luôn kiểm tra các trường hợp biên như input rỗng timeout năm trăm lẻ bốn và gọi đồng thời race condition
+it_041	devops	em đóng gói ứng dụng bằng docker multi stage build để giảm dung lượng image và chạy đồng bộ qua docker compose
+it_042	devops	em cấu hình nginx làm reverse proxy bật https tls và nén gzip cho các tệp tĩnh của frontend
+it_043	devops	khi hệ thống tăng tải em cân nhắc triển khai nhiều instance sau load balancer và quản lý container trên kubernetes
+it_044	devops	em tách biệt biến môi trường bằng tệp env và không bao giờ commit api key hay secret key lên git
+it_045	devops	em bổ sung endpoint health check và ghi log có cấu trúc kèm thời gian phản hồi để dễ giám sát trên production
+it_046	frontend	trên frontend em sử dụng nextjs app router kết hợp react server components và css modules để tối ưu hiệu năng tải trang
+it_047	frontend	em quản lý trạng thái ghi âm bằng media recorder và audio context để hiển thị sóng âm thời gian thực trên trình duyệt
+it_048	frontend	em dùng typescript chế độ strict và eslint để phát hiện lỗi kiểu dữ liệu ngay từ lúc phát triển trước khi build
+it_049	frontend	để tối ưu trải nghiệm người dùng em xử lý đầy đủ trạng thái loading empty error và giữ bản nháp trong session storage
+it_050	frontend	em kiểm tra độ tương phản màu sắc chuẩn wcag và đảm bảo giao diện responsive hoạt động mượt trên màn hình di động
+it_051	ai	trong dự án này em gọi api của gemini để sinh câu hỏi phỏng vấn bám sát cv và chấm điểm câu trả lời theo rubric
+it_052	ai	em dùng thư viện fastapi và uvicorn bằng python để bọc mô hình nhận diện giọng nói whisper và eliana thành microservice nội bộ
+it_053	ai	để tìm kiếm ngữ nghĩa câu hỏi phù hợp em trích xuất embedding vector và tính độ tương đồng cosine similarity
+it_054	ai	vì mô hình llm có thể phản hồi chậm hoặc lỗi năm trăm lẻ ba em luôn thiết kế cơ chế timeout retry và fallback an toàn
+it_055	ai	sau khi buổi phỏng vấn kết thúc hệ thống chạy hậu xử lý bằng qwen asr để tạo bản chép chính xác nhất trước khi chấm điểm
+it_056	sys	khi có nhiều tác vụ nặng như xử lý audio hoặc gửi email em đẩy công việc vào hàng đợi message queue bằng rabbitmq hoặc kafka
+it_057	sys	để tránh deadlock khi nhiều luồng cùng cập nhật một tài nguyên em thống nhất thứ tự khóa và giữ transaction ngắn nhất có thể
+it_058	sys	chiến lược caching phổ biến em hay dùng là cache aside đọc từ redis trước nếu cache miss mới truy vấn database rồi ghi lại
+it_059	sys	em sử dụng cơ chế circuit breaker và exponential backoff khi gọi dịch vụ bên thứ ba bị quá tải
+it_060	sys	em đo lường độ trễ theo phân vị p chín năm và p chín chín thay vì chỉ nhìn trung bình để phát hiện sớm các yêu cầu bị nghẽn cổ chai

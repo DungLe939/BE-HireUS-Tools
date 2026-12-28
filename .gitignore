@@ -4,14 +4,14 @@ coverage/
 npm-debug.log*
 *.tsbuildinfo
 
-# Bỏ qua cấu hình môi trường local (bao gồm database/.env chứa secret key), chỉ giữ file mẫu không chứa key thật.
+# Bỏ qua cấu hình môi trường local (bao gồm database/.env chứa secret key), chỉ giữ file mẫu.
 .env
 .env.*
 database/.env
 database/.env.*
 !.env.example
 
-# Bộ nhớ đệm biên dịch Python (phát sinh từ bộ kiểm tra/service Python).
+# Bộ nhớ đệm biên dịch Python (phát sinh từ bộ kiểm tra/service VMI Python).
 __pycache__/
 *.py[cod]
 

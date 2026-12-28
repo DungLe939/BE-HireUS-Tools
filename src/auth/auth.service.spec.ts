@@ -52,6 +52,7 @@ describe('AuthService', () => {
       id: 'user-123',
       email: 'candidate@example.test',
       accessToken: 'signed-test-token',
+      authSource: 'supabase_jwt',
     });
   });
 

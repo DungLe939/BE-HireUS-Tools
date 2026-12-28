@@ -59,6 +59,7 @@ export class AuthService {
       id: claims.sub,
       email: typeof claims.email === 'string' ? claims.email : null,
       accessToken,
+      authSource: 'supabase_jwt',
     };
   }
 

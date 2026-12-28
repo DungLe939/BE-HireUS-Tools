@@ -1,0 +1,100 @@
+{
+  "kb_version": "0.3.0-draft",
+  "schema_version": "1.0",
+  "date": "2026-12-13",
+  "total_groups": 10,
+  "total_features": 52,
+  "compact_prompt_file": "rendered/PROMPT_KB_COMPACT.md",
+  "groups": [
+    {
+      "group_id": "01-job-context",
+      "group_number": 1,
+      "group_key": "job_context",
+      "title_vi": "Thông tin công việc",
+      "feature_count": 10,
+      "scoring_role": "job_context_only",
+      "file": "groups/01-job-context.json"
+    },
+    {
+      "group_id": "02-education",
+      "group_number": 2,
+      "group_key": "education",
+      "title_vi": "Học vấn",
+      "feature_count": 8,
+      "scoring_role": "requirement",
+      "file": "groups/02-education.json"
+    },
+    {
+      "group_id": "03-experience",
+      "group_number": 3,
+      "group_key": "experience",
+      "title_vi": "Kinh nghiệm",
+      "feature_count": 4,
+      "scoring_role": "requirement",
+      "file": "groups/03-experience.json"
+    },
+    {
+      "group_id": "04-language",
+      "group_number": 4,
+      "group_key": "language",
+      "title_vi": "Ngoại ngữ",
+      "feature_count": 3,
+      "scoring_role": "requirement",
+      "file": "groups/04-language.json"
+    },
+    {
+      "group_id": "05-technical",
+      "group_number": 5,
+      "group_key": "technical",
+      "title_vi": "Kỹ thuật",
+      "feature_count": 8,
+      "scoring_role": "requirement",
+      "file": "groups/05-technical.json"
+    },
+    {
+      "group_id": "06-evidence",
+      "group_number": 6,
+      "group_key": "evidence",
+      "title_vi": "Minh chứng",
+      "feature_count": 3,
+      "scoring_role": "requirement",
+      "file": "groups/06-evidence.json"
+    },
+    {
+      "group_id": "07-professional-certificates",
+      "group_number": 7,
+      "group_key": "professional_certificate",
+      "title_vi": "Chứng chỉ chuyên môn",
+      "feature_count": 1,
+      "scoring_role": "requirement",
+      "file": "groups/07-professional-certificates.json"
+    },
+    {
+      "group_id": "08-soft-skills",
+      "group_number": 8,
+      "group_key": "soft_skill",
+      "title_vi": "Kỹ năng mềm",
+      "feature_count": 2,
+      "scoring_role": "requirement",
+      "file": "groups/08-soft-skills.json"
+    },
+    {
+      "group_id": "09-work-conditions",
+      "group_number": 9,
+      "group_key": "work_condition",
+      "title_vi": "Điều kiện làm việc",
+      "feature_count": 7,
+      "scoring_role": "requirement",
+      "file": "groups/09-work-conditions.json"
+    },
+    {
+      "group_id": "10-source-conditions",
+      "group_number": 10,
+      "group_key": "source_condition",
+      "title_vi": "Điều kiện nguồn khác",
+      "feature_count": 6,
+      "scoring_role": "source_record_only",
+      "file": "groups/10-source-conditions.json"
+    }
+  ]
+}

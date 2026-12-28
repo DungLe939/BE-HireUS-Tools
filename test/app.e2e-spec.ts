@@ -1,3 +1,5 @@
+import { DatabaseService } from '../src/database/database.service';
+import { IsolatedDatabaseService } from './isolated-database.service';
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
@@ -20,6 +22,9 @@ describe('AppController (e2e)', () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     })
+      // Đăng ký guard tại provider để alternate Jest config vẫn kiểm tra actual pool.
+      .overrideProvider(DatabaseService)
+      .useFactory({ factory: () => new IsolatedDatabaseService() })
       .overrideProvider(SUPABASE_CONFIG)
       .useValue(TEST_SUPABASE_CONFIG)
       .compile();
@@ -38,6 +43,6 @@ describe('AppController (e2e)', () => {
 
   // Đóng app sau từng test để giải phóng listener HTTP.
   afterEach(async () => {
-    await app.close();
+    if (app) await app.close();
   });
 });

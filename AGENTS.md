@@ -5,7 +5,7 @@
 Đọc [PROJECT_SOURCES.md](PROJECT_SOURCES.md) để tìm yêu cầu tại `../documents/`.
 Kiểm tra manifest, code và test trên nhánh đang làm trước khi dựa vào baseline.
 Baseline là NestJS, TypeScript, npm, CommonJS và Jest, với code trong `src/`.
-Khung ban đầu chưa cấu hình PostgreSQL/Prisma, auth hay dịch vụ AI.
+Khung ban đầu chưa tích hợp kết nối Supabase, auth hay dịch vụ AI vào code ứng dụng; nhóm đã chốt dùng **Supabase (PostgreSQL)** trên Cloud kết hợp đồng bộ về **PostgreSQL Local** cho dev/test Backend (không dùng Prisma ORM), xem tài liệu tại `database/`.
 
 ## NestJS, dữ liệu và API
 
@@ -57,7 +57,7 @@ Chỉ đọc skill cần cho đầu việc:
 | --- | --- |
 | Module/tính năng NestJS | [nestjs-feature](.agents/skills/nestjs-feature/SKILL.md) |
 | Thiết kế hoặc review HTTP contract | [rest-api-contract](.agents/skills/rest-api-contract/SKILL.md) |
-| Prisma, schema, query, migration | [prisma-data](.agents/skills/prisma-data/SKILL.md) |
+| Supabase, PostgreSQL Local, schema, migration, RLS | [prisma-data](.agents/skills/prisma-data/SKILL.md) |
 | Review kỹ thuật | [backend-quality](.agents/skills/backend-quality/SKILL.md) |
 
 Sửa nhỏ làm trực tiếp từ yêu cầu đủ rõ. Spec Kit tùy chọn cho tính năng lớn:

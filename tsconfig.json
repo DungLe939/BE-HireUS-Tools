@@ -1,8 +1,10 @@
 {
+  "exclude": ["node_modules", "dist", "tools/job-tracking", "scripts/bench/envs"],
   "compilerOptions": {
     "module": "nodenext",
     "moduleResolution": "nodenext",
     "resolvePackageJsonExports": true,
+    "resolveJsonModule": true,
     "esModuleInterop": true,
     "isolatedModules": true,
     "declaration": true,

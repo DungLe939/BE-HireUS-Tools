@@ -15,6 +15,7 @@ import {
 } from '@nestjs/common';
 import type { AuthenticatedUser } from '../auth/auth.types';
 import { CurrentUser } from '../auth/current-user.decorator';
+import { RequireAccessTokenGuard } from '../auth/require-access-token.guard';
 import { SupabaseAuthGuard } from '../auth/supabase-auth.guard';
 import {
   CreateAchievementDto,
@@ -34,9 +35,9 @@ const UUID_PARAM_PIPE = new ParseUUIDPipe({
     }),
 });
 
-// Controller quản lý ngân hàng thành tựu cá nhân; mọi endpoint bắt buộc xác minh Supabase Bearer token.
+// Controller quản lý ngân hàng thành tựu cá nhân; bắt buộc access token JWT hợp lệ cho Supabase RLS.
 @Controller('api/v1/achievements')
-@UseGuards(SupabaseAuthGuard)
+@UseGuards(SupabaseAuthGuard, RequireAccessTokenGuard)
 export class AchievementController {
   // Giữ controller mỏng ở biên HTTP; kiểm tra chéo và mapping lỗi nằm trong AchievementService.
   constructor(private readonly achievementService: AchievementService) {}

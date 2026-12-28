@@ -5,7 +5,10 @@ import {
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import type { AuthenticatedUser } from '../auth/auth.types';
+import {
+  type AuthenticatedUser,
+  requireVerifiedAccessToken,
+} from '../auth/auth.types';
 import {
   type CreateAchievementDto,
   isValidHttpUrlString,
@@ -33,15 +36,16 @@ export class AchievementService {
     private readonly achievementRepository: AchievementRepository,
   ) {}
 
-  // Liệt kê danh sách thành tựu thuộc tài khoản hiện tại kèm bộ lọc tùy chọn.
+  // Liệt kê các thành tựu thuộc tài khoản hiện tại; bắt buộc JWT accessToken cho Supabase RLS.
   async listOwnedAchievements(
     user: AuthenticatedUser,
     query?: ListAchievementsQueryDto,
   ): Promise<{ items: AchievementRecordResponse[] }> {
+    const accessToken = requireVerifiedAccessToken(user);
     try {
       const items = await this.achievementRepository.listOwnedAchievements(
         user.id,
-        user.accessToken,
+        accessToken,
         query
           ? {
               ...(query.itemType !== undefined ? { itemType: query.itemType } : {}),
@@ -57,16 +61,17 @@ export class AchievementService {
     }
   }
 
-  // Đọc chi tiết một mục thành tựu thuộc quyền sở hữu; thiếu hoặc thuộc user khác trả 404.
+  // Đọc chi tiết thành tựu sở hữu; thiếu JWT trả 401, thiếu bản ghi hoặc thuộc user khác trả 404.
   async getOwnedAchievement(
     user: AuthenticatedUser,
     achievementId: string,
   ): Promise<AchievementRecordResponse> {
+    const accessToken = requireVerifiedAccessToken(user);
     let record: AchievementRecordResponse | null;
     try {
       record = await this.achievementRepository.findOwnedAchievementById(
         user.id,
-        user.accessToken,
+        accessToken,
         achievementId,
       );
     } catch {
@@ -80,17 +85,18 @@ export class AchievementService {
     return record;
   }
 
-  // Tạo mục thành tựu mới; tuyệt đối không tự điền itemType hay sao chép repoDescriptionRaw sang personalContribution.
+  // Tạo mục thành tựu mới; bắt buộc JWT accessToken và không tự điền itemType hay đóng góp cá nhân.
   async createOwnedAchievement(
     user: AuthenticatedUser,
     dto: CreateAchievementDto,
   ): Promise<AchievementRecordResponse> {
+    const accessToken = requireVerifiedAccessToken(user);
     const input = this.normalizeCreateInput(dto);
 
     try {
       return await this.achievementRepository.createOwnedAchievement(
         user.id,
-        user.accessToken,
+        accessToken,
         input,
       );
     } catch (error) {
@@ -98,12 +104,13 @@ export class AchievementService {
     }
   }
 
-  // Cập nhật từng phần và kiểm tra ràng buộc chéo (date order, GitHub URL) trên trạng thái hợp nhất với bản ghi gốc.
+  // Cập nhật từng phần và kiểm tra ràng buộc chéo; bắt buộc JWT accessToken cho Supabase RLS.
   async updateOwnedAchievement(
     user: AuthenticatedUser,
     achievementId: string,
     dto: UpdateAchievementDto,
   ): Promise<AchievementRecordResponse> {
+    const accessToken = requireVerifiedAccessToken(user);
     const changes = this.normalizeUpdateInput(dto);
     if (Object.keys(changes).length === 0) {
       throw new BadRequestException({
@@ -117,7 +124,7 @@ export class AchievementService {
     try {
       existing = await this.achievementRepository.findOwnedAchievementById(
         user.id,
-        user.accessToken,
+        accessToken,
         achievementId,
       );
     } catch {
@@ -150,7 +157,7 @@ export class AchievementService {
     try {
       updated = await this.achievementRepository.updateOwnedAchievement(
         user.id,
-        user.accessToken,
+        accessToken,
         achievementId,
         changes,
       );
@@ -165,16 +172,17 @@ export class AchievementService {
     return updated;
   }
 
-  // Xóa mục thành tựu khỏi thư viện cá nhân; không làm thay đổi bản sao đã lưu trong các CV.
+  // Xóa mục thành tựu khỏi thư viện cá nhân; bắt buộc JWT accessToken và không sửa CV snapshot.
   async deleteOwnedAchievement(
     user: AuthenticatedUser,
     achievementId: string,
   ): Promise<void> {
+    const accessToken = requireVerifiedAccessToken(user);
     let deleted: boolean;
     try {
       deleted = await this.achievementRepository.deleteOwnedAchievement(
         user.id,
-        user.accessToken,
+        accessToken,
         achievementId,
       );
     } catch {

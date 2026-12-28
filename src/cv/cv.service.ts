@@ -6,7 +6,10 @@ import {
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import type { AuthenticatedUser } from '../auth/auth.types';
+import {
+  type AuthenticatedUser,
+  requireVerifiedAccessToken,
+} from '../auth/auth.types';
 import type { CreateCvDto, UpdateCvDto } from './cv.dto';
 import {
   assertCvDocumentPayloadConstraints,
@@ -32,14 +35,15 @@ export class CvService {
     private readonly cvRepository: CvRepository,
   ) {}
 
-  // Lấy danh sách mẫu CV từ catalog; mặc định bao gồm mẫu inactive để CV cũ luôn tra được tên.
+  // Lấy danh sách mẫu CV từ catalog; bắt buộc accessToken JWT hợp lệ cho Supabase RLS.
   async listTemplates(
     user: AuthenticatedUser,
     activeOnly = false,
   ): Promise<{ items: CvTemplateSummary[] }> {
+    const accessToken = requireVerifiedAccessToken(user);
     try {
       const items = await this.cvRepository.listTemplates(
-        user.accessToken,
+        accessToken,
         activeOnly,
       );
       return { items };
@@ -48,14 +52,15 @@ export class CvService {
     }
   }
 
-  // Lấy danh sách CV đã lưu của đúng tài khoản đang đăng nhập.
+  // Lấy danh sách CV đã lưu của đúng tài khoản đang đăng nhập (chặn request thiếu JWT accessToken).
   async listOwnedCvs(
     user: AuthenticatedUser,
   ): Promise<{ items: CvRecordResponse[] }> {
+    const accessToken = requireVerifiedAccessToken(user);
     try {
       const items = await this.cvRepository.listOwnedCvs(
         user.id,
-        user.accessToken,
+        accessToken,
       );
       return { items };
     } catch {
@@ -63,16 +68,17 @@ export class CvService {
     }
   }
 
-  // Đọc chi tiết một CV theo ID; không tồn tại hoặc thuộc tài khoản khác đều trả 404 CV_NOT_FOUND.
+  // Đọc chi tiết một CV theo ID; thiếu JWT trả 401, không tồn tại hoặc thuộc user khác trả 404.
   async getOwnedCv(
     user: AuthenticatedUser,
     cvId: string,
   ): Promise<CvRecordResponse> {
+    const accessToken = requireVerifiedAccessToken(user);
     let record: CvRecordResponse | null;
     try {
       record = await this.cvRepository.findOwnedCvById(
         user.id,
-        user.accessToken,
+        accessToken,
         cvId,
       );
     } catch {
@@ -86,17 +92,18 @@ export class CvService {
     return record;
   }
 
-  // Tạo CV mới nguyên tử (cvs + cv_documents); Empty CV có chuỗi/mảng rỗng vẫn hợp lệ.
+  // Tạo CV mới nguyên tử (cvs + cv_documents); bắt buộc JWT accessToken cho RLS.
   async createOwnedCv(
     user: AuthenticatedUser,
     dto: CreateCvDto,
   ): Promise<CvRecordResponse> {
+    const accessToken = requireVerifiedAccessToken(user);
     const saveInput = this.prepareSaveInput(dto);
 
     try {
       return await this.cvRepository.createOwnedCv(
         user.id,
-        user.accessToken,
+        accessToken,
         saveInput,
       );
     } catch (error) {
@@ -104,19 +111,20 @@ export class CvService {
     }
   }
 
-  // Cập nhật nguyên tử metadata + document kèm kiểm tra revision expectedUpdatedAt chống ghi đè.
+  // Cập nhật nguyên tử metadata + document kèm kiểm tra revision; bắt buộc JWT accessToken.
   async updateOwnedCv(
     user: AuthenticatedUser,
     cvId: string,
     dto: UpdateCvDto,
   ): Promise<CvRecordResponse> {
+    const accessToken = requireVerifiedAccessToken(user);
     const saveInput = this.prepareSaveInput(dto);
 
     let updated: CvRecordResponse | null;
     try {
       updated = await this.cvRepository.updateOwnedCv(
         user.id,
-        user.accessToken,
+        accessToken,
         cvId,
         dto.expectedUpdatedAt,
         saveInput,
@@ -132,13 +140,14 @@ export class CvService {
     return updated;
   }
 
-  // Xóa CV sở hữu; không tồn tại hoặc thuộc user khác trả 404 CV_NOT_FOUND.
+  // Xóa CV sở hữu; thiếu JWT trả 401, không tồn tại hoặc thuộc user khác trả 404.
   async deleteOwnedCv(user: AuthenticatedUser, cvId: string): Promise<void> {
+    const accessToken = requireVerifiedAccessToken(user);
     let deleted: boolean;
     try {
       deleted = await this.cvRepository.deleteOwnedCv(
         user.id,
-        user.accessToken,
+        accessToken,
         cvId,
       );
     } catch {
@@ -150,16 +159,17 @@ export class CvService {
     }
   }
 
-  // Tạo bản tóm tắt gọn phục vụ tích hợp liên phân hệ (Voice Mock Interview / Job Matching).
+  // Tạo bản tóm tắt gọn phục vụ tích hợp liên phân hệ; bắt buộc JWT accessToken theo RLS.
   async getOwnedCvSummary(
     user: AuthenticatedUser,
     cvId: string,
   ): Promise<CvSummaryProjection | null> {
+    const accessToken = requireVerifiedAccessToken(user);
     let record: CvRecordResponse | null;
     try {
       record = await this.cvRepository.findOwnedCvById(
         user.id,
-        user.accessToken,
+        accessToken,
         cvId,
       );
     } catch {

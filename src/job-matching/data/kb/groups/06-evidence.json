@@ -1,0 +1,138 @@
+{
+  "group_number": 6,
+  "group_key": "evidence",
+  "title_vi": "Minh chứng",
+  "title_en": "Evidence & Portfolio",
+  "purpose_vi": "Bóc tách các yêu cầu về bằng chứng sản phẩm thực tế: portfolio/showreel cần nộp, số lượng/loại dự án đã làm (kèm đóng góp cá nhân) và đường dẫn minh chứng khi JD yêu cầu.",
+  "scoring_role": "requirement",
+  "features": [
+    {
+      "key": "evidence.portfolio",
+      "label_vi": "Portfolio/showreel/sản phẩm cần nộp",
+      "label_en": "Required Portfolio / Showreel",
+      "value_type": "object[]",
+      "allowed_values": null,
+      "value_fields": {
+        "kind": "portfolio / showreel / video / repository / other",
+        "quantity": "number hoặc null",
+        "format_raw": "string hoặc null"
+      },
+      "definition_vi": "Yêu cầu nộp hồ sơ năng lực, portfolio, showreel, video demo hoặc bản chơi thử kèm khi ứng tuyển.",
+      "taxonomy": [
+        {
+          "canonical_id": "EV_PORTFOLIO",
+          "category": "submission_artifact",
+          "label_vi": "Portfolio",
+          "label_en": "portfolio",
+          "aliases": [
+            "Portfolio",
+            "Hồ sơ năng lực",
+            "Sản phẩm đã thực hiện"
+          ],
+          "related_ids": [
+            "LINK_PORTFOLIO"
+          ]
+        },
+        {
+          "canonical_id": "EV_VIDEO_SHOWREEL",
+          "category": "submission_artifact",
+          "label_vi": "Video demo / Showreel",
+          "label_en": "video / showreel",
+          "aliases": [
+            "Portfolio video",
+            "video demo",
+            "showreel",
+            "File mp4"
+          ],
+          "related_ids": [
+            "EV_PORTFOLIO"
+          ]
+        },
+        {
+          "canonical_id": "EV_REPO",
+          "category": "submission_artifact",
+          "label_vi": "Kho mã nguồn (GitHub/GitLab)",
+          "label_en": "repository",
+          "aliases": [
+            "GitHub",
+            "GitLab",
+            "source code repository",
+            "bản chơi thử"
+          ],
+          "related_ids": [
+            "LINK_GITHUB"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "evidence.projects",
+      "label_vi": "Dự án hoặc sản phẩm đã làm",
+      "label_en": "Required Projects & Contributions",
+      "value_type": "object[]",
+      "allowed_values": null,
+      "value_fields": {
+        "kind_raw": "string",
+        "quantity": "number hoặc null",
+        "personal_contribution_raw": "string hoặc null"
+      },
+      "definition_vi": "Yêu cầu ứng viên đã từng thực hiện dự án, sản phẩm học tập, nghiên cứu hoặc ứng dụng cụ thể kèm số lượng và vai trò cá nhân nếu có.",
+      "taxonomy": []
+    },
+    {
+      "key": "evidence.links",
+      "label_vi": "Liên kết minh chứng cần cung cấp",
+      "label_en": "Evidence Links Required",
+      "value_type": "string[]",
+      "allowed_values": null,
+      "value_fields": null,
+      "definition_vi": "Các loại đường dẫn URL cụ thể mà JD yêu cầu ứng viên đính kèm (link Portfolio, GitHub, Behance, Dribbble, video demo).",
+      "taxonomy": [
+        {
+          "canonical_id": "LINK_PORTFOLIO",
+          "category": "link_type",
+          "label_vi": "Link Portfolio cá nhân",
+          "label_en": "Portfolio URL",
+          "aliases": [
+            "link Portfolio",
+            "link các sản phẩm",
+            "Portfolio URL",
+            "Behance",
+            "Dribbble"
+          ],
+          "related_ids": [
+            "EV_PORTFOLIO"
+          ]
+        },
+        {
+          "canonical_id": "LINK_GITHUB",
+          "category": "link_type",
+          "label_vi": "Link GitHub / GitLab",
+          "label_en": "GitHub / GitLab Repository Link",
+          "aliases": [
+            "GitHub",
+            "link GitHub",
+            "GitLab"
+          ],
+          "related_ids": [
+            "EV_REPO"
+          ]
+        },
+        {
+          "canonical_id": "LINK_VIDEO_DEMO",
+          "category": "link_type",
+          "label_vi": "Link video / demo sản phẩm",
+          "label_en": "Video / Live Demo Link",
+          "aliases": [
+            "link video",
+            "video demo",
+            "bản chơi thử"
+          ],
+          "related_ids": [
+            "EV_VIDEO_SHOWREEL"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,14 +1,15 @@
 import { Body, Controller, Get, Patch, UseGuards } from '@nestjs/common';
 import type { AuthenticatedUser } from '../auth/auth.types';
 import { CurrentUser } from '../auth/current-user.decorator';
+import { RequireAccessTokenGuard } from '../auth/require-access-token.guard';
 import { SupabaseAuthGuard } from '../auth/supabase-auth.guard';
 import { UpdateProfileDto } from './profile.dto';
 import { ProfileService } from './profile.service';
 import type { ProfileResponse } from './profile.service';
 
-// Profile API chỉ định tuyến current-user; không có path nhận userId từ consumer.
+// Profile API bắt buộc access token JWT hợp lệ để truy vấn/cập nhật theo Supabase RLS.
 @Controller('api/v1/me')
-@UseGuards(SupabaseAuthGuard)
+@UseGuards(SupabaseAuthGuard, RequireAccessTokenGuard)
 export class ProfileController {
   // Controller giữ biên HTTP mỏng và chuyển identity đã xác minh cho service.
   constructor(private readonly profileService: ProfileService) {}
