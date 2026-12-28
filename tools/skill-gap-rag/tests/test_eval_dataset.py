@@ -22,17 +22,13 @@ import hashlib  # Tính mã băm SHA-256 khóa phiên bản kho tài liệu 599 
 import json  # Đọc dữ liệu JSON của bộ đề, kho tài liệu và Knowledge Base.
 from pathlib import Path  # Xử lý đường dẫn tệp độc lập hệ điều hành.
 import re  # Tạo regex ranh giới từ để kiểm tra các từ khóa vắng mặt trong kho.
-import sys  # Chèn thư mục gốc `skill-gap-rag` vào `sys.path` khi chạy test.
 from typing import Any  # Khai báo kiểu tĩnh cho dữ liệu JSON lồng nhau.
 import unittest  # Khung kiểm thử tự động có sẵn trong thư viện chuẩn Python.
 
-# Đưa thư mục gốc `skill-gap-rag` vào `sys.path` để chạy `unittest discover`
-# từ bất kỳ thư mục làm việc nào (root workspace hoặc trong `backend/`).
-SERVICE_ROOT = Path(__file__).resolve().parent.parent
-if str(SERVICE_ROOT) not in sys.path:
-    sys.path.insert(0, str(SERVICE_ROOT))
+# Nhóm 3: Nạp `SERVICE_ROOT` dùng chung (tự thêm gốc dịch vụ vào `sys.path`).
+from _bootstrap import SERVICE_ROOT
 
-# Nhóm 3: Module nội bộ cần kiểm thử (phải đặt sau bước chỉnh `sys.path`).
+# Module nội bộ cần kiểm thử (phải đặt sau bước nạp `_bootstrap`).
 from eval.metrics import (  # noqa: E402
     IN_DOMAIN_ABSENT_CATEGORY,  # Nhãn nhóm câu bẫy trong ngành IT vắng mặt.
     OUT_OF_DOMAIN_CATEGORY,  # Nhãn nhóm câu bẫy ngoài ngành IT hoàn toàn.

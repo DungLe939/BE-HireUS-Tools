@@ -12,6 +12,7 @@ backend/tools/skill-gap-rag/
 │   ├── schemas.py         # Pydantic request/response khớp hợp đồng với NestJS Backend
 │   ├── embeddings.py      # Wrapper SentenceTransformer (auto CUDA/MPS/CPU, prefix E5)
 │   ├── vector_store.py    # Giao tiếp Qdrant ở 3 chế độ: memory, local (đĩa/Drive), cloud
+│   ├── sparse.py          # Tokenizer kỹ thuật song ngữ và bộ mã hóa BM25 SparseVector
 │   └── retriever.py       # Luồng truy xuất 3 tầng, khử trùng URL và chuẩn hóa độ dài DB
 ├── data/
 │   └── verified_resources.json  # Kho 599 tài liệu học tập chính thống đã kiểm duyệt
@@ -34,8 +35,11 @@ backend/tools/skill-gap-rag/
 │   ├── colab_runner.ipynb         # Notebook chạy dịch vụ + tunnel trên GPU Google Colab
 │   └── eval_benchmark_colab.ipynb # Notebook đo Baseline, quét ngưỡng COSINE trên Colab GPU
 ├── tests/
+│   ├── __init__.py           # Khởi tạo gói tests, tái sử dụng _bootstrap
+│   ├── _bootstrap.py         # Cấu hình sys.path dùng chung cho toàn bộ unit test
 │   ├── test_retriever.py     # Unit test luồng truy xuất, dữ liệu JSON và colab_runner
-│   └── test_eval_dataset.py  # Unit test công thức, bộ 1.000 câu thật, run_eval và notebook
+│   ├── test_eval_dataset.py  # Unit test công thức, bộ 1.000 câu thật, run_eval và notebook
+│   └── test_sparse.py        # Unit test tokenizer kỹ thuật, băm chỉ số và BM25SparseEncoder
 ├── .env.example
 ├── .gitignore
 ├── requirements.txt
