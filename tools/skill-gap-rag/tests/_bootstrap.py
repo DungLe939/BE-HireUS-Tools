@@ -1,13 +1,7 @@
-"""Cấu hình `sys.path` dùng chung cho toàn bộ unit test `skill-gap-rag`."""
-
-# Cho phép dùng cú pháp chú thích kiểu hiện đại mà không đánh giá ngay.
 from __future__ import annotations
+from pathlib import Path
+import sys
 
-# Nhóm thư viện chuẩn phục vụ định vị thư mục và cập nhật `sys.path`.
-from pathlib import Path  # Xử lý đường dẫn tệp độc lập hệ điều hành.
-import sys  # Thêm gốc dịch vụ vào `sys.path` để import `app.*` và `eval.*`.
-
-# Đường dẫn thư mục `tests/` và thư mục gốc `skill-gap-rag/`.
 TESTS_DIR = Path(__file__).resolve().parent
 SERVICE_ROOT = TESTS_DIR.parent
 

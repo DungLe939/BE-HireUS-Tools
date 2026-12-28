@@ -1,111 +1,95 @@
-"""Tokenizer kỹ thuật và bộ mã hóa BM25 SparseVector cho Qdrant Hybrid."""
-
-# Cho phép dùng type hint hiện đại (ví dụ `int | None`, `list[str]`) mà Python
-# không đánh giá ngay lúc import module.
 from __future__ import annotations
+import re
+import unicodedata
 
-# Nhóm thư viện chuẩn Python (không dùng thư viện ngoài để unittest chạy ngay
-# trên mọi máy mà không cần cài `qdrant-client` hay `rank-bm25`).
-from collections import Counter  # Đếm tần suất có trọng số theo index băm.
-from dataclasses import dataclass  # Tự sinh lớp dữ liệu bất biến cho vector.
-import re  # Regex tách thô theo khoảng trắng và dấu câu vỏ ngoài.
-from typing import (  # Khai báo kiểu tĩnh và giao diện trừu tượng.
-    Any,
-    Mapping,
-    Protocol,
-    Sequence,
-)
-import unicodedata  # Chuẩn hóa NFC/NFD và bỏ dấu tiếng Việt.
-import zlib  # Cung cấp `crc32` băm token tất định (khác `hash()` ngẫu nhiên).
+from dataclasses import dataclass
+import zlib
 
+from collections import Counter
+from typing import Any, Mapping, Protocol, Sequence
 
-# Hàm nội bộ hỗ trợ bỏ dấu tiếng Việt để khớp truy vấn gõ thiếu dấu.
+# Hàm hỗ trợ bỏ dấu tiếng việt
 def _format_vi(token: str) -> str:
-    """Chuyển chuỗi tiếng Việt có dấu về dạng chữ không dấu.
+    """
+    Des: Hàm hỗ trợ bỏ dấu tiếng việt. (format lại).
 
     Input: "Tôi tên là Dũng"
     Output: "Toi ten la Dung"
     """
-    # Xử lý riêng chữ 'đ'/'Đ' vì Unicode coi đây là ký tự gốc riêng biệt,
-    # không phải chữ 'd' ghép kèm dấu phụ.
+    # Xử lý riêng chứ 'đ' vì unicode coi 'đ' là tên riêng
     replaced = token.replace("đ", "d").replace("Đ", "D")
 
-    # Tách dấu thanh/dấu mũ ra khỏi chữ cái gốc theo chuẩn Unicode NFD.
+    # Xử lý dấu
     decomposed = unicodedata.normalize("NFD", replaced)
 
-    # Giữ lại mọi ký tự không thuộc nhóm dấu phụ ('Mn' = Nonspacing Mark).
+    # Result
     cleaned_text = "".join(
-        ch for ch in decomposed
-        if unicodedata.category(ch) != "Mn"
+        ch for ch in decomposed if
+        unicodedata.category(ch) != "Mn"
     )
 
     return cleaned_text
 
-
-# Regex tách thô theo khoảng trắng và dấu câu vỏ ngoài.
-# Cố ý KHÔNG đưa `.`, `+`, `#`, `/`, `-` vào lớp ký tự này để giữ nguyên
-# các thuật ngữ kỹ thuật như `.net`, `c++`, `c#`, `node.js`, `ci/cd`.
+# Regex
 ROUGH_SPLIT_REGEX = re.compile(r"[\s,;:!?()\[\]{}\"'<>|]+")
 
-
-# Hàm nội bộ làm sạch dấu câu thừa ở hai đầu mỗi mảnh sau khi tách thô.
+# Hàm hỗ trợ để clean piece
 def _clean_piece(raw_piece: str) -> str:
-    """Gọt ký tự nối thừa ở đầu/cuối token nhưng vẫn bảo toàn `.net`."""
-    # Gọt dấu câu thừa ở bên phải (`c#.` -> `c#`) và bên trái (`-docker`).
+
+    # Làm sạch ở 2 đầu
     piece = raw_piece.rstrip(".-/").lstrip("-/")
 
-    # Xử lý riêng dấu `.` ở đầu: giữ đúng 1 dấu chấm nếu theo sau là chữ cái
-    # (ví dụ `..net` -> `.net`), ngược lại bỏ hết (`...5` -> `5`).
+    # Xử lý dấu . ở đầu
     if piece.startswith("."):
         after_dots = piece.lstrip(".")
         if after_dots and after_dots[0].isalpha():
             piece = f".{after_dots}"
         else:
             piece = after_dots
-
-    # Loại bỏ mảnh rỗng hoặc chỉ toàn ký hiệu không có chữ/số nào.
+    
+    # Nếu là rỗng hoặc kí tự
     if not piece or not any(ch.isalnum() for ch in piece):
         return ""
 
+    # Trả kết quả
     return piece
 
-
-# Hàm tách văn bản kỹ thuật song ngữ Anh-Việt thành danh sách token.
+# Hàm hỗ trợ tách ra thành các regex
 def tokenize_technical_text(
-    # Chuỗi văn bản cần tách token (nhãn, trích dẫn JD hoặc nội dung tài liệu).
     text: str,
-    # Cắt tối đa số ký tự đầu nếu > 0 để tránh đầu vào quá dài làm chậm regex.
     max_chars: int | None = None,
-    # True: sinh kèm bản bỏ dấu tiếng Việt (khớp cả JD gõ thiếu dấu).
     include_ascii_folded: bool = True,
 ) -> list[str]:
-    """Tách văn bản kỹ thuật thành danh sách token cho tìm kiếm từ khóa.
+    """
+    Tách văn bản kỹ thuật thành danh sách token cho tìm kiếm từ khóa.
 
     Tham số:
-        text: Chuỗi đầu vào.
+        text: Chuỗi đầu vào
         max_chars: Cắt tối đa số ký tự đầu nếu đặt > 0 (tránh chuỗi quá dài).
-        include_ascii_folded: True sẽ thêm bản không dấu (mặc định).
+        include_ascii_folded:
+            True: Có thêm bản không dấu (default)
 
     Ví dụ:
         Input : "Kinh nghiệm C++, C#., .NET, Node.js và CI/CD"
         Output: ["kinh", "nghiệm", "nghiem", "c++", "c#", ".net",
-                 "node.js", "và", "va", "ci/cd", "ci", "cd"]
+                 "node.js", "và", "va", "ci/cd"]
     """
-    # Chặn sớm đầu vào rỗng hoặc toàn khoảng trắng để không sinh token giả.
+
+    # Xử lý case rỗng
     if not text or not text.strip():
         return []
 
-    # Chỉ cắt đầu chuỗi khi người gọi chỉ định giới hạn dương rõ ràng.
+    # Chỉ cắt khi qua limit
     if max_chars is not None and max_chars > 0:
         text = text[:max_chars]
 
-    # Chuẩn hóa về NFC (tránh lệch NFD của macOS) và đưa về chữ thường.
+    # Chuẩn hoá về NFC
     normalized = unicodedata.normalize("NFC", text).lower().strip()
 
-    # Tách thô theo khoảng trắng và dấu câu vỏ ngoài.
+    # Tách theo regex
     raw_pieces = ROUGH_SPLIT_REGEX.split(normalized)
 
-    # Danh sách token đầu ra tích lũy qua từng mảnh đã làm sạch.
+    # Tiến hành lọc theo từng token
     tokens: list[str] = []
 
     for raw_piece in raw_pieces:
@@ -113,8 +97,7 @@ def tokenize_technical_text(
         if not piece:
             continue
 
-        # Giữ cụm gốc (`ci/cd`, `aws/gcp`), đồng thời tách thêm các phần con
-        # quanh dấu `/` nếu đủ dài (>= 2 ký tự) tránh sót khi hỏi riêng `aws`.
+        # Gom cụm gốc và các phần con sau `/`
         candidates = [piece]
         if "/" in piece:
             for raw_sub in piece.split("/"):
@@ -122,97 +105,90 @@ def tokenize_technical_text(
                 if len(sub) >= 2:
                     candidates.append(sub)
 
-        # Khử trùng ngay trong phạm vi 1 mảnh để tránh nhân đôi token vô ích.
+        # Thêm từng ứng viên
         seen_in_piece: set[str] = set()
         for candidate in candidates:
+            
+            # Nếu chưa có thì thêm vào candidate
             if candidate not in seen_in_piece:
                 seen_in_piece.add(candidate)
                 tokens.append(candidate)
 
-            # Nếu bật chế độ không dấu và bản bỏ dấu thực sự khác bản gốc thì
-            # bổ sung thêm để khớp cả truy vấn tiếng Việt gõ thiếu dấu.
+            # Case bật không dấu
             if include_ascii_folded:
                 folded = _format_vi(candidate)
                 if folded and folded not in seen_in_piece:
                     seen_in_piece.add(folded)
                     tokens.append(folded)
 
+    # Trả kết quả
     return tokens
 
-
-# `@dataclass(frozen=True)` tự sinh __init__/__eq__ và khóa bất biến để
-# vector thưa không bị sửa nhầm giữa bước mã hóa và bước upsert vào Qdrant.
+# Khởi tạo dataclass 
 @dataclass(frozen=True)
 class SparseVectorData:
-    """Lưu biểu diễn vector thưa gồm cặp mảng `indices` và `values`."""
+    """
+    Lưu biểu diễn vector thưa
+    """
 
-    # Danh sách chỉ số nguyên dương đã băm từ token (không trùng, tăng dần).
+    # Chỉ số (index)
     indices: list[int]
-    # Trọng số tương ứng với từng chỉ số trong `indices`.
+    # Trọng số (value)
     values: list[float]
 
-    # `__post_init__` tự chạy ngay sau `__init__` để chặn dữ liệu lệch độ dài.
+    # Hàm check khi init
     def __post_init__(self) -> None:
         if len(self.indices) != len(self.values):
             raise ValueError(
                 "indices và values của SparseVectorData phải cùng độ dài."
             )
 
-    # `@property` cho phép kiểm tra vector rỗng như thuộc tính `vec.is_empty`.
+    # Tạo phương thức kiểm tra rỗng hay không
     @property
     def is_empty(self) -> bool:
-        """Trả True khi không còn token hợp lệ nào trong vector thưa."""
         return len(self.indices) == 0
 
-
-# Băm token thành số nguyên dương 31-bit tất định cho Qdrant SparseVector.
+# Băm token thành 31 bit
 def token_to_index(token: str) -> int:
-    """Biến một token chuỗi thành chỉ số nguyên 31-bit không âm, tất định.
-
-    Không dùng `hash()` mặc định của Python vì giá trị đổi ngẫu nhiên theo
-    `PYTHONHASHSEED` giữa các lần khởi động server. Mặt nạ `& 0x7FFFFFFF`
-    giữ kết quả trong đoạn [0, 2^31 - 1], tương thích kiểu `u32` của Qdrant.
-
+    """
+    Des: Biến một token string thành một con số
     Input: "Hello"
-    Output: số nguyên cố định từ CRC32 (0..2147483647)
+    Output: 19283
     """
     return zlib.crc32(token.encode("utf-8")) & 0x7FFFFFFF
 
-
-# Ghép tên kỹ năng và trích dẫn JD thành chuỗi truy vấn tự nhiên cho Sparse.
+# Hàm build query
 def build_sparse_query_text(
-    # Nhãn yêu cầu còn thiếu (ví dụ "Apache Kafka").
     label: str,
-    # Trích dẫn ngữ cảnh từ JD (tùy chọn); không trộn mã nội bộ `SPEC_*`.
-    jd_quote: str | None = None,
+    jd_quote: str | None = None
 ) -> str:
-    """Ghép tên kỹ năng và ngữ cảnh từ JD thành truy vấn từ khóa tự nhiên.
-
+    """
+    Des: Ghép tên kỹ năng và ngữ cảnh từ JD thành truy vấn từ khóa tự nhiên.
     Input:
         label = "Apache Kafka"
         jd_quote = "Experience with distributed messaging systems"
     Output:
         "Apache Kafka Experience with distributed messaging systems"
     """
+
+    # Xử lý label
     cleaned_label = (label or "").strip()
 
-    # Khởi tạo mảng phần tử với nhãn gốc nếu không rỗng.
+    # Đưa label vào parts
     parts = [cleaned_label] if cleaned_label else []
 
-    # Gom khoảng trắng thừa/xuống dòng và cắt tối đa 300 ký tự đầu trích dẫn
-    # để tránh truy vấn BM25 quá dài làm loãng trọng số từ khóa chính.
+    # Gom khoảng trắng thừa và giới hạn 300 ký tự đầu
     if jd_quote and jd_quote.strip():
         cleaned_quote = " ".join(jd_quote.split())[:300]
 
-        # Bỏ qua nếu trích dẫn trùng hệt nhãn (không phân biệt hoa/thường).
+        # Nếu quote và label trùng thì lấy 1 thôi
         if cleaned_label.lower() != cleaned_quote.lower():
             parts.append(cleaned_quote)
 
+    # Join lại part build raw query
     return " ".join(parts)
 
-
-# Tập từ dừng (stopword) dùng lọc ở truy vấn BM25 để tránh khớp rác các từ
-# ngữ pháp hoặc khuôn mẫu JD (kèm cả bản bỏ dấu vì `include_ascii_folded`).
+# Xây dựng các stopwords
 DEFAULT_QUERY_STOPWORDS: frozenset[str] = frozenset(
     {
         # Từ ngữ pháp tiếng Anh (chuẩn Lucene/NLTK).
@@ -223,26 +199,22 @@ DEFAULT_QUERY_STOPWORDS: frozenset[str] = frozenset(
         "về", "ve", "các", "cac", "những", "nhung", "một", "mot", "có", "co",
         "là", "la", "được", "duoc", "để", "de", "từ", "tu", "theo", "trên",
         "tren", "khi", "hoặc", "hoac", "như", "nhu",
-        # Động từ / từ mô tả khuôn mẫu hay xuất hiện trong JD tiếng Anh.
+
         "advanced", "basic", "build", "building", "experience", "familiar",
         "good", "knowledge", "skill", "skills", "strong", "understanding",
         "use", "using", "work", "working",
-        # Từ mô tả khuôn mẫu hay xuất hiện trong JD tiếng Việt (đủ cả 2 dạng).
+
         "biết", "biet", "hiểu", "hieu", "kinh", "nghiệm", "nghiem",
         "yêu", "yeu", "cầu", "cau", "kỹ", "ky", "năng", "nang",
         "làm", "lam", "việc", "viec", "sử", "su", "dụng", "dung",
     }
 )
 
-
-# `Protocol` đóng vai trò giao diện trừu tượng (giống interface TS/Java) giúp
-# tách rời `SkillGapRetriever` khỏi cài đặt cụ thể khi viết unit test mock.
+# Khai báo protocol SparseEncoder
 class SparseEncoderProtocol(Protocol):
-    """Giao diện bộ mã hóa vector thưa cho luồng nạp và luồng truy vấn."""
 
     def encode_passages(
         self,
-        # Danh sách bản ghi tài liệu đọc từ `verified_resources.json`.
         records: Sequence[Mapping[str, Any]],
     ) -> list[SparseVectorData]:
         """Mã hóa hàng loạt bản ghi tài liệu thành danh sách vector thưa."""
@@ -253,18 +225,10 @@ class SparseEncoderProtocol(Protocol):
         ...
 
 
-# Bộ mã hóa TF chuẩn hóa độ dài theo công thức Okapi BM25; phần IDF sẽ do
-# Qdrant tự thống kê và nhân lúc truy vấn nhờ cấu hình `Modifier.IDF`.
+# Xây dựng BM25
 class BM25SparseEncoder:
-    """Chuyển bản ghi tài liệu và truy vấn thành vector thưa tương thích BM25.
 
-    Dùng trọng số trường (`title` x3, `keywords` x2, các trường còn lại x1)
-    để tài liệu chính chủ thắng các danh sách tổng hợp dài chỉ nhắc thoáng qua.
-    """
-
-    # Bảng ánh xạ `(tên trường snake_case, hệ số nhân tần suất token)`.
-    # Ví dụ: từ `python` xuất hiện 1 lần ở `title` và 1 lần ở `keywords` sẽ
-    # được cộng dồn tf = 3 + 2 = 5.
+    # Trọng số từng trường
     FIELD_WEIGHTS: tuple[tuple[str, int], ...] = (
         ("title", 3),
         ("keywords", 2),
@@ -273,16 +237,12 @@ class BM25SparseEncoder:
         ("content_summary", 1),
     )
 
-    # Khởi tạo tham số BM25 và cấu hình tokenizer/stopword cho encoder.
+    # Khởi tạo
     def __init__(
         self,
-        # Tham số bão hòa tần suất từ `k1` (mặc định 1.5 theo chuẩn Okapi).
         k1: float = 1.5,
-        # Tham số chuẩn hóa độ dài tài liệu `b` trong [0, 1] (mặc định 0.75).
         b: float = 0.75,
-        # True: sinh thêm token tiếng Việt bỏ dấu khi tách từ.
         include_ascii_folded: bool = True,
-        # Tập từ dừng dùng lọc ở `encode_query` để giảm khớp rác.
         stopwords: frozenset[str] = DEFAULT_QUERY_STOPWORDS,
     ) -> None:
         self.k1 = float(k1)
@@ -290,186 +250,241 @@ class BM25SparseEncoder:
         self.include_ascii_folded = include_ascii_folded
         self.stopwords = stopwords
 
-    # Trích xuất và chuyển đổi giá trị một trường bản ghi sang chuỗi văn bản.
+    # Trích xuất text từ field
     def _extract_field_text(
         self,
-        # Bản ghi tài liệu dạng snake_case (JSON) hoặc camelCase (API payload).
         record: Mapping[str, Any],
-        # Tên trường gốc dạng snake_case theo `FIELD_WEIGHTS`.
         field_name: str,
     ) -> str:
-        """Trích xuất giá trị trường trong `record` và chuyển thành chuỗi.
+        """
+        Des:
+            Trích xuất giá trị của một trường trong record và chuyển
+            thành chuỗi văn bản.
 
         Input:
-            record = {"keywords": ["Python", "Django", "Backend"]}
+            record = {
+                "keywords": ["Python", "Django", "Backend"]
+            }
             field_name = "keywords"
+
         Output:
             "Python Django Backend"
         """
-        # Ánh xạ tương ứng cho các trường có thể ở dạng camelCase phía API.
+
+        # Ta đi xử lý cả camelCase bên backend
         camel_aliases = {
             "provider_name": "providerName",
             "relevance_note": "relevanceNote",
             "content_summary": "contentSummary",
         }
 
-        # Đọc khóa snake_case trước; nếu thiếu/rỗng thì thử khóa camelCase.
+        # Lấy dữ liệu từ field
         raw = record.get(field_name)
+
+        # Nếu không lấy được thì fallback thử về camelCase
         if not raw and field_name in camel_aliases:
             raw = record.get(camel_aliases[field_name])
-
-        # Chặn trường hợp giá trị là `None` để không biến thành chuỗi "None".
+        
+        # Xử lý edge case
         if raw is None:
             return ""
-
-        # Trường dạng danh sách (như `keywords`) được nối lại bằng dấu cách.
+        
+        # Chuyển các phần tử thành text
         if isinstance(raw, (list, tuple, set)):
             return " ".join(str(item) for item in raw if str(item).strip())
-
+        
         return str(raw)
 
-    # Đếm tần suất có trọng số theo chỉ số băm và tính tổng độ dài tài liệu.
+    # Đếm tần suất theo chỉ số băm và tổng độ dài.
     def _count_record_indices(
         self,
-        # Bản ghi tài liệu cần đếm tần suất token theo từng trường.
         record: Mapping[str, Any],
     ) -> tuple[Counter[int], int]:
-        """Đếm tần suất có trọng số theo index băm và tổng độ dài tài liệu.
+        """
+        Desc:
+            Đếm tần suất có trọng số của các token trong một bản ghi.
+            Chuyển token thành index, tính tổng số token có trọng số.
 
         Input:
             record = {
                 "title": "Python",
                 "keywords": "Python Django",
-                "content_summary": "Backend",
+                "content_summary": "Backend"
             }
+
         Output:
-            (Counter({idx("python"): 5, idx("django"): 2, idx("backend"): 1}),
-             8)
+            (
+                Counter({
+                    hash("python") : 5,  # 3 (title) + 2 (keywords)
+                    hash("django") : 2,  # 2 (keywords)
+                    hash("backend"): 1   # 1 (content_summary)
+                }),
+                8  # Tổng tần suất có trọng số
+            )
         """
-        # `Counter` tự gom trùng `index` nếu nhiều token hoặc nhiều trường
-        # cùng ánh xạ về một chỉ số băm.
+        
+        # Khởi tạo Counter để lưu tần suất theo index
         counts: Counter[int] = Counter()
 
-        # Duyệt từng trường kèm trọng số nhân tần suất.
+        # Duyệt qua từng field và trọng số tương ứng
         for field_name, weight in self.FIELD_WEIGHTS:
+
+            # Trích xuất text từ field
             field_text = self._extract_field_text(record, field_name)
+
+            # Bỏ qua field rỗng
             if not field_text.strip():
                 continue
 
-            # Tokenize nội dung trường theo đúng cờ bỏ dấu đã cấu hình.
+            # Tokenize nội dung của field
             tokens = tokenize_technical_text(
-                # Nội dung chuỗi văn bản trích từ trường hiện tại.
                 field_text,
-                # Đồng bộ tùy chọn bỏ dấu tiếng Việt giữa lúc nạp và truy vấn.
                 include_ascii_folded=self.include_ascii_folded,
             )
 
-            # Băm token sang index 31-bit và cộng dồn đúng trọng số trường.
+            # Hash token thành index và cộng dồn trọng số
             for token in tokens:
                 counts[token_to_index(token)] += weight
 
-        # Tổng trọng số toàn bản ghi đóng vai trò `|d|` khi chuẩn hóa độ dài.
+        # Trả về tần suất và tổng độ dài có trọng số
         return counts, sum(counts.values())
 
-    # Mã hóa hàng loạt tài liệu thành sparse vectors chứa TF chuẩn hóa BM25.
+    # Mã hóa danh sách tài liệu thành sparse vectors
     def encode_passages(
         self,
-        # Danh sách toàn bộ bản ghi cần tính `avgdl` và mã hóa đồng loạt.
         records: Sequence[Mapping[str, Any]],
     ) -> list[SparseVectorData]:
-        """Mã hóa danh sách tài liệu thành sparse vectors TF theo BM25.
-
-        Chỉ tính phần TF chuẩn hóa độ dài (chưa nhân IDF); Qdrant sẽ tự nhân
-        IDF toàn collection khi cấu hình `Modifier.IDF`.
+        """
+        Des:
+            Mã hóa danh sách tài liệu thành sparse vectors bằng cách
+            tính trọng số TF theo BM25 và chuẩn hóa độ dài tài liệu.
 
         Input:
-            records = [{"title": "Python"}]
+            records = [
+                {"title": "Python"}
+            ]
+
         Output:
-            [SparseVectorData(indices=[token_to_index("python")],
-                              values=[1.666666...])]
+            [
+                SparseVectorData(
+                    indices=[token_to_index("python")],
+                    values=[1.5714]
+                )
+            ]
         """
-        # Dừng sớm nếu danh sách tài liệu rỗng để tránh chia cho `len == 0`.
+
+        # Xử lý edge case khi danh sách tài liệu rỗng
         if not records:
             return []
 
-        # Lượt 1: thu thập bảng tần suất và độ dài từng tài liệu.
+        # Tính tần suất token và độ dài của từng tài liệu
         doc_stats = [
             self._count_record_indices(rec) for rec in records
         ]
 
-        # Tính độ dài tài liệu trung bình (`avgdl`) trên toàn bộ lô bản ghi.
+        # Tính tổng độ dài của toàn bộ tài liệu
         total_len = sum(doc_len for _, doc_len in doc_stats)
+
+        # Tính độ dài trung bình của tài liệu (Average Document Length)
         avgdl = total_len / len(records)
 
-        # Tránh chia cho 0 nếu toàn bộ bản ghi trong lô đều không có token nào.
+        # Xử lý edge case khi toàn bộ tài liệu đều rỗng
+        # Tránh lỗi chia cho 0 khi tính BM25
         if avgdl <= 0.0:
             return [
                 SparseVectorData(indices=[], values=[])
                 for _ in records
             ]
 
-        # Lượt 2: tính trọng số BM25 TF cho từng chỉ số duy nhất tăng dần.
+        # Khởi tạo danh sách lưu sparse vectors
         vectors: list[SparseVectorData] = []
+
+        # Duyệt qua thống kê của từng tài liệu
         for counts, doc_len in doc_stats:
+
+            # Xử lý edge case khi tài liệu không chứa token
             if not counts:
-                vectors.append(SparseVectorData(indices=[], values=[]))
+                vectors.append(
+                    SparseVectorData(indices=[], values=[])
+                )
                 continue
 
-            # Thành phần chuẩn hóa độ dài: `k1 * (1 - b + b * |d| / avgdl)`.
+            # Tính thành phần chuẩn hóa độ dài trong công thức BM25
             denom_base = self.k1 * (
                 1.0 - self.b + self.b * (doc_len / avgdl)
             )
 
+            # Khởi tạo danh sách index và trọng số tương ứng
             indices: list[int] = []
             values: list[float] = []
 
-            # Sắp xếp `indices` tăng dần và bảo đảm không có phần tử trùng lặp.
+            # Duyệt qua các index theo thứ tự tăng dần
             for idx, tf in sorted(counts.items()):
+
+                # Tính mẫu số trong công thức BM25 TF
                 denom = tf + denom_base
+
+                # Tính trọng số TF đã chuẩn hóa theo BM25
                 score = (
                     (tf * (self.k1 + 1.0)) / denom
                     if denom > 0
                     else 0.0
                 )
+
+                # Lưu index và trọng số tương ứng
                 indices.append(idx)
                 values.append(score)
 
-            vectors.append(SparseVectorData(indices=indices, values=values))
+            # Tạo sparse vector cho tài liệu hiện tại
+            vectors.append(
+                SparseVectorData(indices=indices, values=values)
+            )
 
+        # Trả về danh sách sparse vectors
         return vectors
 
-    # Mã hóa câu truy vấn tự nhiên thành sparse vector để gửi sang Qdrant.
+    # Mã hóa truy vấn thành sparse vector
     def encode_query(self, text: str) -> SparseVectorData:
-        """Mã hóa chuỗi truy vấn thành sparse vector (giá trị 1.0 mỗi index).
+        """
+        Des:
+            Mã hóa chuỗi truy vấn thành sparse vector
 
         Input:
             text = "Python Python Django"
+
         Output:
             SparseVectorData(
-                indices=sorted([token_to_index("python"),
-                                token_to_index("django")]),
-                values=[1.0, 1.0],
+                indices=sorted([
+                    token_to_index("python"),
+                    token_to_index("django")
+                ]),
+                values=[1.0, 1.0]
             )
         """
-        # Tách token truy vấn, cắt tối đa 400 ký tự đầu tránh nhiễu/chậm regex.
+
+        # Tokenize truy vấn và giới hạn tối đa 400 ký tự
         tokens = tokenize_technical_text(
-            # Chuỗi truy vấn từ khóa tự nhiên từ `build_sparse_query_text`.
             text,
-            # Giới hạn độ dài đầu vào tránh truy vấn cực dài làm chậm xử lý.
             max_chars=400,
-            # Đồng bộ chuẩn token hóa tiếng Việt với `encode_passages`.
             include_ascii_folded=self.include_ascii_folded,
         )
 
-        # Loại bỏ các từ dừng chung (cả có dấu/không dấu) để chặn khớp rác.
-        kept = [tok for tok in tokens if tok not in self.stopwords]
+        # Loại bỏ các stopword không cần thiết
+        kept = [
+            tok for tok in tokens if tok not in self.stopwords
+        ]
+
+        # Xử lý edge case khi không còn token hợp lệ
         if not kept:
             return SparseVectorData(indices=[], values=[])
 
-        # Khử trùng index qua set comprehension rồi sắp xếp tăng dần.
-        indices = sorted({token_to_index(tok) for tok in kept})
+        # Hash token thành index, loại bỏ trùng lặp và sắp xếp
+        indices = sorted({
+            token_to_index(tok) for tok in kept
+        })
 
-        # Trọng số truy vấn đặt 1.0; Qdrant `Modifier.IDF` sẽ tự nhân IDF sau.
+        # Gán trọng số bằng 1.0 cho mỗi index của query
         values = [1.0] * len(indices)
 
+        # Trả về sparse vector của query
         return SparseVectorData(indices=indices, values=values)
