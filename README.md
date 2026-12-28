@@ -2,6 +2,8 @@
 
 Backend nền tảng của HireUS Tools, khởi tạo bằng NestJS 12 với TypeScript, CommonJS và Jest.
 
+<!-- Hợp nhất nội dung README từ nhánh CV Builder & SeekerBot với origin/main (Job Tracking, Job Matching, VMI); đồng bộ tài liệu toàn diện trong DOC-01. -->
+
 ## Job Tracking
 
 [Công cụ Job Tracking](tools/job-tracking/README.md) chạy độc lập với NestJS. Bạn có thể tìm tin từ TopCV và ITviec, lọc theo hạn ứng tuyển và xem các vị trí của từng nhà tuyển dụng.
@@ -17,148 +19,85 @@ npm install
 npm run start:dev
 ```
 
-Ứng dụng tự nạp biến môi trường từ `backend/.env` qua `ConfigModule`, mặc định lắng nghe tại `http://localhost:3001` (`PORT` trong [.env.example](.env.example)), bật `ValidationPipe` toàn cục và `CORS` cho `FRONTEND_ORIGIN` (`http://localhost:3000`). Route mặc định `GET /` trả về `Hello World!`.
+Ứng dụng tự nạp biến môi trường từ `backend/.env` qua `ConfigModule`, mặc định lắng nghe tại `http://localhost:3001` (`PORT` trong [.env.example](.env.example)), áp dụng `configureHttp` (`256 KiB` JSON limit, `ValidationPipe` toàn cục và `ApiExceptionFilter`) cùng `CORS` cho `FRONTEND_ORIGIN` (`http://localhost:3000`). Route mặc định `GET /` trả về `Hello World!`.
 
-Mặc định Backend kết nối tới PostgreSQL local `hireus` (`DB_TARGET=local`); khi cần nối trực tiếp PostgreSQL trên Supabase Cloud thì đặt `DB_TARGET=supabase` trong `backend/.env`.
+Mặc định `DatabaseModule` kết nối tới PostgreSQL local `hireus` (`DB_TARGET=local`); khi cần nối trực tiếp PostgreSQL trên Supabase Cloud thì đặt `DB_TARGET=supabase` trong `.env`. Các phân hệ Auth/Profile, CV Builder và Achievement Library dùng Supabase publishable key cùng user access token và RLS.
 
 ### Xác thực (`src/auth/`)
 
-- Các endpoint cần đăng nhập gắn `@UseGuards(SupabaseAuthGuard)` và lấy thông tin người dùng qua `@CurrentUser()`.
-- Luồng chính xác thực `Authorization: Bearer <Supabase JWT>` qua Supabase Auth; chỉ khi chạy phát triển cục bộ (`NODE_ENV !== 'production'`) và bật `ALLOW_DEV_AUTH_HEADER=true` mới chấp nhận header `x-dev-user-id: <uuid>`.
+- Các endpoint cần đăng nhập gắn `@UseGuards(SupabaseAuthGuard)` (những luồng truy vấn RLS gồm Profile, CV Builder, Achievement Library gắn thêm `RequireAccessTokenGuard`) và lấy thông tin người dùng qua `@CurrentUser()`.
+- Guard xác minh `Authorization: Bearer <Supabase JWT>` qua `AuthService` (`supabase.auth.getClaims()` kiểm tra issuer, audience, expiration, role và subject), giữ `accessToken` trong request context để chạy RLS.
+- Chỉ khi chạy phát triển cục bộ (`NODE_ENV !== 'production'`) và bật `ALLOW_DEV_AUTH_HEADER=true` mới chấp nhận header `x-dev-user-id: <uuid>` cho endpoint không dùng Supabase RLS (không dùng `service_role` cho Profile/CV/Achievement).
+
+---
+
+## Phân hệ CV Builder & SeekerBot (`src/profile/`, `src/cv/`, `src/achievement/`, `src/seekerbot/`)
+
+### Cấu hình Supabase & SeekerBot
+
+1. Sao chép [.env.example](.env.example) thành `.env` trong Backend.
+2. Điền `SUPABASE_URL` và `SUPABASE_PUBLISHABLE_KEY` lấy tại **Supabase Dashboard → Project Settings → API Keys**.
+3. Không đặt `service_role`, access token hoặc password trong Frontend, Git hay log.
+4. Cấu hình `FRONTEND_ORIGIN` (có thể nhập nhiều origin phân cách bằng dấu phẩy), `PORT=3001`, và các biến `SEEKERBOT_*` (chỉ nằm ở Backend).
+
+### Trạng thái migration Auth/Profile & CV Builder
+
+- Migration lịch sử [`database/migrations/20261123110000_update_users_profile_fields.sql`](database/migrations/20261123110000_update_users_profile_fields.sql) được giữ để truy vết (superseded, không đưa vào kế hoạch thực thi).
+- Migration Auth/Profile [`database/migrations/003_user_profiles_auth_profile.sql`](database/migrations/003_user_profiles_auth_profile.sql), Cụm 1 [`database/migrations/004_cv_builder_cluster1.sql`](database/migrations/004_cv_builder_cluster1.sql) và bản vá [`database/migrations/004b_patch_cv_rpc_postgrest_conflict_and_size.sql`](database/migrations/004b_patch_cv_rpc_postgrest_conflict_and_size.sql) xem chi tiết tại [`database/MIGRATION_GUIDE_003_004.md`](database/MIGRATION_GUIDE_003_004.md).
+- Migration liên cụm tùy chọn [`database/migrations/005_cross_module_cv_fks_optional.sql`](database/migrations/005_cross_module_cv_fks_optional.sql) đang ở trạng thái **review-only**, chưa triển khai.
+- Bộ kiểm thử PostgreSQL cục bộ bằng `@electric-sql/pglite` nằm tại [`database/tests/verify-migrations-local.mjs`](database/tests/verify-migrations-local.mjs).
+
+### Profile, CV Builder, Achievement & SeekerBot APIs
+
+- **Profile (`GET`/`PATCH /api/v1/me/profile`):** đọc/cập nhật nguyên tử `users.full_name` + `user_profiles.phone` qua RPC `update_own_profile` ([`contracts/auth-profile-v1.md`](contracts/auth-profile-v1.md)).
+- **CV Builder & Templates (`GET /api/v1/cv-templates`, CRUD `/api/v1/cvs`):** lưu/mở CV nguyên tử với optimistic concurrency `409 CV_REVISION_CONFLICT` ([`contracts/cv-v1.md`](contracts/cv-v1.md)).
+- **Achievement Library (CRUD `/api/v1/achievements`):** quản lý thành tựu cá nhân độc lập snapshot CV ([`contracts/achievements-v1.md`](contracts/achievements-v1.md)).
+- **SeekerBot (`POST /api/v1/seekerbot/suggestions`, `/advice`):** DeepSeek JSON mode, rate limit 5 req/phút, tùy chọn `SEEKERBOT_DEV_ALLOW_UNAUTHENTICATED` chỉ ở loopback trong `NODE_ENV=development` ([`contracts/seekerbot-v1.md`](contracts/seekerbot-v1.md)).
+
+### Scripts kiểm thử tích hợp Cụm 1
+
+- `scripts/verify-profile-readonly.ps1`
+- `npm run test:integration:supabase` (`SUPABASE_PROFILE_TEST_ALLOW_MUTATION=true`)
+- `npm run test:integration:cv` (`SUPABASE_CV_TEST_ALLOW_MUTATION=true`)
+- `npm run test:integration:achievement` (`SUPABASE_ACHIEVEMENT_TEST_ALLOW_MUTATION=true`)
+- `npm run seekerbot:models` / `npm run test:seekerbot:live`
+
+---
 
 ## Phân hệ Job Matching & Skill Gap (`src/job-matching/`)
 
 Phân hệ triển khai các Use Case chính (`UC-JM-01`, `UC-JM-03`, `UC-JM-04`; bỏ bước chặn xác nhận `UC-JM-02` theo quyết định 17/12/2026) theo hợp đồng [contracts/job-matching.openapi.yaml](contracts/job-matching.openapi.yaml) và lược đồ 11 bảng tại [database/migrations/002_job_matching_skill_gap.sql](database/migrations/002_job_matching_skill_gap.sql).
 
-- **Cập nhật Knowledge Base JSON (`src/job-matching/data/kb/groups/`)**: bổ sung các alias tiếng Việt phổ biến trong `01-job-context.json` (`SPEC_FULLSTACK`, `SPEC_AI_ML`, `SPEC_DATA`) và cụm tên trường viết tắt/ĐHQG trong `02-education.json` (`INST_HCMUS`, `INST_UIT`, `INST_HCMUT`, `INST_IU_VNU`, `INST_DUT`) để chuẩn hóa chính xác trường đại học và hướng chuyên môn khi bóc tách CV/JD.
-
-### Danh sách REST API (`/job-matching/*`)
-
-Toàn bộ endpoint yêu cầu đăng nhập qua `SupabaseAuthGuard`:
-
-- `POST /job-matching/cvs`: Tải lên tệp CV PDF (`multipart/form-data`, trường `file`, tối đa 10 MB), kiểm tra chữ ký `%PDF-`, trích xuất văn bản xem trước bằng `pdf-parse`, lưu bucket riêng tư `cv-uploads` và bảng `public.uploaded_cvs` (`201`).
-- `GET /job-matching/cvs`: Liệt kê các tệp CV PDF đã tải lên của tài khoản hiện tại (`200`).
-- `GET /job-matching/cvs/:id/file`: Trả tệp CV PDF gốc dạng `inline` để trình duyệt hiển thị xem trước (cô lập theo chủ sở hữu, `200`).
-- `POST /job-matching/analyses`: Khởi tạo phiên phân tích với đúng 1 nguồn CV (`uploadedCvId` XOR `cvFile`) và 1 nguồn JD (`jdText` XOR `jdFile`), hỗ trợ `persistenceMode` (`full` mặc định | `result_only` bỏ tải tệp lên Storage | `none` xử lý tạm không lưu DB/Storage). Nếu lệch hẳn chuyên môn (`BR-JM-01`), dừng ở `incompatible_domain`; nếu tương thích, đối chiếu trích dẫn nguyên văn và tính điểm `BigInt` kèm trần `79%` (`BR-JM-05`) trả thẳng `matched` (`201`). Các phiên `extracting`/`matching` bị treo quá 3 phút được tự động chuyển về trạng thái lỗi khi truy vấn để cho phép bấm `/retry`.
-- `GET /job-matching/analyses`: Xem lịch sử các phiên phân tích có phân trang (`limit` 1..50 mặc định 20, `offset` >= 0) (`200`).
-- `GET /job-matching/analyses/:id`: Xem chi tiết bản chụp CV/JD, danh sách yêu cầu, bằng chứng trích dẫn, kết quả điểm và gợi ý Skill Gap (`200`).
-- `POST /job-matching/analyses/:id/retry`: Thử lại bước đang gặp lỗi (`extraction_failed` — nếu thành công và tương thích sẽ chấm điểm thẳng; hoặc `matching_failed`, `FR-JM-30`) (`200`).
-- `POST /job-matching/analyses/:id/skill-gap`: Sinh hoặc cập nhật gợi ý cải thiện trình bày CV và lộ trình học tập kèm tài liệu chính thống trên phiên đã `matched` (`UC-JM-03`). Lỗi ở bước này được cô lập riêng (`generationStatus: 'failed'`), không làm thay đổi `matching_results` (`200`).
-
-### Cấu hình AI Multi-Provider & Skill Gap RAG
-
-Xem mẫu đầy đủ tại [.env.example](.env.example):
-
-- `LLM_PROVIDER`: Công tắc chọn nhà cung cấp AI phía máy chủ (`deepseek` mặc định | `gemini` | `auto`). Khi đặt `auto`, hệ thống ưu tiên `DeepSeekProvider` và tự động fallback sang `GeminiProvider` (xóa `options.model` riêng của DeepSeek để dùng `GEMINI_MODEL`) nếu DeepSeek lỗi hoặc chưa cấu hình.
-- Cấu hình Gemini: `GEMINI_API_KEY`, `GEMINI_BASE_URL` (mặc định `https://generativelanguage.googleapis.com/v1beta/models`), `GEMINI_MODEL` (mặc định `gemini-2.5-flash`).
-- Cấu hình DeepSeek (OpenAI-compatible `POST ${DEEPSEEK_BASE_URL}/chat/completions` với `response_format: { type: 'json_object' }`): `DEEPSEEK_API_KEY`, `DEEPSEEK_BASE_URL` (mặc định `https://api.deepseek.com`), `DEEPSEEK_MODEL` (mặc định `deepseek-flash`), cùng hai biến tùy chọn `DEEPSEEK_THINKING` (mặc định `disabled` để giữ `temperature: 0`; khi `enabled` sẽ tự nâng `max_tokens >= 16384`) và `DEEPSEEK_REASONING_EFFORT` (mặc định `low` khi bật thinking). Khóa API và URL tùy chỉnh luôn được lọc ẩn trong log/lỗi; xem hướng dẫn chi tiết tại [docs/deepseek-api.md](docs/deepseek-api.md).
-- `SKILL_GAP_RAG_URL`: URL dịch vụ RAG/Qdrant (`POST ${SKILL_GAP_RAG_URL}/resources/search`). Khi để trống, `AdaptiveLearningResourceProvider` tự động dùng danh mục tài liệu chính thống đã kiểm chứng cục bộ.
+- **Knowledge Base JSON (`src/job-matching/data/kb/groups/`):** cấu hình tự động sao chép sang `dist/` qua `nest-cli.json`.
+- **REST API (`/job-matching/*`):** `POST/GET /job-matching/cvs`, `GET /job-matching/cvs/:id/file`, `POST/GET /job-matching/analyses`, `POST /job-matching/analyses/:id/retry`, `POST /job-matching/analyses/:id/skill-gap`.
+- **Cấu hình AI Multi-Provider & Skill Gap RAG:** xem `LLM_PROVIDER`, `GEMINI_*`, `DEEPSEEK_*` và `SKILL_GAP_RAG_URL` trong [.env.example](.env.example).
 
 ## Đồng bộ Supabase về PostgreSQL local
 
-Sao chép [.env.example](.env.example) thành `.env` trong thư mục backend và điền thông tin PostgreSQL nguồn, đích. Trên macOS hoặc Linux, chạy [database/scripts/pull_local.sh](database/scripts/pull_local.sh) từ thư mục backend bằng `./database/scripts/pull_local.sh`. Script cần Python 3 và các lệnh `pg_dump`, `pg_restore`, `psql`. Trên Windows, dùng [bản PowerShell](database/scripts/pull_local.ps1). Xem thêm cấu trúc migration và tài liệu CSDL tại [database/README.md](database/README.md).
+Xem `database/scripts/pull_local.sh`, [database/scripts/pull_local.ps1](database/scripts/pull_local.ps1) và [database/README.md](database/README.md).
 
-Script shell nạp lại schema `public` trong database local `hireus`. Lần đầu, script tạo database và bảng đánh dấu nếu database chưa tồn tại. Những lần sau, script kiểm tra dấu này trước khi thay dữ liệu.
+## Phân hệ Voice Mock Interview (`src/vmi/`)
 
-## Phỏng vấn thử trên máy
-
-1. Đặt `GEMINI_API_KEY`, `GEMINI_MODEL`, `SUPABASE_URL` và
-   `SUPABASE_SECRET_KEY` trong `.env` của backend. Khóa Supabase chỉ dùng ở Nest.
-2. Cụm dịch vụ giọng nói cục bộ của VMI gồm:
-   - [SilverLotus-ASR-v1.0 (`stt-eliana`)](services/stt-eliana/README.md) (`ELIANA_STT_BASE_URL`, cổng `8002`): nhận diện tiếng Việt (`vi`) với Beam Search + 587 từ khóa IT (`Chocov1c/SilverLotus-ASR-v1.0`).
-   - [Whisper (`stt-whisper`)](services/stt-whisper/README.md) (`WHISPER_STT_BASE_URL`, cổng `8001`): nhận diện tiếng Anh (`en`) và dự phòng khi `stt-eliana` tắt.
-   - [VieNeu TTS](services/tts-vieneu/README.md) (cổng `1920`): tổng hợp giọng đọc câu hỏi (kèm câu dẫn ngữ cảnh `leadInText` Giai đoạn 2 nếu có). Riêng **80 câu đệm chuyển tiếp** (mở đầu, chuyển chặng, ghi nhận câu ngắn/dài, kết thúc trọn vẹn và kết thúc sớm) đã tổng hợp sẵn và lưu trên **Supabase Storage (`vmi-bridges`)** để phát tức thì mà không phải gọi lại TTS.
-   - **Qwen3-ASR 1.7B** (`scripts/bench/qwen_final_job.py` hoặc worker từ xa `QWEN_ASR_BASE_URL`): hậu xử lý tạo bản chép cuối chính xác (`finalAnswerText`) trước khi Gemini chấm điểm.
-3. Khởi chạy nhanh toàn bộ cụm dịch vụ nối với Frontend Next.js (`3000`) và Supabase bằng một lệnh từ `backend/`:
-
-   ```bash
-   PORT=3001 ./scripts/start-vmi-local.sh --no-testbed --supabase
-   ```
-
-   Script tự bật Whisper (`8001`), SilverLotus-ASR-v1.0 (`8002`), VieNeu (`1920`), và NestJS (`3001`, kèm hậu xử lý Qwen3-ASR 1.7B nếu có venv/model cục bộ); nhấn `Ctrl+C` để dừng toàn bộ. Hỗ trợ `--no-tts`, `--no-eliana`, `--no-qwen`, `--no-testbed`, `--supabase`.
-   Nếu cần chạy kèm Mini Testbed độc lập ở cổng `8080`, chạy `./scripts/start-vmi-local.sh` (bỏ `--no-testbed`) hoặc chạy tay `python3 scripts/serve-testbed.py`.
-
-Với phiên không CV và đã cấu hình Supabase, Nest đọc tối đa 48 ứng viên từ
-`interview_questions` theo ngôn ngữ. Gemini chọn câu kỹ thuật đầu theo vị trí và
-cấp độ dựa trên nội dung. Backend hỏi nguyên văn câu đã chọn và có thể dùng tag
-để chọn các câu kỹ thuật tiếp theo. Bản chép từ Whisper có thể sửa
-trước khi nộp. Phiên thử chỉ lưu trong RAM và dùng danh tính tạm trên localhost.
-Đặt `VMI_START_BANK_FALLBACK_ENABLED=true` cho testbed nếu cần mở phiên không CV
-khi Gemini chậm hoặc trả lỗi. Backend chờ Gemini tối đa 6 giây rồi dùng kế hoạch
-song ngữ dự phòng, ưu tiên câu Supabase khớp từ khóa vị trí nếu có. Báo cáo đánh
-giá tiếp tục gọi Gemini.
-
-## Ngân hàng câu hỏi và nhận diện giọng nói
-
-- Từ `backend/`, chạy `node --env-file=.env scripts/vmi-question-pilot.mjs`
-  để kiểm kê câu hỏi. Thêm `--run` để dùng Gemini tạo lô xem trước 100 câu
-  với bản dịch và tag đề xuất. Script chỉ đọc Supabase, ghi báo cáo vào
-  `scripts/bench/out/vmi-question-pilot/` và tiếp tục được từ checkpoint.
-  Thêm `--all` để tạo lô toàn bảng với snapshot cố định. Dùng
-  `--all --prepare-write` để tạo `ready.jsonl`. Truyền cùng `--out` nếu đang
-  dùng thư mục riêng và `--preserve` cho các tệp đầu vào đã áp dụng.
-- `scripts/vmi-question-apply.mjs --input <ready.jsonl>` mặc định chỉ kiểm tra
-  cấu trúc và đối chiếu Supabase. Chỉ ghi khi thêm `--apply --audit <file-mới>`.
-  Script sao lưu trước, kiểm tra từng giá trị gốc, chỉ cập nhật hàng còn khớp
-  snapshot và đọc lại. Có thể giới hạn lô đầu bằng `--write-limit`.
-- `src/vmi/data/question-taxonomy.json` là danh mục dùng chung cho batch và Nest.
-  Mỗi chủ đề có ID, nhãn và vị trí áp dụng. TypeScript nạp JSON này qua
-  `resolveJsonModule` để bản build dùng cùng danh mục với script.
-- Sau khi lô song ngữ được duyệt và đã ghi vào `question_tag`, đặt
-  `VMI_TAGGED_QUESTION_BANK_ENABLED=true`. Nest dùng câu trả lời đã xác nhận
-  để Gemini gợi ý tối đa ba tag, rồi chọn câu đã duyệt trong ngân hàng.
-  Khi Gemini hết thời gian hoặc lỗi, Nest so từ khóa VI/EN với cùng danh mục
-  ngay trên tập ứng viên đã đọc và tạm bỏ qua API phân loại trong 30 giây.
-  Đặt `VMI_QUESTION_TAG_MODE=local` để luôn so tag cục bộ cho lượt kỹ thuật.
-  Tập ứng viên được dùng lại trong một phút cho cùng vị trí, cấp độ và ngôn ngữ.
-  Cờ `eligibleForInterview=false` giữ dòng khỏi các câu dùng trong phỏng vấn.
-  Lượt bắt buộc bám CV tiếp tục dùng Gemini. Nếu hết ứng viên phù hợp,
-  phiên tiếp tục từ kế hoạch đã lưu. Ngay cả trước khi bật tag, các câu kỹ thuật
-  có dự phòng sẽ chờ Gemini tối đa 6 giây trước khi dùng một câu chưa hỏi.
-  Câu kết dùng câu đã chuẩn bị lúc mở phiên.
-- Xem quy trình fine-tune `Chocov1c/SilverLotus-ASR-v1.0` tại
-  [scripts/eliana-finetune/README.md](scripts/eliana-finetune/README.md) và hướng dẫn cài đặt venv cục bộ tại [scripts/bench/README.md](scripts/bench/README.md).
-
-## Lưu phiên thật, xác thực Supabase và hậu xử lý Qwen3-ASR (VMI-09 / C1 / C2)
-
-- Chạy [database/migrations/002_vmi_sessions_turns_reports.sql](database/migrations/002_vmi_sessions_turns_reports.sql)
-  nối tiếp sau `001_core_job_tracking_vmi_bank.sql` để tạo 3 bảng chuẩn 3NF
-  (`interview_sessions`, `interview_turns`, `interview_reports`) cùng chính sách
-  RLS theo chủ sở hữu (chạy idempotent trên cả Supabase Cloud lẫn PostgreSQL Local).
-- Đặt `VMI_STORAGE_MODE=supabase` để lưu phiên, lượt hỏi (gồm cặp bản chép
-  `draft_answer_text` / `final_answer_text` và `audio_storage_path`) cùng báo cáo
-  vào Supabase, đồng thời bật `SupabaseCvProvider` đọc CV từ `cvs` và `cv_documents`.
-  Mặc định `VMI_STORAGE_MODE=memory` giữ nguyên cho kiểm thử và testbed local.
-- Đặt `VMI_AUTH_MODE=supabase` để xác thực `Authorization: Bearer <access_token>`
-  qua Supabase Auth (`/auth/v1/user`). Mặc định `VMI_AUTH_MODE=temp` dùng danh
-  tính tạm cho testbed cục bộ.
-- Đặt `VMI_QWEN_FINAL_ENABLED=true` để lưu tạm audio thô theo lượt (`VMI_AUDIO_STORAGE_DIR`)
-  và chạy hậu xử lý **Qwen3-ASR 1.7B** tạo `final_answer_text` trước khi Gemini chấm điểm
-  (hỗ trợ cả worker HTTP từ xa trên Kaggle GPU qua `QWEN_ASR_BASE_URL` lẫn CLI cục bộ
-  `scripts/bench/qwen_final_job.py`; tự động fallback sang bản nháp nếu worker lỗi).
-- Để chạy cụm đa dịch vụ bằng Docker (mặc định NestJS cổng `3001` tránh trùng Next.js `3000`):
-  `docker compose -f docker-compose.vmi.yml up --build` (thêm `--profile tts` khi bật VieNeu).
+- Áp dụng [database/migrations/002_vmi_sessions_turns_reports.sql](database/migrations/002_vmi_sessions_turns_reports.sql) nối tiếp sau [database/migrations/001_core_job_tracking_vmi_bank.sql](database/migrations/001_core_job_tracking_vmi_bank.sql).
+- Production chạy bằng npm run start:prod (Windows/Linux) hoặc node scripts/start-production.cjs. Launcher đặt NODE_ENV=production trước khi nạp ứng dụng, kể cả khi shell đặt development/test. Compose backend cũng dùng launcher. Lệnh node dist/main.js là entry cấp thấp và cần NODE_ENV=production do deployment cấp.
+- Production phải đặt rõ `NODE_ENV=production`, `VMI_AUTH_MODE=supabase`, `VMI_STORAGE_MODE=supabase`, origin SUPABASE_URL HTTPS, khóa publishable và SUPABASE_SECRET_KEY chỉ trên server. Thiếu NODE_ENV không kích hoạt kiểm tra production. Chặn triển khai nếu thiếu biến này. Biến tiến trình ưu tiên hơn .env. Kiểm tra cấu hình trước Nest không xác nhận credential thật.
+- Bearer thiếu hoặc bị Auth từ chối trả 401, lỗi mạng/timeout/429/5xx trả 503. Chỉ test nhận x-mock-user-id trong temp. Tài nguyên khác chủ trả 404. WAV bridge dùng chung cần đăng nhập, private/no-store.
+- Với DB_TARGET=supabase dùng SUPABASE_DB_HOST/PORT/USER/PASSWORD/NAME từ đúng endpoint Connect. Không nhận URI hay DATABASE_URL. TLS bắt buộc kiểm tra chuỗi và hostname. PGSSLMODE bỏ trống hoặc verify-full. Mặc định dùng trust store Node. Nếu cần CA riêng, chỉ định SUPABASE_DB_CA_FILE tuyệt đối chứa một CA công khai đã xác nhận từ Dashboard. Không tìm thấy hoặc sai CA thì dừng. DB_TARGET=local giữ LOCAL_DB_*.
+- QA chạy từ candidate không có .env thật, chỉ inject biến riêng của project đã cho phép. Kiểm tra offline sau build bằng node scripts/test-security-startup.cjs và node scripts/test-pg-tls.cjs (OpenSSL 3.6). Không chạy suite DB với cấu hình QA qua guard local.
+- Khi phát triển hoặc test, chế độ mặc định `VMI_STORAGE_MODE=memory`, `VMI_AUTH_MODE=temp`; chuyển sang `supabase` khi chạy sản phẩm (`docker-compose.vmi.yml` hoặc `./scripts/start-vmi-local.sh`). Xem thêm [contracts/vmi.openapi.yaml](contracts/vmi.openapi.yaml).
 
 ## Kiểm tra
 
 ```bash
 npm run build
 npm test -- --runInBand
-DB_TARGET=local npm run test:e2e -- --runInBand
+npm run test:e2e -- --runInBand
 ```
-
-- `npm test -- --runInBand`: Chạy toàn bộ unit test (`kb-loader.service.spec.ts`, `scorer.spec.ts`, `postprocessor.spec.ts`, `pdf-reader.service.spec.ts`, `llm.provider.spec.ts`).
-- `DB_TARGET=local npm run test:e2e -- --runInBand`: Chạy E2E test (`test/job-matching.e2e-spec.ts`) nối PostgreSQL local `hireus` với mock `LLM_PROVIDER`, `STORAGE_PROVIDER`, `LEARNING_RESOURCE_PROVIDER` và `SUPABASE_TOKEN_VERIFIER`.
 
 ## Cấu trúc chính
 
-- `src/main.ts`: bootstrap ứng dụng NestJS, bật `ValidationPipe`, `CORS` và đọc `PORT`.
-- `src/app.module.ts`: root module, nạp `ConfigModule`, `AuthModule`, `DatabaseModule` và `JobMatchingModule`.
-- `src/database/`: `DatabaseModule` và `DatabaseService` quản lý connection pool PostgreSQL (`local` hoặc `supabase`).
-- `src/auth/`: `AuthModule`, `SupabaseAuthGuard` và decorator `@CurrentUser()` xác thực Supabase JWT / dev header.
-- `src/job-matching/`: phân hệ Job Matching & Skill Gap (`domain/`, `dto/`, `providers/`, `repositories/`, `services/`, `data/kb/`, `job-matching.controller.ts`, `job-matching.module.ts`).
-- `src/app.controller.ts`: controller mặc định cho `GET /`.
-- `src/app.service.ts`: service mặc định trả lời controller.
-- `database/`: chứa `migrations/`, `scripts/` và `docs/` (xem [database/README.md](database/README.md)).
-- `nest-cli.json` (`compilerOptions.assets`): cấu hình tự động sao chép toàn bộ tệp dữ liệu Knowledge Base (`.json`, `.md`) trong `src/job-matching/data/` sang `dist/` khi biên dịch (`"include": "job-matching/data/**/*"`) và tự đồng bộ lại ngay khi chỉnh sửa trong chế độ `npm run start:dev` (`"watchAssets": true`).
-- `test/`: cấu hình và test end-to-end (bao gồm `test/job-matching.e2e-spec.ts`).
+- `src/main.ts`, `src/app.module.ts`, `src/common/`: khởi chạy NestJS, `configureHttp`, CORS, exception filter và loopback safeguard.
+- `src/auth/`, `src/supabase/`, `src/database/`: xác thực Supabase dùng chung (`AuthModule`), `SupabaseService` và pool PostgreSQL (`DatabaseModule`).
+- `src/profile/`, `src/cv/`, `src/achievement/`, `src/seekerbot/`: phân hệ Profile, CV Builder, Achievement Library và SeekerBot.
+- `src/job-matching/`, `src/vmi/`: phân hệ Job Matching & Skill Gap và Voice Mock Interview.
+- `contracts/`, `database/`, `scripts/`, `test/`: API contracts, migrations, scripts tích hợp và bộ kiểm thử Unit/E2E.

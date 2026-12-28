@@ -16,5 +16,6 @@ export interface VmiSessionRepository {
   /** Owner's non-SETUP sessions with an answer, filtered before pagination; createdAt DESC, id ASC. */
   findManyByUserId(userId: string, pagination: VmiSessionPagination): Promise<VmiSessionPage>;
   save(session: VmiSession): Promise<void>;
-  findById(id: string): Promise<VmiSession | null>;
+  // Kho thật buộc truyền chủ phiên. Kho thử nghiệm hỗ trợ đọc trực tiếp.
+  findById(id: string, userId?: string): Promise<VmiSession | null>;
 }

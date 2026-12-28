@@ -1,3 +1,4 @@
+import { cloudTls } from './cloud-tls';
 import {
   Injectable,
   Logger,
@@ -37,17 +38,22 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
     // khi cần nối trực tiếp lên Cloud thì đặt DB_TARGET=supabase trong backend/.env.
     const dbTarget = (
       this.configService.get<string>('DB_TARGET') || 'local'
-    ).toLowerCase();
+    ).trim().toLowerCase();
+    // Không chuyển nhầm sang local khi sai tên đích.
+    if (!['local', 'supabase'].includes(dbTarget)) throw new Error('DB_TARGET chỉ nhận local hoặc supabase.');
 
     if (dbTarget === 'supabase') {
       // Dùng bộ biến SUPABASE_DB_* có sẵn trong backend/.env để nối PostgreSQL trên Supabase Cloud (bật SSL).
+      // Cố định tên máy chủ để pg xác minh TLS, không nhận URI.
+      const host = this.configService.get<string>('SUPABASE_DB_HOST')?.trim();
       this.pool = new Pool({
-        host: this.configService.get<string>('SUPABASE_DB_HOST'),
+        host,
         port: Number(this.configService.get<string>('SUPABASE_DB_PORT') || '5432'),
         user: this.configService.get<string>('SUPABASE_DB_USER'),
         password: this.configService.get<string>('SUPABASE_DB_PASSWORD') ?? '',
         database: this.configService.get<string>('SUPABASE_DB_NAME') || 'postgres',
-        ssl: { rejectUnauthorized: false },
+        ssl: cloudTls(host, this.configService.get<string>('SUPABASE_DB_CA_FILE'),
+          this.configService.get<string>('PGSSLMODE')),
       });
     } else {
       // Dùng bộ biến LOCAL_DB_* để nối vào database local (mặc định là hireus trên 127.0.0.1:5432).

@@ -553,7 +553,8 @@ export class VmiService {
   }
 
   private async ownedSession(userId: string, id: string): Promise<VmiSession> {
-    const session = await this.repository.findById(id);
+    // Lọc theo chủ trước khi đọc dữ liệu con.
+    const session = await this.repository.findById(id, userId);
     if (!session || session.userId !== userId) throw new NotFoundException('Session not found.');
     return session;
   }
@@ -647,7 +648,8 @@ export class VmiService {
     if (input.deviceReady !== true) {
       throw new BadRequestException('Device readiness must be confirmed.');
     }
-    const session = await this.repository.findById(id);
+    // Lọc theo chủ trước khi đọc dữ liệu con.
+    const session = await this.repository.findById(id, userId);
     if (!session || session.userId !== userId) {
       throw new NotFoundException('Session not found.');
     }

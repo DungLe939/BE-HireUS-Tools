@@ -1,3 +1,4 @@
+import { IsolatedDatabaseService } from './isolated-database.service';
 import { type INestApplication, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test, type TestingModule } from '@nestjs/testing';
@@ -29,8 +30,7 @@ import {
   type UploadedPdfObject,
 } from '../src/job-matching/providers/storage.provider';
 
-// Ép dùng PostgreSQL local (`hireus`) cho toàn bộ ca kiểm thử tích hợp E2E.
-process.env.DB_TARGET = 'local';
+// Database target phải được inject tường minh; globalSetup xác minh cấu hình trước khi suite khởi tạo.
 
 /**
  * Tạo buffer PDF 1.4 tối giản hợp lệ chứa nội dung văn bản CV (> 30 ký tự)
@@ -380,7 +380,7 @@ class MockLearningResourceProvider implements LearningResourceProvider {
 }
 
 /**
- * Bộ kiểm thử tích hợp E2E cho toàn bộ API `/job-matching/*` trên PostgreSQL local (`hireus`).
+ * Bộ kiểm thử tích hợp E2E cho toàn bộ API `/job-matching/*` trên PostgreSQL test cô lập.
  *
  * Mục tiêu kiểm chứng theo luồng 1 bước (cập nhật 17/12/2026):
  * 1. Thiếu JWT token trả về `401 Unauthorized`.
@@ -434,6 +434,9 @@ describe('JobMatching E2E (/job-matching/*)', () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     })
+      // Adapter kiểm tra đúng pool connection trước AppModule và trước seed/cleanup.
+      .overrideProvider(DatabaseService)
+      .useFactory({ factory: () => new IsolatedDatabaseService() })
       .overrideProvider(LLM_PROVIDER)
       .useValue(llmMock)
       .overrideProvider(STORAGE_PROVIDER)

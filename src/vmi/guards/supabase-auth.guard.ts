@@ -5,6 +5,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import type { CanActivate, ExecutionContext } from '@nestjs/common';
+import { isVmiProduction } from '../vmi-security';
 import { TempAuthGuard } from './temp-auth.guard';
 import type { VmiAuthenticatedRequest } from './temp-auth.guard';
 import { requireSupabaseConnection } from '../utils/supabase-client.util';
@@ -18,7 +19,8 @@ export class SupabaseAuthGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const mode = (process.env.VMI_AUTH_MODE ?? 'temp').trim().toLowerCase();
-    if (mode === 'temp') {
+    // Nếu cấu hình bị đổi sau startup, không cho phép quay lại danh tính tạm.
+    if (mode === 'temp' && !isVmiProduction()) {
       return this.tempGuard.canActivate(context);
     }
     if (mode !== 'supabase') {
@@ -30,7 +32,7 @@ export class SupabaseAuthGuard implements CanActivate {
 
     const request = context.switchToHttp().getRequest<VmiAuthenticatedRequest>();
     const rawHeader = request.headers.authorization;
-    const match = typeof rawHeader === 'string' ? /^Bearer\s+(\S+)$/i.exec(rawHeader.trim()) : null;
+    const match = typeof rawHeader === 'string' ? /^Bearer\s+([A-Za-z0-9._~+/-]+=*)$/i.exec(rawHeader.trim()) : null;
     if (!match) {
       throw new UnauthorizedException('Missing or invalid bearer token.');
     }
@@ -59,7 +61,8 @@ export class SupabaseAuthGuard implements CanActivate {
       });
     }
 
-    if (response.status === 401 || response.status === 403) {
+    // Auth có thể trả 400 cho thông tin xác thực sai định dạng.
+    if (response.status === 400 || response.status === 401 || response.status === 403) {
       throw new UnauthorizedException('Invalid or expired access token.');
     }
     if (!response.ok) {
@@ -69,11 +72,21 @@ export class SupabaseAuthGuard implements CanActivate {
       });
     }
 
-    const body: unknown = await response.json();
+    // Nội dung trả về lỗi hoặc bị ngắt giữa chừng cũng là lỗi dịch vụ xác thực.
+    let body: unknown;
+    try {
+      body = await response.json();
+    } catch {
+      throw new ServiceUnavailableException({
+        code: 'VMI_AUTH_UNAVAILABLE',
+        message: 'Authentication verification failed.',
+      });
+    }
     const userId = typeof body === 'object' && body !== null && typeof (body as { id?: unknown }).id === 'string'
       ? (body as { id: string }).id.trim()
       : '';
-    if (!userId) {
+    // Chỉ nhận UUID từ Auth, không dùng định danh do trình duyệt gửi.
+    if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(userId)) {
       throw new UnauthorizedException('Authenticated user identity is missing.');
     }
 

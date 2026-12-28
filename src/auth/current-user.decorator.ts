@@ -3,33 +3,32 @@ import {
   type ExecutionContext,
   UnauthorizedException,
 } from '@nestjs/common';
-import type { Request } from 'express';
+import type {
+  AuthSource,
+  AuthenticatedRequest,
+  AuthenticatedRlsUser,
+  AuthenticatedUser,
+} from './auth.types';
 
-// Thông tin người dùng đã qua xác thực do SupabaseAuthGuard gắn vào request.
-export interface AuthenticatedUser {
-  id: string;
-  email?: string | null;
-  authSource: 'supabase_jwt' | 'dev_header';
-}
+export type {
+  AuthSource,
+  AuthenticatedRequest,
+  AuthenticatedRlsUser,
+  AuthenticatedUser,
+};
 
-// Mở rộng kiểu Request của Express để Controller/Decorator truy cập request.user an toàn kiểu.
-export interface AuthenticatedRequest extends Request {
-  user?: AuthenticatedUser;
-}
-
-/**
- * Custom Parameter Decorator `@CurrentUser()` của NestJS.
- *
- * Dùng trực tiếp trong tham số của hàm Controller (sau khi đã gắn `@UseGuards(SupabaseAuthGuard)`),
- * ví dụ: `create(@CurrentUser() user: AuthenticatedUser)`.
- * Nếu request chưa qua Guard hoặc thiếu `request.user`, decorator sẽ ném lỗi 401 Unauthorized.
- */
+// Lấy identity đã được guard xác minh (ưu tiên currentUser, tương thích ngược request.user của Job Matching).
 export const CurrentUser = createParamDecorator(
-  (_data: unknown, ctx: ExecutionContext): AuthenticatedUser => {
-    const request = ctx.switchToHttp().getRequest<AuthenticatedRequest>();
-    if (!request.user) {
-      throw new UnauthorizedException('Chưa xác thực người dùng cho yêu cầu này.');
+  (_data: unknown, context: ExecutionContext): AuthenticatedUser => {
+    const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
+    const identity = request.currentUser ?? request.user;
+    if (!identity) {
+      throw new UnauthorizedException({
+        code: 'UNAUTHENTICATED',
+        message: 'Request chưa có identity đã xác minh.',
+      });
     }
-    return request.user;
+
+    return identity;
   },
 );

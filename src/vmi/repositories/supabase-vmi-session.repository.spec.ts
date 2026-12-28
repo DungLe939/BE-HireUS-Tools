@@ -122,6 +122,15 @@ describe('SupabaseVmiSessionRepository', () => {
   });
 
   // Kiểm tra đọc lại phiên kèm lượt hỏi và báo cáo, ưu tiên final_answer_text khi tồn tại.
+  // Nếu upstream trả nhầm chủ, dừng trước khi tải lượt hoặc báo cáo.
+  it('không đọc dữ liệu con của phiên khác chủ', async () => {
+    const mock = jest.fn().mockResolvedValue(jsonResponse([{ user_id: 'other' }]));
+    global.fetch = mock;
+    expect(await repository.findById('session', 'owner')).toBeNull();
+    expect(mock).toHaveBeenCalledTimes(1);
+    expect(String(mock.mock.calls[0][0])).toContain('user_id=eq.owner');
+  });
+
   it('rehydrates session, turns and report in findById', async () => {
     const fetchMock = jest.fn()
       .mockResolvedValueOnce(jsonResponse([
@@ -177,7 +186,9 @@ describe('SupabaseVmiSessionRepository', () => {
       ]));
     global.fetch = fetchMock as typeof fetch;
 
-    const found = await repository.findById('11111111-1111-4111-8111-111111111111');
+    // Xác nhận kho thực sự gửi bộ lọc theo chủ phiên.
+    const found = await repository.findById('11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222');
+    expect(String((global.fetch as jest.Mock).mock.calls[0][0])).toContain('user_id=eq.22222222');
     expect(found).not.toBeNull();
     expect(found?.turns[0].answerText).toBe('Ban cuoi Qwen');
     expect(found?.turns[0].draftAnswerText).toBe('Ban nhap');

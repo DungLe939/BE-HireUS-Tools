@@ -1,34 +1,60 @@
-import { ValidationPipe } from '@nestjs/common';
+import { assertVmiSecurity } from './vmi/vmi-security';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
+import { configureHttp } from './common/configure-http';
+import { resolveHttpListenHost } from './common/http-listen-host';
 
-// Điểm khởi chạy máy chủ HTTP NestJS kèm kiểm tra DTO đầu vào và cấu hình CORS cho Frontend.
+// Điểm khởi chạy máy chủ HTTP NestJS: áp dụng pipe/filter dùng chung, CORS theo origin hợp lệ và lắng nghe cổng Backend.
 async function bootstrap() {
+  // AppModule đã nạp môi trường. Chặn cấu hình VMI sai trước mọi khởi tạo provider.
+  assertVmiSecurity();
   const app = await NestFactory.create(AppModule);
-  const configService = app.get(ConfigService);
+  configureHttp(app);
 
-  // Tự động lọc bỏ trường lạ ngoài DTO, chặn field không khai báo và ép kiểu dữ liệu ở mọi route.
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-    }),
+  const configService = app.get(ConfigService);
+  const nodeEnvironment =
+    configService.get<string>('NODE_ENV') ?? process.env.NODE_ENV;
+  const allowUnauthenticatedSeekerBot =
+    configService
+      .get<string>('SEEKERBOT_DEV_ALLOW_UNAUTHENTICATED')
+      ?.trim()
+      .toLowerCase() === 'true';
+
+  // Khi bật dev bypass cho SeekerBot, ép bind loopback để không phơi proxy AI ra mạng.
+  const loopbackOnlyHost = resolveHttpListenHost(
+    nodeEnvironment,
+    allowUnauthenticatedSeekerBot,
   );
 
-  // Cho phép trình duyệt chạy Next.js (mặc định localhost:3000) gọi API sang cổng Backend.
-  const frontendOrigin =
-    configService.get<string>('FRONTEND_ORIGIN') || 'http://localhost:3000';
+  // Giữ CORS tương thích cả nhiều origin phân cách bằng dấu phẩy lẫn credentials cho các phân hệ.
+  const rawOrigins = configService.get<string>('FRONTEND_ORIGIN', '');
+  const configuredOrigins = rawOrigins
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+  const allowedOrigins =
+    configuredOrigins.length > 0 ? configuredOrigins : ['http://localhost:3000'];
+
   app.enableCors({
-    origin: frontendOrigin,
+    origin: allowedOrigins,
     credentials: true,
+    methods: ['GET', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Authorization', 'Content-Type'],
   });
 
-  // Đọc cổng chạy từ backend/.env (mặc định 3001 để chạy song song với Next.js ở cổng 3000); hỗ trợ tùy chọn HOST cho testbed loopback.
-  const port = Number(configService.get<string>('PORT') || '3001');
-  const host = configService.get<string>('HOST')?.trim();
-  if (host) await app.listen(port, host);
-  else await app.listen(port);
+  // Ưu tiên cổng cấu hình từ Backend .env (mặc định 3001 để chạy song song với Next.js ở 3000).
+  const port = Number(
+    configService.get<string>('PORT') || process.env.PORT || '3001',
+  );
+  const configuredHost = configService.get<string>('HOST')?.trim();
+  const listenHost = loopbackOnlyHost ?? configuredHost;
+
+  if (listenHost) {
+    await app.listen(port, listenHost);
+    return;
+  }
+
+  await app.listen(port);
 }
 void bootstrap();

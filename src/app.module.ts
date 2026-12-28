@@ -1,21 +1,31 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { AchievementModule } from './achievement/achievement.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
+import { CvModule } from './cv/cv.module';
 import { DatabaseModule } from './database/database.module';
 import { JobMatchingModule } from './job-matching/job-matching.module';
+import { ProfileModule } from './profile/profile.module';
+import { SeekerBotModule } from './seekerbot/seekerbot.module';
+import { SupabaseModule } from './supabase/supabase.module';
 import { VmiModule } from './vmi/vmi.module';
 
-// Module gốc của ứng dụng NestJS, nạp biến môi trường .env, xác thực Supabase, kết nối PostgreSQL toàn cục và các phân hệ nghiệp vụ.
+// Module gốc của Backend HireUS: hợp nhất cấu hình dùng chung, xác thực, kết nối DB/Supabase và 4 phân hệ nghiệp vụ.
 @Module({
   imports: [
-    // Nạp tự động backend/.env (PORT, DB_TARGET, LOCAL_DB_*, SUPABASE_*, LLM_*) cho toàn bộ module.
+    // Nạp tự động .env dùng chung (PORT, DB_TARGET, LOCAL_DB_*, SUPABASE_*, SEEKERBOT_*, LLM_*, VMI_*).
     ConfigModule.forRoot({
       isGlobal: true,
     }),
-    AuthModule,
     DatabaseModule,
+    SupabaseModule,
+    AuthModule,
+    ProfileModule,
+    CvModule,
+    AchievementModule,
+    SeekerBotModule,
     JobMatchingModule,
     VmiModule,
   ],

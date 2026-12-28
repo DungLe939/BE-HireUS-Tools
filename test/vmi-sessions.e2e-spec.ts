@@ -164,6 +164,20 @@ describe('VMI sessions (e2e)', () => {
     try {
       if (environment === undefined) delete process.env.NODE_ENV;
       else process.env.NODE_ENV = environment;
+      // Đổi môi trường sau khi tạo module không được phép lưu phiên tạm trong production.
+      if (environment === 'production') {
+        const save = jest.spyOn(repository, 'save');
+        try {
+          const denied = await create('header-user-a').expect(503);
+          expect(denied.body.code).toBe('VMI_AUTH_MISCONFIGURED');
+          expect(denied.body.id).toBeUndefined();
+          await start(randomUUID(), 'header-user-b').expect(503);
+          expect(save).not.toHaveBeenCalled();
+        } finally {
+          save.mockRestore();
+        }
+        return;
+      }
       const created = await create('header-user-a').expect(201);
       expect((await repository.findById(created.body.id))!.userId).toBe('vmi-mock-user');
       await start(created.body.id, 'header-user-b').expect(200);

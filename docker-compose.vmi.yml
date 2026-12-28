@@ -120,7 +120,7 @@ services:
       # Để bật hậu xử lý Qwen3-ASR trên Kaggle GPU, đặt VMI_QWEN_FINAL_ENABLED=true và QWEN_ASR_BASE_URL=https://...
       VMI_QWEN_FINAL_ENABLED: ${VMI_QWEN_FINAL_ENABLED:-false}
       QWEN_ASR_BASE_URL: ${QWEN_ASR_BASE_URL:-}
-    command: sh -c "npm ci && npm run build && node dist/main"
+    command: sh -c "npm ci && npm run build && npm run start:prod"
     ports:
       - "${BACKEND_PORT:-3001}:${BACKEND_PORT:-3001}"
     depends_on:

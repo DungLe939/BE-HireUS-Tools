@@ -210,14 +210,16 @@ export class SupabaseVmiSessionRepository implements VmiSessionRepository {
   }
 
   // Đọc chi tiết một phiên kèm toàn bộ lượt hỏi đáp theo thứ tự và báo cáo đánh giá (nếu có).
-  async findById(id: string): Promise<VmiSession | null> {
+  async findById(id: string, userId: string): Promise<VmiSession | null> {
+    // Không đọc dữ liệu khi thiếu danh tính.
+    if (!userId) return null;
     const sessionRows = await readJsonArray<SessionRow>(
       await supabaseRestRequest('interview_sessions', {
-        query: { id: `eq.${id}`, limit: '1' },
+        query: { id: `eq.${id}`, user_id: `eq.${userId}`, limit: '1' },
       }),
     );
     const row = sessionRows[0];
-    if (!row) return null;
+    if (!row || row.user_id !== userId) return null;
 
     const [turnRows, reportRows] = await Promise.all([
       readJsonArray<TurnRow>(

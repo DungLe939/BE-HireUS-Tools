@@ -1,11 +1,14 @@
 import { Global, Module } from '@nestjs/common';
+import { SupabaseModule } from '../supabase/supabase.module';
+import { AuthService } from './auth.service';
+import { RequireAccessTokenGuard } from './require-access-token.guard';
 import { SupabaseAuthGuard } from './supabase-auth.guard';
 
-// Module toàn cục (@Global) cung cấp lớp xác thực Supabase cho mọi phân hệ trong Backend.
-// Mọi module khác có thể gắn trực tiếp `@UseGuards(SupabaseAuthGuard)` lên Controller mà không cần import lại AuthModule.
+// Module toàn cục (@Global) thống nhất xác thực Supabase JWT cho cả Cụm 1 (RLS) và Job Matching.
 @Global()
 @Module({
-  providers: [SupabaseAuthGuard],
-  exports: [SupabaseAuthGuard],
+  imports: [SupabaseModule],
+  providers: [AuthService, SupabaseAuthGuard, RequireAccessTokenGuard],
+  exports: [AuthService, SupabaseAuthGuard, RequireAccessTokenGuard],
 })
 export class AuthModule {}

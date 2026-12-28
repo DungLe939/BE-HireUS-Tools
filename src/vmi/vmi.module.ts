@@ -20,10 +20,13 @@ import { VMI_SESSION_REPOSITORY } from './interfaces/vmi-session-repository.inte
 import { InMemoryVmiSessionRepository } from './repositories/in-memory-vmi-session.repository';
 import { SupabaseVmiSessionRepository } from './repositories/supabase-vmi-session.repository';
 import { VmiController } from './vmi.controller';
+import { assertVmiSecurity } from './vmi-security';
 import { VmiService } from './vmi.service';
 
 // Chọn chế độ lưu trữ VMI từ biến môi trường: mặc định memory cho test/testbed, supabase cho môi trường thật.
 function resolveStorageMode(): 'memory' | 'supabase' {
+  // Bảo vệ cả trường hợp khởi tạo module ngoài main.
+  assertVmiSecurity();
   const mode = (process.env.VMI_STORAGE_MODE ?? 'memory').trim().toLowerCase();
   if (mode === 'memory' || mode === 'supabase') return mode;
   throw new Error('VMI_STORAGE_MODE chỉ nhận memory hoặc supabase.');

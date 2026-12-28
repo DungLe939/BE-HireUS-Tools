@@ -32,7 +32,8 @@ export class VmiController {
 
   // Phục vụ WAV câu đệm chuyển tiếp đã được cache sẵn theo ngôn ngữ và mã câu để phát tức thì khi chuyển lượt.
   @Get('audio/bridges/:language/:bridgeId')
-  @Header('Cache-Control', 'public, max-age=86400')
+  // Không cho cache dùng chung phục vụ lại WAV khi chưa xác thực.
+  @Header('Cache-Control', 'private, no-store')
   async getBridgeAudio(
     @Param('language') language: string,
     @Param('bridgeId') bridgeId: string,
