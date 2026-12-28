@@ -1,27 +1,14 @@
-"""Unit test cho tokenizer kỹ thuật và bộ mã hóa BM25 SparseVector."""
-
-# Cho phép dùng type hint hiện đại mà không đánh giá ngay lúc import.
 from __future__ import annotations
 
-# Nhóm thư viện chuẩn Python phục vụ tạo chuỗi NFD và chạy unittest.
-import unicodedata  # Tạo chuỗi tiếng Việt tách dấu NFD để kiểm thử NFC.
-import unittest  # Khung kiểm thử tự động tích hợp sẵn của Python.
+import unittest
+import unicodedata
 
-# Nhóm module nội bộ (nạp `_bootstrap` trước để gắn gốc dịch vụ vào sys.path).
-import _bootstrap  # noqa: F401
-from app.sparse import (  # Import tường minh tránh `import *` sai chuẩn PEP 8.
-    BM25SparseEncoder,  # Bộ mã hóa TF BM25 cho tài liệu và truy vấn.
-    SparseVectorData,  # Cấu trúc vector thưa `(indices, values)`.
-    _format_vi,  # Hàm nội bộ bỏ dấu tiếng Việt (kể cả chữ đ/Đ).
-    build_sparse_query_text,  # Hàm ghép nhãn và trích dẫn JD tự nhiên.
-    token_to_index,  # Hàm băm tất định token sang chỉ số nguyên 31-bit.
-    tokenize_technical_text,  # Hàm tách từ kỹ thuật bảo toàn C++/C#/.NET.
-)
+import _bootstrap
+from app.sparse import _format_vi
+from app.sparse import *
 
-
-# Kiểm thử hàm nội bộ bỏ dấu tiếng Việt `_format_vi`.
+# _format_vi
 class FormatViTests(unittest.TestCase):
-    """Kiểm thử chuyển đổi tiếng Việt có dấu sang không dấu."""
 
     def test_basic_vietnamese_words(self) -> None:
         """Ca bình thường: dấu kép, chữ đ thường và cả câu."""
@@ -40,7 +27,7 @@ class FormatViTests(unittest.TestCase):
         self.assertEqual(_format_vi("C++ C# .NET gRPC"), "C++ C# .NET gRPC")
 
 
-# Kiểm thử hàm tách từ kỹ thuật `tokenize_technical_text`.
+# tokenize_technical_text
 class TokenizeTechnicalTextTests(unittest.TestCase):
     """Kiểm thử hàm tách từ kỹ thuật `tokenize_technical_text`."""
 
@@ -61,7 +48,7 @@ class TokenizeTechnicalTextTests(unittest.TestCase):
                 "va",
                 "ci/cd",
                 "ci",
-                "cd",
+                "cd"
             ],
         )
 
@@ -76,20 +63,14 @@ class TokenizeTechnicalTextTests(unittest.TestCase):
     def test_toggles_ascii_folding_and_normalizes_nfd_input(self) -> None:
         """Kiểm tra tắt/bật bản không dấu và chuẩn hóa chuỗi NFD về NFC."""
         self.assertEqual(
-            tokenize_technical_text(
-                "Định tuyến BGP",
-                include_ascii_folded=False,
-            ),
+            tokenize_technical_text("Định tuyến BGP", include_ascii_folded=False),
             ["định", "tuyến", "bgp"],
         )
         self.assertEqual(
-            tokenize_technical_text(
-                "Định tuyến BGP",
-                include_ascii_folded=True,
-            ),
+            tokenize_technical_text("Định tuyến BGP", include_ascii_folded=True),
             ["định", "dinh", "tuyến", "tuyen", "bgp"],
         )
-        # Dữ liệu tiếng Việt tách dấu NFD (hay gặp trên macOS) vẫn ra NFC.
+        # Dữ liệu tiếng Việt tách dấu NFD (hay gặp trên macOS) vẫn ra NFC chuẩn.
         nfd_text = unicodedata.normalize("NFD", "Kinh nghiệm")
         self.assertEqual(
             tokenize_technical_text(nfd_text),
@@ -111,9 +92,8 @@ class TokenizeTechnicalTextTests(unittest.TestCase):
         )
 
 
-# Kiểm thử lớp dữ liệu bất biến `SparseVectorData`.
+# SparseVectorData
 class SparseVectorDataTests(unittest.TestCase):
-    """Kiểm thử thuộc tính rỗng và ràng buộc độ dài của vector thưa."""
 
     def test_is_empty_property(self) -> None:
         """Vector rỗng trả `is_empty=True`, có phần tử trả `False`."""
@@ -126,9 +106,8 @@ class SparseVectorDataTests(unittest.TestCase):
             SparseVectorData(indices=[1, 2], values=[1.0])
 
 
-# Kiểm thử hàm băm tất định `token_to_index`.
+# token_to_index
 class TokenToIndexTests(unittest.TestCase):
-    """Kiểm thử tính tất định, miền giá trị 31-bit và khả năng phân biệt."""
 
     def test_deterministic_and_within_31bit_range(self) -> None:
         """Cùng token luôn ra đúng 1 số nguyên 31-bit không âm."""
@@ -146,12 +125,11 @@ class TokenToIndexTests(unittest.TestCase):
         self.assertEqual(len({idx_cpp, idx_csharp, idx_dotnet}), 3)
 
 
-# Kiểm thử hàm tạo chuỗi truy vấn từ khóa `build_sparse_query_text`.
+# build_sparse_query_text
 class BuildSparseQueryTextTests(unittest.TestCase):
-    """Kiểm thử ghép nhãn, khử trùng trích dẫn JD và cắt độ dài."""
 
     def test_merges_label_and_cleans_quote_whitespace(self) -> None:
-        """Gộp khoảng trắng, xuống dòng thừa trong `jd_quote` và nối nhãn."""
+        """Gộp khoảng trắng, xuống dòng thừa trong `jd_quote` và nối vào nhãn."""
         self.assertEqual(
             build_sparse_query_text("Apache Kafka", "  Xây dựng\n  Kafka  "),
             "Apache Kafka Xây dựng Kafka",
@@ -174,7 +152,7 @@ class BuildSparseQueryTextTests(unittest.TestCase):
         self.assertEqual(build_sparse_query_text("   ", None), "")
 
 
-# Kiểm thử toàn bộ hành vi của `BM25SparseEncoder`.
+# BM25SparseEncoderTests
 class BM25SparseEncoderTests(unittest.TestCase):
     """Kiểm thử toàn diện bộ mã hóa `BM25SparseEncoder`."""
 
@@ -194,7 +172,7 @@ class BM25SparseEncoderTests(unittest.TestCase):
     def test_encode_passages_matches_bm25_tf_formula_and_sorted_indices(
         self,
     ) -> None:
-        """Khớp công thức TF BM25 và bảo đảm `indices` tăng dần, duy nhất."""
+        """Khớp đúng công thức TF BM25 và bảo đảm `indices` tăng dần, duy nhất."""
         encoder = BM25SparseEncoder(k1=1.5, b=0.75)
         # 1 tài liệu chỉ có title="Python" -> tf=3, doc_len=3, avgdl=3.
         # Công thức: (3 * (1.5 + 1)) / (3 + 1.5 * 1) = 7.5 / 4.5 = 5 / 3.
@@ -204,7 +182,7 @@ class BM25SparseEncoderTests(unittest.TestCase):
         self.assertAlmostEqual(vecs[0].values[0], 5.0 / 3.0, places=6)
 
     def test_field_weights_title_outranks_keywords_and_summary(self) -> None:
-        """`title` (x3) > `keywords` (x2) > `content_summary` (x1) cùng dài."""
+        """`title` (x3) > `keywords` (x2) > `content_summary` (x1) cùng độ dài."""
         encoder = BM25SparseEncoder()
         records = [
             {
@@ -280,7 +258,6 @@ class BM25SparseEncoderTests(unittest.TestCase):
         q_vec = encoder.encode_query(long_text)
         self.assertIn(token_to_index("kafka"), q_vec.indices)
         self.assertNotIn(token_to_index("clickhouse"), q_vec.indices)
-
 
 if __name__ == "__main__":
     unittest.main()
