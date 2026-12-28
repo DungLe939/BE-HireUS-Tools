@@ -6,15 +6,11 @@ from __future__ import annotations
 import ast
 from dataclasses import dataclass
 import json
-from pathlib import Path
 import re
-import sys
 import unittest
 
-# Đưa thư mục gốc `skill-gap-rag` vào `sys.path` để chạy discover từ gốc.
-SERVICE_ROOT = Path(__file__).resolve().parent.parent
-if str(SERVICE_ROOT) not in sys.path:
-    sys.path.insert(0, str(SERVICE_ROOT))
+# Nạp `SERVICE_ROOT` dùng chung từ `_bootstrap` (tự thêm vào `sys.path`).
+from _bootstrap import SERVICE_ROOT
 
 # Các thành phần thuần Python của `app.retriever` (không cần fastapi/qdrant).
 from app.retriever import (  # noqa: E402
