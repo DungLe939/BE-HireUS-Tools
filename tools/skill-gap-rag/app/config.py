@@ -8,6 +8,8 @@ from __future__ import annotations
 # dẫn đa hệ điều hành.
 # `dataclass`: decorator tự sinh `__init__`, `__repr__` cho lớp dữ liệu.
 from dataclasses import dataclass
+# `math`: kiểm tra giá trị float hữu hạn (`isfinite`) cho ngưỡng sparse.
+import math
 # `os`: đọc biến môi trường hệ thống (`os.getenv`).
 import os
 # `Path`: xử lý đường dẫn tệp an toàn trên macOS/Linux (Colab) lẫn Windows.
@@ -64,6 +66,29 @@ def _parse_float(raw: str | None, default: float) -> float:
         return default
 
 
+def _parse_optional_float(raw: str | None) -> float | None:
+    """Đọc ngưỡng điểm sparse từ biến môi trường.
+
+    Ví dụ: `"2.5"` → `2.5`, `"-0.5"` → `0.0`, `""` → `None`.
+    """
+    # Để trống nghĩa là không lọc theo điểm sparse.
+    if raw is None or not raw.strip():
+        return None
+
+    # Bỏ qua chuỗi lỗi như `"abc"` để vẫn khởi động được dịch vụ.
+    try:
+        val = float(raw.strip())
+    except ValueError:
+        return None
+
+    # `float()` chấp nhận `nan` và `inf`, nhưng Qdrant cần ngưỡng hữu hạn.
+    if not math.isfinite(val):
+        return None
+
+    # Chặn ngưỡng âm. Điểm BM25/IDF có thể vượt 1.0.
+    return max(0.0, val)
+
+
 def _parse_int(raw: str | None, default: int) -> int:
     """Chuyển chuỗi biến môi trường sang int, lùi về `default` nếu lỗi."""
     if raw is None or not raw.strip():
@@ -108,6 +133,10 @@ class RagSettings:
     host: str
     # Cổng TCP của Uvicorn (mặc định 8000).
     port: int
+    # Bật tìm theo ngữ nghĩa và từ khóa, rồi gộp thứ hạng bằng RRF.
+    hybrid_enabled: bool = True
+    # Điểm sparse tối thiểu ở tầng 2 và 3. `None` bỏ lọc theo điểm.
+    sparse_score_threshold: float | None = None
 
 
 def load_settings(env_file: Path | None = None) -> RagSettings:
@@ -185,4 +214,10 @@ def load_settings(env_file: Path | None = None) -> RagSettings:
         host=(os.getenv("HOST") or "0.0.0.0").strip(),
         # Cổng chạy dịch vụ FastAPI (mặc định 8000).
         port=_parse_int(os.getenv("PORT"), 8000),
+        # Bật Hybrid mặc định nếu biến môi trường chưa được đặt.
+        hybrid_enabled=_parse_bool(os.getenv("RAG_HYBRID_ENABLED"), True),
+        # Đọc ngưỡng sparse riêng. Để trống thì vẫn tìm theo từ khóa.
+        sparse_score_threshold=_parse_optional_float(
+            os.getenv("RAG_SPARSE_SCORE_THRESHOLD")
+        ),
     )

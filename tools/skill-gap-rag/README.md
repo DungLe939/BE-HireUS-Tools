@@ -69,10 +69,29 @@ Vì định dạng JSON không hỗ trợ comment trực tiếp, ý nghĩa từn
 
 ## 3. Luồng truy xuất RAG (`POST /resources/search`)
 
-1. **Tầng 1 — Khớp mã chuẩn KB:** Nếu request có `canonicalCode`, lọc các bản ghi có `canonical_codes` chứa mã đó, ưu tiên đa dạng `resource_type` (`docs`, `course`, `roadmap`...) và xếp hạng theo vector similarity với `label`. Khi bật `RAG_STRICT_CANONICAL_MATCH=true` (mặc định) và Tầng 1 đã có ít nhất 1 tài liệu, hệ thống dừng tại đây để tránh nhồi lệch công nghệ khác.
-2. **Tầng 2 — Mở rộng cùng nhóm thuộc tính:** Khi không có `canonicalCode` (hoặc Tầng 1 chưa có tài liệu), truy vấn trong phạm vi `featureKey` và tiền tố nhóm (ví dụ `languages.`) với ngưỡng `RAG_SCORE_THRESHOLD` (mặc định `0.55`).
-3. **Tầng 3 — Tìm kiếm ngữ nghĩa toàn cục:** Nếu vẫn thiếu (hoặc gặp kỹ năng mới chưa nằm trong KB), tìm kiếm ngữ nghĩa trên toàn bộ collection Qdrant.
-4. **Hậu kiểm:** Khử trùng theo `url`, kiểm tra định dạng `https?://`, cắt độ dài `title` (≤ 300) và `providerName` (≤ 150) đúng với `AdaptiveLearningResourceProvider`.
+1. **Khớp mã chuẩn.** Lọc tài liệu theo `canonicalCode` và xếp hạng trong tập
+   cùng mã, bỏ lọc theo điểm. Với `RAG_STRICT_CANONICAL_MATCH=true` (mặc định),
+   truy xuất dừng nếu tầng này đã có tài liệu hợp lệ.
+2. **Mở rộng cùng nhóm kỹ năng.** Nếu còn thiếu kết quả, tìm theo `featureKey`
+   và tiền tố nhóm, ví dụ `languages.`. Kênh dense áp `RAG_SCORE_THRESHOLD`
+   (mặc định `0.55`), kênh sparse áp ngưỡng riêng nếu đã đặt.
+3. **Tìm trong toàn collection.** Nếu vẫn thiếu, tìm tiếp trên toàn kho với
+   ngưỡng điểm của từng kênh như ở tầng hai.
+4. **Kiểm tra kết quả.** Truy xuất ưu tiên vai trò và đa dạng loại tài liệu
+   trong từng tầng, loại URL trùng, kiểm tra định dạng URL và giới hạn độ dài
+   `title` (300 ký tự) và `providerName` (150 ký tự).
+
+Mặc định `RAG_HYBRID_ENABLED=true`. Qdrant tìm theo ngữ nghĩa (vector dense)
+và từ khóa (vector thưa BM25), rồi gộp hai thứ hạng bằng RRF. Truy vấn từ khóa
+lấy tên kỹ năng và đoạn trích JD. Khi vector thưa rỗng, Qdrant chỉ tìm trên
+kênh `dense`. Để trống `RAG_SPARSE_SCORE_THRESHOLD` để bỏ lọc theo điểm sparse
+ở tầng hai và ba. Ngưỡng này có thể lớn hơn `1.0`.
+
+Nếu đang dùng collection Qdrant chỉ có vector dense, đặt
+`RAG_HYBRID_ENABLED=false` để tiếp tục dùng collection đó. Để bật Hybrid,
+đặt `QDRANT_COLLECTION` thành tên mới, ví dụ `hireus_learning_resources_hybrid`,
+rồi chạy `python3 scripts/ingest.py` từ thư mục `skill-gap-rag` để nạp lại
+tài liệu với hai kênh vector. Dịch vụ dùng cùng cấu hình khi tự nạp lúc khởi động.
 
 ## 4. Chạy trên Google Colab qua Google Colab Extension
 
@@ -100,10 +119,11 @@ cp .env.example .env
 uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
-Chạy unit test bằng thư viện chuẩn Python (không cần cài thêm gói ngoài):
+Từ thư mục `backend/tools/skill-gap-rag`, chạy bộ kiểm thử bằng `unittest`.
+Ca tích hợp với Qdrant trong RAM chỉ chạy khi đã cài `qdrant-client`.
 
 ```bash
-python3 -m unittest discover -s backend/tools/skill-gap-rag/tests -v
+python3 -m unittest discover -s tests -t . -v
 ```
 
 ## 6. Đánh giá chất lượng truy xuất (`eval/`) & Benchmark trên Google Colab
