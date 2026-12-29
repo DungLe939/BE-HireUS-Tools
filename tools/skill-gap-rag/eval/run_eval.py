@@ -27,6 +27,7 @@ from datetime import (
 )
 import hashlib  # Tính mã băm SHA-256 khóa đúng phiên bản kho 599 bản ghi.
 import json  # Đọc bộ đề/kho học liệu và xuất báo cáo kết quả dạng JSON.
+import math  # Kiểm tra ngưỡng sparse có phải số hữu hạn.
 import os  # Đọc khóa `RAG_API_KEY` từ biến môi trường khi chạy chế độ HTTP.
 from pathlib import Path  # Xử lý đường dẫn tệp an toàn trên macOS/Linux/Colab.
 import sys  # Bổ sung `SERVICE_ROOT` vào `sys.path` khi chạy script trực tiếp.
@@ -561,8 +562,15 @@ def sweep_thresholds_inprocess(
     strict_canonical_match: bool,
     # Ngưỡng Top K chấm đầu ra cuối.
     k: int = 3,
+    # Bộ mã hóa BM25. `None` thì chỉ tìm theo ngữ nghĩa.
+    sparse_encoder: Any = None,
+    # Ngưỡng điểm từ khóa ở tầng 2 và 3, giữ nguyên trong mỗi lượt quét.
+    sparse_score_threshold: float | None = None,
 ) -> list[dict[str, Any]]:
-    """Quét nhanh nhiều giá trị `score_threshold` trên cùng bộ vector RAM."""
+    """Thử nhiều ngưỡng dense trên cùng bộ vector lưu trong RAM.
+
+    Ví dụ: thử lần lượt 0.5 và 0.7 trong khi giữ nguyên ngưỡng sparse 0.25.
+    """
     # Lazy-import để module `run_eval` giữ được khả năng import thuần stdlib.
     from app.retriever import SkillGapRetriever
 
@@ -571,8 +579,10 @@ def sweep_thresholds_inprocess(
         retriever = SkillGapRetriever(
             embedder=embedder,  # Tái sử dụng cache vector đã tính từ lượt đầu.
             store=store,  # Kho vector Qdrant đang lưu sẵn 599 bản ghi.
-            score_threshold=threshold,  # Giá trị ngưỡng COSINE đang thử nghiệm.
-            strict_canonical_match=strict_canonical_match,  # Giữ nguyên Tầng 1.
+            score_threshold=threshold,  # Ngưỡng COSINE đang thử nghiệm.
+            strict_canonical_match=strict_canonical_match,  # Giữ Tầng 1.
+            sparse_encoder=sparse_encoder,  # Giữ nguyên nhánh BM25 nếu bật.
+            sparse_score_threshold=sparse_score_threshold,  # Ngưỡng Sparse.
         )
 
         def _search_for_threshold(
@@ -651,45 +661,91 @@ def _make_inprocess_diagnostic_fn(
     url_to_id: Mapping[str, str],
     # Cờ strict để mô phỏng đúng phạm vi ứng viên Tầng 1 khi chẩn đoán.
     strict_canonical_match: bool,
+    # Bộ mã hóa BM25 để lấy ứng viên Hybrid khi chẩn đoán.
+    sparse_encoder: Any = None,
 ) -> Callable[[Mapping[str, Any], int], tuple[list[str], float | None]]:
-    """Tạo hàm lấy Top-M chẩn đoán không lọc ngưỡng và điểm COSINE Top-1."""
+    """Tạo hàm lấy ứng viên chẩn đoán và điểm COSINE cao nhất toàn kho.
+
+    Điểm cao nhất luôn lấy từ kênh dense. Khi bật Hybrid, danh sách
+    ứng viên dùng cả hai kênh và bỏ lọc theo điểm để tính `Rec@Diag`.
+    """
+    # Import tại chỗ để tách phần dựng truy vấn khỏi lúc nạp CLI.
     from app.retriever import build_search_query_text
+    from app.sparse import build_sparse_query_text
 
     def _diagnose(
         req: Mapping[str, Any],
         top_k: int,
     ) -> tuple[list[str], float | None]:
+        """Trả tối đa `top_k` mã tài liệu và điểm dense của một câu hỏi."""
+        # Tên kỹ năng và đoạn JD được dùng để dựng cả hai dạng truy vấn.
+        label_text = str(req.get("label") or "")
+        jd_quote = req.get("jd_quote")
         query_text = build_search_query_text(
             # Nhãn kỹ năng gốc của câu hỏi trong bộ đề.
-            label=str(req.get("label") or ""),
+            label=label_text,
             # Khóa nhóm thuộc tính KB (đổi dấu chấm/gạch thành dấu cách).
             feature_key=str(req.get("feature_key") or ""),
             # Mã chuẩn KB nếu có (vd 'FW_NESTJS') để vector sát nghĩa hơn.
             canonical_code=req.get("canonical_code"),
             # Trích dẫn JD gốc giúp kéo đúng tài liệu chuyên sâu.
-            jd_quote=req.get("jd_quote"),
+            jd_quote=jd_quote,
             # Vai trò chuyên môn đích để giữ ngữ cảnh khớp retriever.
             target_role=req.get("target_role"),
         )
         query_vector = embedder.embed_query(query_text)
 
-        # Luôn truy vấn Top toàn cục không lọc ngưỡng để đo điểm COSINE Top-1
-        # phục vụ bảng phân phối điểm giữa câu dương (`code=null`) và câu bẫy.
-        global_limit = max(1, top_k)
-        global_hits = list(
-            store.search(
-                query_vector=query_vector,  # Vector truy vấn (lấy từ cache).
-                limit=global_limit,  # Lấy đủ M ứng viên chẩn đoán.
-                score_threshold=None,  # Bỏ ngưỡng để nhìn được điểm thật.
+        # Khi chỉ dùng dense, một lượt tìm toàn kho đủ cho cả hai kết quả.
+        if sparse_encoder is None:
+            # Lấy ít nhất một kết quả để đo điểm, kể cả khi `top_k` bằng 0.
+            global_limit = max(1, top_k)
+            global_hits = list(
+                store.search(
+                    query_vector=query_vector,  # Vector truy vấn từ cache.
+                    limit=global_limit,  # Lấy đủ M ứng viên chẩn đoán.
+                    score_threshold=None,  # Bỏ ngưỡng để đo điểm thật.
+                )
             )
-        )
-        top1_score = (
-            float(getattr(global_hits[0], "score", 0.0))
-            if global_hits
-            else None
-        )
-        if top_k <= 0:
-            return [], top1_score
+            top1_score = (
+                float(getattr(global_hits[0], "score", 0.0))
+                if global_hits
+                else None
+            )
+            # `top_k <= 0` chỉ yêu cầu điểm, không cần mã tài liệu.
+            if top_k <= 0:
+                return [], top1_score
+
+            # Dùng lại kết quả dense nếu cần bổ sung ứng viên toàn kho.
+            query_sparse: Any = None
+            diag_global_hits: list[Any] | None = global_hits
+        else:
+            # Ví dụ kết quả Hybrid có điểm RRF 0.032, còn bảng phân phối
+            # cần điểm COSINE 0.83. Đo riêng lượt dense với `limit=1`.
+            dense_top1_hits = list(
+                store.search(
+                    query_vector=query_vector,  # Vector dense từ cache.
+                    limit=1,  # Chỉ cần điểm cao nhất toàn kho.
+                    score_threshold=None,  # Không lọc ngưỡng COSINE.
+                    query_sparse=None,  # Chỉ truy vấn kênh dense.
+                )
+            )
+            top1_score = (
+                float(getattr(dense_top1_hits[0], "score", 0.0))
+                if dense_top1_hits
+                else None
+            )
+            # Nếu chỉ đo điểm dense, dừng trước khi mã hóa từ khóa BM25.
+            if top_k <= 0:
+                return [], top1_score
+
+            # Mã hóa một lần từ tên kỹ năng đã cắt khoảng trắng và đoạn JD.
+            sparse_query_text = build_sparse_query_text(
+                label=label_text.strip(),
+                jd_quote=jd_quote,
+            )
+            query_sparse = sparse_encoder.encode_query(sparse_query_text)
+            # Chỉ tìm Hybrid toàn kho ở bước sau nếu còn cần ứng viên.
+            diag_global_hits = None
 
         # Gom danh sách `diagnostic_ids`: ưu tiên hit khớp mã KB (Tầng 1) nếu
         # câu có `canonical_code`, sau đó bù bằng ứng viên toàn cục (trừ khi
@@ -700,14 +756,20 @@ def _make_inprocess_diagnostic_fn(
         tier1_found = False
 
         if normalized_code:
-            tier1_hits = list(
-                store.search(
-                    query_vector=query_vector,  # Vector truy vấn tái dùng.
-                    limit=top_k,  # Lấy tối đa M tài liệu khớp mã KB.
-                    canonical_code=normalized_code,  # Lọc cứng mã KB.
-                    score_threshold=None,  # Không áp ngưỡng COSINE ở Tầng 1.
-                )
-            )
+            # Tìm đúng mã trước, ví dụ `DOMK_GRPC`. Giữ ứng viên kể cả
+            # khi chưa vượt ngưỡng để đo độ phủ của kho.
+            tier1_kwargs: dict[str, Any] = {
+                "query_vector": query_vector,
+                "limit": top_k,
+                "canonical_code": normalized_code,
+                "score_threshold": None,
+            }
+            # Kho dense cũ không nhận tham số sparse. Khi chạy Hybrid,
+            # chuyển vector BM25 nhưng vẫn bỏ ngưỡng điểm từ khóa.
+            if sparse_encoder is not None:
+                tier1_kwargs["query_sparse"] = query_sparse
+                tier1_kwargs["sparse_score_threshold"] = None
+            tier1_hits = list(store.search(**tier1_kwargs))
             for hit in tier1_hits:
                 doc_id = _extract_doc_id_from_hit(hit, url_to_id)
                 if doc_id and doc_id not in seen_ids:
@@ -716,7 +778,19 @@ def _make_inprocess_diagnostic_fn(
             tier1_found = bool(diagnostic_ids)
 
         if not (strict_canonical_match and tier1_found):
-            for hit in global_hits:
+            # Có thể tái dùng lượt dense đã chạy. Với Hybrid, tìm toàn kho
+            # bằng hai vector và bỏ cả hai ngưỡng để lấy ứng viên thô.
+            if diag_global_hits is None:
+                diag_global_hits = list(
+                    store.search(
+                        query_vector=query_vector,
+                        limit=top_k,
+                        score_threshold=None,
+                        query_sparse=query_sparse,
+                        sparse_score_threshold=None,
+                    )
+                )
+            for hit in diag_global_hits:
                 doc_id = _extract_doc_id_from_hit(hit, url_to_id)
                 if doc_id and doc_id not in seen_ids:
                     seen_ids.add(doc_id)
@@ -740,6 +814,10 @@ def _build_inprocess_backend(
     threshold_override: float | None,
     # Ghi đè cờ `strict_canonical_match` (tùy chọn).
     strict_override: bool | None,
+    # Bật hoặc tắt Hybrid cho lượt đo. `None` dùng cấu hình môi trường.
+    hybrid_override: bool | None = None,
+    # Ngưỡng sparse cho lượt đo. `None` dùng cấu hình môi trường.
+    sparse_threshold_override: float | None = None,
 ) -> tuple[Any, _CachingEmbedder, Any, dict[str, Any]]:
     """Khởi tạo embedder, Qdrant RAM cô lập và nạp sẵn kho 599 bản ghi."""
     from app.config import load_settings
@@ -748,6 +826,7 @@ def _build_inprocess_backend(
         build_resource_embedding_text,
     )
     from app.retriever import SkillGapRetriever
+    from app.sparse import BM25SparseEncoder  # Mã hóa từ khóa khi bật Hybrid.
     from app.vector_store import QdrantResourceStore
 
     settings = load_settings()
@@ -763,6 +842,19 @@ def _build_inprocess_backend(
         if strict_override is None
         else bool(strict_override)
     )
+    # Cờ CLI ưu tiên hơn cấu hình môi trường nếu có truyền giá trị.
+    hybrid_enabled = (
+        settings.hybrid_enabled
+        if hybrid_override is None
+        else bool(hybrid_override)
+    )
+    sparse_score_threshold = (
+        settings.sparse_score_threshold
+        if sparse_threshold_override is None
+        else float(sparse_threshold_override)
+    )
+    # Chỉ tạo bộ mã hóa từ khóa khi lượt đo chạy Hybrid.
+    sparse_encoder = BM25SparseEncoder() if hybrid_enabled else None
 
     base_embedder = SentenceTransformerEmbedder(
         model_name=model_name,  # Mô hình embedding cần đo benchmark.
@@ -777,12 +869,25 @@ def _build_inprocess_backend(
         collection_name=f"{settings.qdrant_collection}_eval",
         # Lưu toàn bộ vector trong RAM để chạy nhanh và tự xóa khi đóng.
         mode="memory",
+        # Dùng kiểu collection tương ứng với chế độ đang đo.
+        hybrid_enabled=hybrid_enabled,
     )
 
     ingest_start = time.perf_counter()
     texts = [build_resource_embedding_text(rec) for rec in catalog_records]
     vectors = embedder.embed_passages(texts)
-    store.upsert_resources(catalog_records, vectors)
+    # Mỗi tài liệu có thêm một vector BM25 khi bật Hybrid.
+    sparse_vectors = (
+        sparse_encoder.encode_passages(catalog_records)
+        if sparse_encoder is not None
+        else None
+    )
+    # Nạp tài liệu cùng hai danh sách vector theo đúng thứ tự bản ghi.
+    store.upsert_resources(
+        records=catalog_records,
+        vectors=vectors,
+        sparse_vectors=sparse_vectors,
+    )
     ingest_seconds = time.perf_counter() - ingest_start
 
     retriever = SkillGapRetriever(
@@ -790,6 +895,8 @@ def _build_inprocess_backend(
         store=store,  # Kho Qdrant RAM vừa nạp xong 599 bản ghi.
         score_threshold=score_threshold,  # Ngưỡng COSINE áp cho Tầng 2/3.
         strict_canonical_match=strict_canonical_match,  # Cờ dừng sớm Tầng 1.
+        sparse_encoder=sparse_encoder,  # Bật/tắt kênh BM25 trong retriever.
+        sparse_score_threshold=sparse_score_threshold,  # Ngưỡng Sparse.
     )
     effective_config = {
         "mode": "inprocess",
@@ -797,6 +904,8 @@ def _build_inprocess_backend(
         "device": embedder.device,
         "score_threshold": score_threshold,
         "strict_canonical_match": strict_canonical_match,
+        "hybrid_enabled": hybrid_enabled,
+        "sparse_score_threshold": sparse_score_threshold,
         "ingest_seconds": round(ingest_seconds, 2),
         "points_count": len(catalog_records),
     }
@@ -893,6 +1002,17 @@ def format_console_report(
             f"({meta.get('catalog_sha256_prefix')})"
         ),
     ]
+    # Báo cáo có metadata Hybrid thì in chế độ đo và ngưỡng sparse.
+    if "hybrid_enabled" in meta:
+        sparse_thr_txt = (
+            meta.get("sparse_score_threshold")
+            if meta.get("sparse_score_threshold") is not None
+            else "None"
+        )
+        lines.append(
+            f"Hybrid BM25+RRF: {meta.get('hybrid_enabled')} | "
+            f"Ngưỡng Sparse: {sparse_thr_txt}"
+        )
     if meta.get("ingest_seconds") is not None:
         lines.append(
             f"Thời gian nạp Qdrant RAM: {meta.get('ingest_seconds')}s"
@@ -1180,6 +1300,21 @@ def build_arg_parser() -> argparse.ArgumentParser:
         default=None,
         help="Bật/tắt dừng sớm Tầng 1 khi đã khớp canonical_code.",
     )
+    # `BooleanOptionalAction` tự sinh `--hybrid` / `--no-hybrid`; mặc định
+    # `None` để lấy theo `RAG_HYBRID_ENABLED` trong cấu hình môi trường.
+    parser.add_argument(
+        "--hybrid",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Bật/tắt Hybrid Search BM25+RRF (inprocess).",
+    )
+    # Ngưỡng sparse ở tầng 2 và 3. Điểm BM25 có thể vượt 1.0.
+    parser.add_argument(
+        "--sparse-threshold",
+        type=float,
+        default=None,
+        help="Ghi đè RAG_SPARSE_SCORE_THRESHOLD (>= 0.0, inprocess).",
+    )
     parser.add_argument(
         "--sweep-thresholds",
         default="",
@@ -1227,6 +1362,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.error("--diagnostic-top-k không được âm.")
     if args.threshold is not None and not 0.0 <= args.threshold <= 1.0:
         parser.error("--threshold phải nằm trong khoảng [0.0, 1.0].")
+    # Chặn ngưỡng sparse âm hoặc vô hạn trước khi đọc dữ liệu để benchmark.
+    if args.sparse_threshold is not None and (
+        not math.isfinite(args.sparse_threshold)
+        or args.sparse_threshold < 0.0
+    ):
+        parser.error("--sparse-threshold phải là số thực hữu hạn >= 0.0.")
 
     sweep_values = parse_threshold_sweep(args.sweep_thresholds)
     catalog_records, url_to_id, id_to_record, catalog_hash = (
@@ -1250,8 +1391,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                     catalog_records=catalog_records,  # 599 bản ghi nạp RAM.
                     model_override=args.model,  # Ghi đè model (nếu truyền).
                     device_override=args.device,  # Ghi đè GPU/CPU (nếu có).
-                    threshold_override=args.threshold,  # Ghi đè ngưỡng COSINE.
+                    threshold_override=args.threshold,  # Ngưỡng COSINE.
                     strict_override=args.strict_canonical,  # Ghi đè Tầng 1.
+                    hybrid_override=args.hybrid,  # Ghi đè bật/tắt Hybrid.
+                    # Ngưỡng từ khóa riêng, `None` dùng cấu hình môi trường.
+                    sparse_threshold_override=args.sparse_threshold,
                 )
             )
 
@@ -1281,6 +1425,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     strict_canonical_match=effective_cfg[
                         "strict_canonical_match"
                     ],
+                    sparse_encoder=retriever.sparse_encoder,  # BM25 hoặc None.
                 )
                 if args.diagnostic_top_k > 0
                 else None
@@ -1307,6 +1452,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                         "strict_canonical_match"
                     ],
                     k=args.k,  # Giữ cùng mốc Top K với lượt chạy chính.
+                    # Giữ cấu hình từ khóa khi chỉ quét ngưỡng COSINE.
+                    sparse_encoder=retriever.sparse_encoder,
+                    sparse_score_threshold=effective_cfg[
+                        "sparse_score_threshold"
+                    ],
                 )
         else:
             api_key = args.api_key or os.getenv("RAG_API_KEY", "").strip()
@@ -1327,6 +1477,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "device": "remote",
                 "score_threshold": "remote-config",
                 "strict_canonical_match": "remote-config",
+                # Chế độ Hybrid và ngưỡng do máy chủ HTTP đang chạy quyết định.
+                "hybrid_enabled": "remote-config",
+                "sparse_score_threshold": "remote-config",
                 "api_url": args.api_url,
                 "ingest_seconds": None,
             }

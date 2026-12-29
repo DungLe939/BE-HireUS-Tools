@@ -17,8 +17,10 @@ from __future__ import annotations
 # và chạy bộ kiểm thử `unittest` (sắp xếp theo thứ tự bảng chữ cái PEP 8).
 import ast  # Phân tích cú pháp Python (AST) của các code cell notebook.
 from collections import Counter  # Đếm số câu hỏi thực tế theo từng nhóm.
+import contextlib  # Chuyển `stderr` sang bộ đệm khi kiểm tra lỗi CLI.
 from dataclasses import dataclass  # Tạo hit giả lập có `.score` & `.payload`.
 import hashlib  # Tính mã băm SHA-256 khóa phiên bản kho tài liệu 599 bản ghi.
+import io  # Lưu nội dung thông báo lỗi CLI trong RAM để đối chiếu.
 import json  # Đọc dữ liệu JSON của bộ đề, kho tài liệu và Knowledge Base.
 from pathlib import Path  # Xử lý đường dẫn tệp độc lập hệ điều hành.
 import re  # Tạo regex ranh giới từ để kiểm tra các từ khóa vắng mặt trong kho.
@@ -29,6 +31,8 @@ import unittest  # Khung kiểm thử tự động có sẵn trong thư viện c
 from _bootstrap import SERVICE_ROOT
 
 # Module nội bộ cần kiểm thử (phải đặt sau bước nạp `_bootstrap`).
+# Kiểu vector thưa dùng để đối chiếu tham số gửi xuống kho giả lập.
+from app.sparse import SparseVectorData  # noqa: E402
 from eval.metrics import (  # noqa: E402
     IN_DOMAIN_ABSENT_CATEGORY,  # Nhãn nhóm câu bẫy trong ngành IT vắng mặt.
     OUT_OF_DOMAIN_CATEGORY,  # Nhãn nhóm câu bẫy ngoài ngành IT hoàn toàn.
@@ -45,11 +49,13 @@ from eval.metrics import (  # noqa: E402
 from eval.run_eval import (  # noqa: E402
     DEFAULT_SILVER_PATH,  # Đường dẫn mặc định tới silver_test.json (900 câu).
     _CachingEmbedder,  # Lớp bọc đệm vector tránh mã hóa lặp khi quét ngưỡng.
+    _make_inprocess_diagnostic_fn,  # Hàm chẩn đoán Top-M + COSINE Top-1.
     build_arg_parser,  # Bộ đọc cờ dòng lệnh của script đánh giá.
     classify_query_error,  # Phân loại 3 nhóm lỗi RAG chuẩn.
     evaluate_dataset,  # Hàm chạy đánh giá toàn bộ danh sách câu hỏi.
     format_console_report,  # Hàm in báo cáo tổng hợp và danh sách lỗi.
     load_eval_queries,  # Hàm nạp câu hỏi theo từng cờ `--split`.
+    main as run_eval_main,  # Điểm vào CLI để kiểm tra chặn biên cờ mới.
     map_items_to_doc_ids,  # Ánh xạ ngược `url.lower() -> doc_id`.
     parse_threshold_sweep,  # Tách chuỗi ngưỡng `--sweep-thresholds`.
     sweep_thresholds_inprocess,  # Quét nhanh nhiều ngưỡng trên RAM.
@@ -1706,6 +1712,351 @@ class EvalRunnerTests(unittest.TestCase):
         self.assertEqual(args_silver.silver_path, DEFAULT_SILVER_PATH)
         args_all = build_arg_parser().parse_args(["--split", "all_1000"])
         self.assertEqual(args_all.split, "all_1000")
+
+    def test_cli_hybrid_and_sparse_threshold_validation(self) -> None:
+        """Kiểm tra mặc định, cờ Hybrid và giới hạn ngưỡng sparse của CLI."""
+        # Khi không truyền cờ, giữ `None` để cấu hình môi trường quyết định.
+        parser = build_arg_parser()
+        default_args = parser.parse_args([])
+        self.assertIsNone(default_args.hybrid)
+        self.assertIsNone(default_args.sparse_threshold)
+
+        # Thử bật với ngưỡng 0.35 và tắt với ngưỡng 2.5.
+        on_args = parser.parse_args(
+            ["--hybrid", "--sparse-threshold", "0.35"]
+        )
+        self.assertIs(on_args.hybrid, True)
+        self.assertEqual(on_args.sparse_threshold, 0.35)
+
+        off_args = parser.parse_args(
+            ["--no-hybrid", "--sparse-threshold", "2.5"]
+        )
+        self.assertIs(off_args.hybrid, False)
+        # Điểm BM25 có thể vượt 1.0, nên CLI giữ nguyên ngưỡng 2.5.
+        self.assertEqual(off_args.sparse_threshold, 2.5)
+
+        # Bắt lỗi CLI từ `stderr` và kiểm tra mã thoát 2 cho giá trị sai.
+        for bad_value in ("-0.1", "nan", "inf", "-inf"):
+            err_buf = io.StringIO()
+            with (
+                contextlib.redirect_stderr(err_buf),
+                self.assertRaises(SystemExit) as ctx,
+            ):
+                run_eval_main(["--sparse-threshold", bad_value])
+            self.assertEqual(ctx.exception.code, 2)
+            self.assertIn("--sparse-threshold", err_buf.getvalue())
+
+    def test_sweep_thresholds_inprocess_forwards_sparse_and_caches_dense(
+        self,
+    ) -> None:
+        """Quét ngưỡng dense vẫn giữ ngưỡng sparse và dùng lại vector dense."""
+        # Dùng một vector thưa mẫu để so mọi lượt gọi kho với bộ mã hóa giả.
+        sparse_vec = SparseVectorData(indices=[7], values=[1.25])
+
+        class _FakeEvalSparseEncoder:
+            """Bộ mã hóa BM25 giả lập đếm số lần gọi `encode_query`."""
+
+            def __init__(self) -> None:
+                # Ghi lại văn bản mà lượt đo gửi đến bộ mã hóa sparse.
+                self.queries: list[str] = []
+
+            def encode_query(self, text: str) -> SparseVectorData:
+                """Ghi truy vấn và trả cùng một vector thưa mẫu."""
+                self.queries.append(text)
+                return sparse_vec
+
+        class _HybridSweepStubStore(_ThresholdStubStore):
+            """Kho giả ghi nhận `query_sparse` và `sparse_score_threshold`."""
+
+            def __init__(
+                self,
+                hits_by_query_len: dict[int, list[_StubHit]],
+            ) -> None:
+                # Giữ kết quả dense từ kho gốc, thêm lịch sử đối số truy vấn.
+                super().__init__(hits_by_query_len)
+                self.calls: list[dict[str, Any]] = []
+
+            def search(
+                self,
+                query_vector: list[float],
+                limit: int,
+                canonical_code: str | None = None,
+                feature_keys: list[str] | None = None,
+                score_threshold: float | None = None,
+                query_sparse: Any = None,
+                sparse_score_threshold: float | None = None,
+            ) -> list[_StubHit]:
+                """Ghi bộ lọc, ngưỡng và vector sparse mà lượt quét gửi vào."""
+                self.calls.append(
+                    {
+                        "canonical_code": canonical_code,
+                        "feature_keys": feature_keys,
+                        "score_threshold": score_threshold,
+                        "query_sparse": query_sparse,
+                        "sparse_score_threshold": sparse_score_threshold,
+                    }
+                )
+                # Kho gốc so điểm dense theo ngưỡng đang thử và trả `limit`
+                # kết quả với cùng vector, mã và nhóm kỹ năng.
+                return super().search(
+                    query_vector=query_vector,
+                    limit=limit,
+                    canonical_code=canonical_code,
+                    feature_keys=feature_keys,
+                    score_threshold=score_threshold,
+                )
+
+        # Dùng bộ đếm bên dưới cache để biết số lần mã hóa dense thực tế.
+        base_embedder = _CountingEmbedder()
+        caching_embedder = _CachingEmbedder(base_embedder)
+        sparse_encoder = _FakeEvalSparseEncoder()
+        pos_label = "gRPC Service"
+        neg_label = "ClickHouse OLAP"
+        pos_query = f"{pos_label} | skills databases"
+        neg_query = f"{neg_label} | skills databases"
+        # Kho trả bài gRPC đúng điểm 0.84 và bài sai điểm 0.62, đủ để
+        # quan sát khác biệt giữa các ngưỡng 0.50, 0.70 và 0.90.
+        store = _HybridSweepStubStore(
+            {
+                len(pos_query): [
+                    _StubHit(
+                        score=0.84,
+                        payload={
+                            "id": "doc-pos",
+                            "title": "gRPC Docs",
+                            "provider_name": "gRPC",
+                            "url": "https://example.org/grpc",
+                        },
+                    )
+                ],
+                len(neg_query): [
+                    _StubHit(
+                        score=0.62,
+                        payload={
+                            "id": "doc-neg",
+                            "title": "Wrong Doc",
+                            "provider_name": "Org",
+                            "url": "https://example.org/neg",
+                        },
+                    )
+                ],
+            }
+        )
+        # Một truy vấn gRPC có đáp án chuẩn và một truy vấn ClickHouse
+        # không có tài liệu đúng trong kho mẫu.
+        queries = [
+            {
+                "id": "dev-h1",
+                "category": "acronym_exact_tech",
+                "is_negative": False,
+                "request": {
+                    "label": pos_label,
+                    "jd_quote": "",
+                    "feature_key": "skills.databases",
+                    "canonical_code": None,
+                    "target_role": None,
+                    "limit": 3,
+                },
+                "relevance": {"doc-pos": 2},
+            },
+            {
+                "id": "dev-h2",
+                "category": IN_DOMAIN_ABSENT_CATEGORY,
+                "is_negative": True,
+                "request": {
+                    "label": neg_label,
+                    "jd_quote": "",
+                    "feature_key": "skills.databases",
+                    "canonical_code": None,
+                    "target_role": None,
+                    "limit": 3,
+                },
+                "relevance": {},
+            },
+        ]
+
+        # Tra ID từ URL để chấm Top 3. Chỉ thay ngưỡng dense, giữ ngưỡng
+        # sparse 0.25 và cờ lọc mã chuẩn trong cả ba lượt.
+        sweep_rows = sweep_thresholds_inprocess(
+            queries=queries,
+            embedder=caching_embedder,
+            store=store,
+            url_to_id={
+                "https://example.org/grpc": "doc-pos",
+                "https://example.org/neg": "doc-neg",
+            },
+            id_to_record={
+                "doc-pos": {"id": "doc-pos", "title": "gRPC Docs"},
+                "doc-neg": {"id": "doc-neg", "title": "Wrong Doc"},
+            },
+            thresholds=[0.50, 0.70, 0.90],
+            strict_canonical_match=True,
+            k=3,
+            sparse_encoder=sparse_encoder,
+            sparse_score_threshold=0.25,
+        )
+
+        # Hai câu chỉ cần hai vector dense dù chạy ba ngưỡng.
+        self.assertEqual(base_embedder.calls, 2)
+        self.assertEqual(caching_embedder.embed_query_calls, 2)
+        # Mỗi lần tìm phải nhận cùng vector mẫu và ngưỡng sparse 0.25.
+        self.assertTrue(store.calls)
+        for call in store.calls:
+            self.assertEqual(call["query_sparse"], sparse_vec)
+            self.assertEqual(call["sparse_score_threshold"], 0.25)
+
+        # 0.50 giữ cả hai bài, 0.70 loại bài sai, 0.90 loại cả hai bài.
+        by_thr = {row["threshold"]: row for row in sweep_rows}
+        self.assertEqual(by_thr[0.50]["fpr_total"], 1.0)
+        self.assertEqual(by_thr[0.50]["recall"], 1.0)
+        self.assertEqual(by_thr[0.70]["fpr_total"], 0.0)
+        self.assertEqual(by_thr[0.70]["recall"], 1.0)
+        self.assertEqual(by_thr[0.90]["fpr_total"], 0.0)
+        self.assertEqual(by_thr[0.90]["recall"], 0.0)
+
+    def test_inprocess_diagnostic_fn_keeps_cosine_top1_and_uses_hybrid_diag(
+        self,
+    ) -> None:
+        """Điểm cao nhất lấy từ dense, danh sách ứng viên lấy từ Hybrid."""
+        sparse_vec = SparseVectorData(indices=[99], values=[2.0])
+
+        class _DiagSparseEncoder:
+            """Bộ mã hóa BM25 giả lập lưu lại truy vấn sạch."""
+
+            def __init__(self) -> None:
+                # Ghi truy vấn để kiểm tra tên kỹ năng và đoạn JD đã ghép.
+                self.queries: list[str] = []
+
+            def encode_query(self, text: str) -> SparseVectorData:
+                """Lưu truy vấn và trả vector BM25 mẫu."""
+                self.queries.append(text)
+                return sparse_vec
+
+        class _DiagHybridStore:
+            """Kho giả dùng điểm COSINE 0.83 và điểm RRF 0.032."""
+
+            def __init__(self) -> None:
+                # Ghi thứ tự truy vấn dense và Hybrid để kiểm tra riêng.
+                self.calls: list[dict[str, Any]] = []
+
+            def search(
+                self,
+                query_vector: list[float],
+                limit: int,
+                canonical_code: str | None = None,
+                feature_keys: list[str] | None = None,
+                score_threshold: float | None = None,
+                query_sparse: Any = None,
+                sparse_score_threshold: float | None = None,
+            ) -> list[_StubHit]:
+                """Chọn tập kết quả mẫu theo vector sparse và mã kỹ năng."""
+                del query_vector, feature_keys
+                self.calls.append(
+                    {
+                        "limit": limit,
+                        "canonical_code": canonical_code,
+                        "score_threshold": score_threshold,
+                        "query_sparse": query_sparse,
+                        "sparse_score_threshold": sparse_score_threshold,
+                    }
+                )
+                # Lượt đo điểm dense không có vector sparse.
+                if query_sparse is None:
+                    return [
+                        _StubHit(
+                            score=0.83,
+                            payload={
+                                "id": "doc-dense",
+                                "url": "https://example.org/dense",
+                            },
+                        )
+                    ]
+                # Lọc đúng mã thì chỉ có một bài gRPC. Tìm toàn kho còn
+                # có thêm bài đạt điểm cao ở kênh dense.
+                if canonical_code == "DOMK_GRPC":
+                    return [
+                        _StubHit(
+                            score=0.032,
+                            payload={
+                                "id": "doc-hybrid-grpc",
+                                "url": "https://example.org/grpc",
+                            },
+                        )
+                    ]
+                return [
+                    _StubHit(
+                        score=0.032,
+                        payload={
+                            "id": "doc-hybrid-grpc",
+                            "url": "https://example.org/grpc",
+                        },
+                    ),
+                    _StubHit(
+                        score=0.021,
+                        payload={
+                            "id": "doc-dense",
+                            "url": "https://example.org/dense",
+                        },
+                    ),
+                ][:limit]
+
+        embedder = _CachingEmbedder(_CountingEmbedder())
+        sparse_encoder = _DiagSparseEncoder()
+        store = _DiagHybridStore()
+        # Bật tìm Hybrid và dừng khi khớp mã. Bảng URL dùng để trả ID
+        # của hai bài giả lập trong kết quả chẩn đoán.
+        diag_fn = _make_inprocess_diagnostic_fn(
+            embedder=embedder,
+            store=store,
+            url_to_id={
+                "https://example.org/dense": "doc-dense",
+                "https://example.org/grpc": "doc-hybrid-grpc",
+            },
+            strict_canonical_match=True,
+            sparse_encoder=sparse_encoder,
+        )
+
+        # Tìm toàn kho: chẩn đoán giữ điểm COSINE 0.83 dù xếp gRPC đầu tiên.
+        ids_null, top1_null = diag_fn(
+            {
+                "label": "gRPC",
+                "jd_quote": "Build microservices with gRPC",
+                "feature_key": "skills.domain_knowledge",
+                "canonical_code": None,
+                "target_role": "SPEC_BACKEND",
+            },
+            5,
+        )
+        self.assertEqual(top1_null, 0.83)
+        self.assertEqual(ids_null, ["doc-hybrid-grpc", "doc-dense"])
+        self.assertEqual(
+            sparse_encoder.queries[0],
+            "gRPC Build microservices with gRPC",
+        )
+        self.assertIsNone(store.calls[0]["query_sparse"])
+        self.assertEqual(store.calls[0]["limit"], 1)
+        self.assertEqual(store.calls[1]["query_sparse"], sparse_vec)
+        self.assertIsNone(store.calls[1]["score_threshold"])
+        self.assertIsNone(store.calls[1]["sparse_score_threshold"])
+
+        # Khi có mã gRPC, kiểm tra tầng khớp mã vẫn nhận vector sparse.
+        store.calls.clear()
+        ids_code, top1_code = diag_fn(
+            {
+                "label": "gRPC",
+                "jd_quote": "Build microservices with gRPC",
+                "feature_key": "skills.domain_knowledge",
+                "canonical_code": "domk_grpc",
+                "target_role": "SPEC_BACKEND",
+            },
+            5,
+        )
+        self.assertEqual(top1_code, 0.83)
+        self.assertEqual(ids_code, ["doc-hybrid-grpc"])
+        self.assertEqual(store.calls[1]["canonical_code"], "DOMK_GRPC")
+        self.assertEqual(store.calls[1]["query_sparse"], sparse_vec)
+        self.assertIsNone(store.calls[1]["score_threshold"])
+        self.assertIsNone(store.calls[1]["sparse_score_threshold"])
 
 
 if __name__ == "__main__":

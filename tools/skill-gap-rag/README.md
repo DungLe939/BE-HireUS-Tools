@@ -174,28 +174,37 @@ cd backend/tools/skill-gap-rag
 python3 -m eval.build_real_eval_sets --from-db --db-target local --targets all
 ```
 
-### Chạy đo Baseline (`v0`) trên Google Colab GPU
+### Chạy benchmark trên Google Colab GPU
 
-1. Đẩy nhánh hiện tại lên Git remote (`dung/job-matching-skill-gap`).
-2. Mở [eval_benchmark_colab.ipynb](notebooks/eval_benchmark_colab.ipynb) → chọn Kernel **Colab GPU (T4/L4)** → bấm **Run All**.
+1. Đẩy nhánh cần đo lên Git remote để runtime Colab có thể tải code.
+2. Mở [eval_benchmark_colab.ipynb](notebooks/eval_benchmark_colab.ipynb), đặt
+   `BRANCH` ở cell cấu hình thành nhánh vừa đẩy, chọn kernel **Colab GPU**
+   (T4/L4), rồi chạy **Run All**.
 3. Cell 4 sẽ tự chạy `python3 -m eval.run_eval` ở chế độ `--mode inprocess` (Qdrant RAM riêng), in bảng chỉ số tổng (`Hit@3`, `Recall@3`, `CappedRecall@3`, `Precision@3`, `MRR@3`, `nDCG@3`, `Recall@20`, `FPR` tách ngoài ngành / IT vắng mặt), phân phối điểm COSINE Top-1, bảng quét ngưỡng `score_threshold` và 15 câu lỗi nặng nhất.
 4. Báo cáo JSON lưu tại `eval/results/*.json` (đã được `.gitignore` tự động bỏ qua để không gây rác repo). Cell 5 in sẵn 1 dòng Markdown để dán vào Nhật ký thí nghiệm và hỗ trợ tùy chọn sao lưu sang Google Drive / tải về máy.
 
-Ví dụ chạy trực tiếp bằng CLI (khi môi trường đã cài `requirements.txt`):
+Trong chế độ `inprocess`, dùng `--hybrid` hoặc `--no-hybrid` để chọn chế độ đo
+và `--sparse-threshold` để ghi đè ngưỡng điểm từ khóa. Nếu bỏ qua các cờ này,
+script dùng cấu hình `RAG_HYBRID_ENABLED` và `RAG_SPARSE_SCORE_THRESHOLD`.
+Khi quét ngưỡng dense, ngưỡng sparse giữ nguyên. Điểm COSINE Top-1 luôn
+đo trên kênh dense. Khi bật Hybrid, danh sách ứng viên dùng cả hai kênh.
+
+Ví dụ chạy từ CLI sau khi cài `requirements.txt`:
 
 ```bash
 cd backend/tools/skill-gap-rag
-# 1) Đo Golden DEV (80 câu thật) kèm quét ngưỡng COSINE
-python3 -m eval.run_eval --mode inprocess --split dev \
+# 1) Đo baseline dense cho 80 câu Golden DEV và quét ngưỡng COSINE.
+python3 -m eval.run_eval --mode inprocess --split dev --no-hybrid \
   --sweep-thresholds 0.50,0.55,0.60,0.65,0.70,0.75,0.80 \
   --diagnostic-top-k 20 --show-errors 15 --out eval/results/baseline_v0_dev.json
 
-# 2) Đo Silver (900 câu thật) kiểm tra độ phủ diện rộng & độ ổn định FPR
+# 2) Đo Hybrid trên 900 câu Silver với ngưỡng sparse 0.25.
 python3 -m eval.run_eval --mode inprocess --split silver \
-  --diagnostic-top-k 20 --show-errors 15 --out eval/results/baseline_v0_silver.json
+  --hybrid --sparse-threshold 0.25 --diagnostic-top-k 20 --show-errors 15 \
+  --out eval/results/hybrid_silver.json
 
-# 3) Đo gộp 1.000 câu (tự in bảng tách riêng golden vs silver)
-python3 -m eval.run_eval --mode inprocess --split all_1000 \
+# 3) Đo baseline dense trên 1.000 câu và tách kết quả Golden/Silver.
+python3 -m eval.run_eval --mode inprocess --split all_1000 --no-hybrid \
   --out eval/results/baseline_v0_all_1000.json
 
 # 4) Hoặc đo đầu-cuối qua HTTP tới máy chủ FastAPI đang chạy
