@@ -84,7 +84,7 @@
       "group_key": "work_condition",
       "title_vi": "Điều kiện làm việc",
       "feature_count": 7,
-      "scoring_role": "requirement",
+      "scoring_role": "source_record_only",
       "file": "groups/09-work-conditions.json"
     },
     {

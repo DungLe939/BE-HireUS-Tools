@@ -178,6 +178,7 @@ export interface RequirementUnit {
   category: RequirementCategory;
   featureKey: string;
   displayLabel: string;
+  requirementDescription?: string | null;
   jdSection: string | null;
   jdQuote: string | null;
   jdSpanStart: number | null;
@@ -568,6 +569,236 @@ export function formatFactSummary(value: unknown, featureKey: string): string {
     return JSON.stringify(obj);
   }
   return String(value);
+}
+
+// Quy đổi bảng mã `canonical_code` sang tiêu đề ngắn tiếng Việt cho kỹ năng mềm và lãnh đạo.
+// Lý do: trên JD thực tế các yêu cầu mềm thường viết cả câu dài (70–120 ký tự), nên tách tiêu đề ngắn
+// (`displayLabel`) và đẩy câu gốc xuống `requirementDescription` để thẻ giao diện gọn dễ quét.
+const CONCISE_SOFT_SKILL_TITLE_BY_CODE: Record<string, string> = {
+  SOFT_COMMUNICATION: 'Giao tiếp & Trình bày',
+  SOFT_TEAMWORK: 'Làm việc nhóm & Phối hợp',
+  SOFT_PROBLEM_SOLVING: 'Tư duy logic & Giải quyết vấn đề',
+  SOFT_STAKEHOLDER: 'Phối hợp các bên liên quan',
+  SOFT_OWNERSHIP_PROACTIVE: 'Chủ động & Trách nhiệm',
+  SOFT_GROWTH_MINDSET: 'Ham học hỏi & Tự nghiên cứu',
+  SOFT_ATTENTION_PRESSURE: 'Cẩn thận & Chịu áp lực',
+  SOFT_CREATIVITY: 'Tư duy sáng tạo',
+  SOFT_WORK_ETHIC: 'Đạo đức nghề nghiệp',
+  LEAD_TEAM_MGMT: 'Quản lý & Dẫn dắt đội nhóm',
+  LEAD_DELEGATION: 'Giao việc & Quản lý tiến độ',
+  LEAD_MENTORING: 'Hướng dẫn & Mentoring',
+};
+
+// Suy ra nhãn lĩnh vực ngắn gọn cho tiêu đề kinh nghiệm khi nguồn JD viết thành câu dài.
+function detectExperienceDomainTag(text: string): string {
+  const lower = text.toLowerCase();
+  if (/\bfront[-\s]?end\b/.test(lower)) return 'Frontend';
+  if (/\bback[-\s]?end\b/.test(lower)) return 'Backend';
+  if (/\bfull[-\s]?stack\b/.test(lower)) return 'Fullstack';
+  if (/\b(mobile|ios|android|flutter|react native)\b/.test(lower)) return 'Mobile';
+  if (/\b(ai|machine learning|deep learning|nlp|llm|genai|generative ai)\b/.test(lower)) {
+    return 'AI / ML';
+  }
+  if (/\b(data\s*(?:engineer|scientist|analytics|science|warehouse|pipeline)|business intelligence|bi)\b/.test(lower)) {
+    return 'Dữ liệu / BI';
+  }
+  if (/\b(devops|cloud|sre|infrastructure)\b/.test(lower)) return 'DevOps / Cloud';
+  if (/\b(qa|qc|tester|automated? .*testing|kiểm thử)\b/.test(lower)) return 'Kiểm thử';
+  if (/\b(quản lý|dẫn dắt|management|leadership|leading|team lead)\b/.test(lower)) {
+    return 'quản lý';
+  }
+  return '';
+}
+
+// Cắt chuỗi ngắn gọn theo ranh giới từ và dấu phẩy/chấm để không chẻ đôi một từ giữa chừng.
+function truncateAtWordBoundary(text: string, maxLen = 48): string {
+  const clean = text.trim().replace(/\s+/g, ' ');
+  if (clean.length <= maxLen) return clean;
+  const slice = clean.slice(0, maxLen);
+  const commaIdx = slice.lastIndexOf(',');
+  if (commaIdx >= 20) {
+    return `${slice.slice(0, commaIdx).trim()}…`;
+  }
+  const spaceIdx = slice.lastIndexOf(' ');
+  const cutIdx = spaceIdx >= 18 ? spaceIdx : maxLen - 1;
+  return `${slice.slice(0, cutIdx).trim().replace(/[.,;:–—-]+$/, '')}…`;
+}
+
+// Kiểm tra chuỗi có chứa ký tự dấu tiếng Việt hay không (nhận diện đoạn mô tả tiếng Anh để dịch gọn).
+function hasVietnameseDiacritics(text: string): boolean {
+  return /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(
+    text,
+  );
+}
+
+/**
+ * Rút gọn tiêu đề hiển thị (`title`, tối đa ~52 ký tự) và tách phần mô tả (`description`).
+ * Thứ tự ưu tiên:
+ * 1. `titleVi`/`descVi` tiếng Việt do LLM sinh trực tiếp khi bóc tách JD.
+ * 2. Chuẩn hóa xác định cho số năm kinh nghiệm (`experience.duration` -> vd "Kinh nghiệm Frontend 8+ năm").
+ * 3. Ánh xạ nhãn tiếng Việt cho `soft_skills.*` và rút gọn `languages.usage`.
+ * 4. Cắt gọn theo ranh giới từ/danh sách dấu phẩy cho câu dài còn lại.
+ * Cuối cùng xóa `description` nếu trùng hệt `title` để giao diện không lặp 2 dòng giống nhau.
+ */
+export function buildConciseTitleAndDescription(input: {
+  rawSummary: string;
+  value?: unknown;
+  featureKey: string;
+  canonicalId?: string | null;
+  titleVi?: string | null;
+  descVi?: string | null;
+  kbService?: KbLoaderService | null;
+}): { title: string; description: string | null } {
+  const rawSummary = (input.rawSummary || '').trim().replace(/\s+/g, ' ');
+  const explicitTitle =
+    typeof input.titleVi === 'string'
+      ? input.titleVi.trim().replace(/\s+/g, ' ')
+      : '';
+  const explicitDesc =
+    typeof input.descVi === 'string'
+      ? input.descVi.trim().replace(/\s+/g, ' ')
+      : '';
+
+  let title = '';
+  let fallbackDesc: string | null = null;
+
+  // 1. Ưu tiên dùng tiêu đề ngắn tiếng Việt do LLM sinh trong bước bóc tách JD nếu hợp lệ.
+  if (explicitTitle.length >= 2 && explicitTitle.length <= 60) {
+    title = explicitTitle;
+    if (
+      !explicitDesc &&
+      rawSummary &&
+      normalizeLookupText(rawSummary) !== normalizeLookupText(title)
+    ) {
+      fallbackDesc = rawSummary;
+    }
+  } else if (
+    input.featureKey === 'experience.duration' ||
+    input.featureKey === 'experience.management_duration'
+  ) {
+    // 2. Rút gọn yêu cầu số năm kinh nghiệm / thời gian quản lý thành nhãn ngắn (vd "Kinh nghiệm Frontend 8+ năm").
+    const obj =
+      input.value !== null &&
+      input.value !== undefined &&
+      typeof input.value === 'object' &&
+      !Array.isArray(input.value)
+        ? (input.value as Record<string, unknown>)
+        : null;
+    const rawWithoutMode = rawSummary.replace(/^\d+\+?\s*(?:years?|yrs?|năm|months?|tháng)\s*/i, '').trim();
+    const numUnitMatch = rawSummary.match(
+      /^(\d+(?:\.\d+)?\+?)\s*(years?|yrs?|năm|months?|tháng)\b\s*(.*)$/i,
+    );
+    const domainTag = detectExperienceDomainTag(rawSummary);
+
+    if (numUnitMatch) {
+      const numPart = numUnitMatch[1];
+      const rawUnit = numUnitMatch[2].toLowerCase();
+      const viUnit = rawUnit.startsWith('month') || rawUnit === 'tháng' ? 'tháng' : 'năm';
+      const numDisplay = numPart.endsWith('+') ? numPart : `${numPart}+`;
+      if (domainTag === 'quản lý' || input.featureKey === 'experience.management_duration') {
+        title = `Kinh nghiệm quản lý ${numDisplay} ${viUnit}`;
+      } else if (domainTag) {
+        title = `Kinh nghiệm ${domainTag} ${numDisplay} ${viUnit}`;
+      } else {
+        title = `Kinh nghiệm tối thiểu ${numPart} ${viUnit}`;
+      }
+      const tailScope = (
+        typeof obj?.scope_raw === 'string' && obj.scope_raw.trim()
+          ? obj.scope_raw.trim()
+          : numUnitMatch[3]?.trim() || rawWithoutMode
+      ).replace(/^of\s+/i, '');
+      if (tailScope && tailScope.length > 4) {
+        fallbackDesc = hasVietnameseDiacritics(tailScope)
+          ? `Yêu cầu từ ${numPart} ${viUnit}: ${tailScope}`
+          : `Yêu cầu tối thiểu ${numPart} ${viUnit} kinh nghiệm thực tế (${tailScope}).`;
+      }
+    } else if (rawSummary.length > 42) {
+      title =
+        domainTag === 'quản lý' || input.featureKey === 'experience.management_duration'
+          ? 'Kinh nghiệm dẫn dắt & quản lý'
+          : domainTag
+            ? `Kinh nghiệm chuyên môn ${domainTag}`
+            : truncateAtWordBoundary(rawSummary, 46);
+      fallbackDesc = rawSummary;
+    } else {
+      title = rawSummary;
+    }
+  } else if (input.featureKey.startsWith('soft_skills.')) {
+    // 3. Nhóm kỹ năng mềm/lãnh đạo: ưu tiên nhãn chuẩn ngắn gọn tiếng Việt thay vì nguyên văn câu mô tả.
+    const kbLabel =
+      input.canonicalId && input.kbService
+        ? input.kbService.getTaxonomyForFeature(input.featureKey).get(input.canonicalId)?.labelVi
+        : null;
+    const mappedLabel =
+      (input.canonicalId && CONCISE_SOFT_SKILL_TITLE_BY_CODE[input.canonicalId]) ||
+      (kbLabel ? kbLabel.split('/').slice(0, 2).join(' / ').trim() : null);
+
+    if (mappedLabel && (rawSummary.length > 36 || mappedLabel.length <= rawSummary.length)) {
+      title = truncateAtWordBoundary(mappedLabel, 48);
+      fallbackDesc = rawSummary;
+    } else if (rawSummary.length > 48) {
+      title = truncateAtWordBoundary(rawSummary, 46);
+      fallbackDesc = rawSummary;
+    } else {
+      title = rawSummary;
+    }
+  } else if (input.featureKey === 'languages.usage' && rawSummary.length > 34) {
+    // 4. Rút gọn nhãn sử dụng ngoại ngữ dài (vd "Tiếng Anh (reading, writing, speaking - High proficiency)" -> "Tiếng Anh (thành thạo)").
+    const langMatch = rawSummary.match(/^([^\s(]+(?:\s+[^\s(]+)?)\s*\((.+)\)$/);
+    if (langMatch) {
+      const langName = langMatch[1].trim();
+      const detail = langMatch[2].trim();
+      const lowerDetail = detail.toLowerCase();
+      let shortQual = 'chuyên môn';
+      if (/\b(fluent|high proficiency|proficient|advanced|c1|c2|thành thạo|lưu loát)\b/.test(lowerDetail)) {
+        shortQual = 'thành thạo';
+      } else if (/\b(reading|đọc hiểu)\b/.test(lowerDetail) && !/\b(speaking|giao tiếp)\b/.test(lowerDetail)) {
+        shortQual = 'đọc hiểu kỹ thuật';
+      } else if (/\b(speaking|verbal|communication|giao tiếp)\b/.test(lowerDetail)) {
+        shortQual = 'giao tiếp';
+      }
+      title = `${langName} (${shortQual})`;
+      fallbackDesc = rawSummary;
+    } else {
+      title = truncateAtWordBoundary(rawSummary, 46);
+      fallbackDesc = rawSummary;
+    }
+  } else if (rawSummary.length > 52) {
+    // 5. Fallback cho chuỗi/câu/danh sách phẩy dài: tách 2–3 mục đầu + (+N) nếu là danh sách, ngược lại cắt gọn đầu câu.
+    const commaParts = rawSummary
+      .split(',')
+      .map((p) => p.trim())
+      .filter(Boolean);
+    const isCommaTagList =
+      commaParts.length >= 4 && commaParts.every((p) => p.length <= 36);
+    if (isCommaTagList) {
+      const kept: string[] = [];
+      for (const part of commaParts) {
+        if (kept.length >= 3) break;
+        const candidate = [...kept, part].join(', ');
+        if (candidate.length > 40 && kept.length >= 1) break;
+        kept.push(part);
+      }
+      const hiddenCount = commaParts.length - kept.length;
+      title = hiddenCount > 0 ? `${kept.join(', ')} (+${hiddenCount})` : kept.join(', ');
+      fallbackDesc = rawSummary;
+    } else {
+      title = truncateAtWordBoundary(rawSummary, 48);
+      fallbackDesc = rawSummary;
+    }
+  } else {
+    title = rawSummary;
+  }
+
+  let description: string | null = explicitDesc || fallbackDesc;
+  if (
+    description &&
+    normalizeLookupText(description) === normalizeLookupText(title)
+  ) {
+    description = null;
+  }
+
+  return { title, description };
 }
 
 // Ánh xạ `featureKey` sang 8 nhóm chuẩn của cột `public.matching_requirements.category`.
@@ -1346,6 +1577,10 @@ export function postprocessJdExtraction(
     ) {
       importance = 'unspecified';
     }
+    // Hạ trần kỹ năng mềm giữ lại xuống tối đa 'preferred' (×1) để đồng bộ nhãn DB/UI với công thức chấm điểm mới.
+    if (fkey.startsWith('soft_skills.') && importance === 'required') {
+      importance = 'preferred';
+    }
 
     const qualifiers: Record<string, unknown> =
       rf.qualifiers !== null && typeof rf.qualifiers === 'object' && !Array.isArray(rf.qualifiers)
@@ -1395,7 +1630,20 @@ export function postprocessJdExtraction(
       }
     }
 
+    // Kiểm tra và làm sạch hai trường tùy chọn `title_vi`/`desc_vi` từ LLM (chấp nhận cả snake_case lẫn camelCase).
+    // Cắt giới hạn 80/320 ký tự để tránh câu quá dài làm phình thẻ yêu cầu hoặc tràn cột hiển thị.
     const rawParent = rf.parent_group_id ?? rf.parentGroupId;
+    const rawTitleVi = rf.title_vi ?? rf.titleVi;
+    const rawDescVi = rf.desc_vi ?? rf.descVi;
+    const titleVi =
+      typeof rawTitleVi === 'string' && rawTitleVi.trim()
+        ? rawTitleVi.trim().slice(0, 80)
+        : null;
+    const descVi =
+      typeof rawDescVi === 'string' && rawDescVi.trim()
+        ? rawDescVi.trim().slice(0, 320)
+        : null;
+
     verifiedFacts.push({
       id: fid,
       featureKey: fkey,
@@ -1406,6 +1654,8 @@ export function postprocessJdExtraction(
       importance,
       state,
       parentGroupId: rawParent ? String(rawParent) : null,
+      titleVi,
+      descVi,
       qualifiers: Object.keys(qualifiers).length > 0 ? qualifiers : null,
       source: {
         field: resolvedField,
@@ -1561,12 +1811,36 @@ export function buildRequirementUnits(
 
     const firstFact = freshMembers[0];
     const firstSrc = firstFact.source;
-    const labelParts = freshMembers
-      .slice(0, 4)
-      .map((f) => formatFactSummary(f.value, f.featureKey));
-    const suffix = freshMembers.length > 4 ? ` (+${freshMembers.length - 4})` : '';
+    const memberConcise = freshMembers.map((f) =>
+      buildConciseTitleAndDescription({
+        rawSummary: formatFactSummary(f.value, f.featureKey),
+        value: f.value,
+        featureKey: f.featureKey,
+        canonicalId: f.canonicalId,
+        titleVi: f.titleVi,
+        descVi: f.descVi,
+        kbService,
+      }),
+    );
+    // Với nhóm OR/EXAMPLE, chỉ hiển thị tối đa 3 nhánh tiêu đề ngắn rồi gom phần còn lại thành `(+N)`.
+    // Gộp tối đa 2 mô tả khác nhau làm `groupDesc` để giữ ngữ cảnh mà không kéo dài thẻ.
+    const maxVisibleBranches = 3;
+    const labelParts = memberConcise.slice(0, maxVisibleBranches).map((c) => c.title);
+    const suffix =
+      freshMembers.length > maxVisibleBranches
+        ? ` (+${freshMembers.length - maxVisibleBranches})`
+        : '';
     const joiner = op === 'OR' ? ' HOẶC ' : ' · ';
     const prefix = op === 'EXAMPLE' ? '[Ví dụ] ' : '[Hoặc] ';
+    const distinctDescs = Array.from(
+      new Set(
+        memberConcise
+          .map((c) => c.description)
+          .filter((d): d is string => Boolean(d && d.trim())),
+      ),
+    );
+    const groupDesc =
+      distinctDescs.length > 0 ? distinctDescs.slice(0, 2).join(' ') : null;
 
     // Ưu tiên trích dẫn nguyên văn của nhánh đầu tiên để span khớp với JD gốc; chỉ fallback notes khi thiếu quote.
     const hasVerbatimQuote = Boolean(firstSrc?.quote);
@@ -1591,6 +1865,7 @@ export function buildRequirementUnits(
       category: mapFeatureKeyToCategory(firstFact.featureKey),
       featureKey: firstFact.featureKey,
       displayLabel: `${prefix}${labelParts.join(joiner)}${suffix}`,
+      requirementDescription: groupDesc,
       jdSection: firstSrc?.section || null,
       jdQuote,
       jdSpanStart,
@@ -1616,6 +1891,16 @@ export function buildRequirementUnits(
         ? src.end
         : null;
 
+    const concise = buildConciseTitleAndDescription({
+      rawSummary: formatFactSummary(fact.value, fact.featureKey),
+      value: fact.value,
+      featureKey: fact.featureKey,
+      canonicalId: fact.canonicalId,
+      titleVi: fact.titleVi,
+      descVi: fact.descVi,
+      kbService,
+    });
+
     units.push({
       unitId: fact.id || `unit_${units.length + 1}`,
       unitType: 'fact',
@@ -1623,7 +1908,8 @@ export function buildRequirementUnits(
       dbLogicOperator: dbOp,
       category: mapFeatureKeyToCategory(fact.featureKey),
       featureKey: fact.featureKey,
-      displayLabel: formatFactSummary(fact.value, fact.featureKey),
+      displayLabel: concise.title,
+      requirementDescription: concise.description,
       jdSection: src?.section || null,
       jdQuote: src?.quote || null,
       jdSpanStart,

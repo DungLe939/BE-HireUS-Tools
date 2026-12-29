@@ -387,6 +387,173 @@ describe('Tầng Multi-Provider LLM (Gemini / DeepSeek / Auto Fallback)', () => 
       expect((thrown as LlmProviderError).message).not.toContain(normalizedUrl);
       expect((thrown as LlmProviderError).message).toContain('***REDACTED***');
     });
+
+    // Kiểm tra fallback tầng DeepSeek: ScaleRouter (nguồn chính) trả 429 -> tự chuyển sang DeepSeek gốc
+    // với model của fallback (`deepseek-flash`), không gửi nhầm slug `deepseek-v4.1-flash` sang api.deepseek.com.
+    it('tự động fallback từ nguồn chính (ScaleRouter) sang DEEPSEEK_FALLBACK_* và đổi đúng model dự phòng', async () => {
+      jest.spyOn(Logger.prototype, 'warn').mockImplementation();
+      const primaryKey = 'sk-sr-primary-secret-111111';
+      const fallbackKey = 'sk-deepseek-fallback-secret-222222';
+      const fetchMock = jest
+        .fn()
+        .mockResolvedValueOnce(
+          createFetchResponse(429, 'Rate limit exceeded', false),
+        )
+        .mockResolvedValueOnce(
+          createFetchResponse(200, {
+            model: 'deepseek-flash',
+            choices: [
+              {
+                finish_reason: 'stop',
+                message: { content: '{"via":"deepseek-fallback"}' },
+              },
+            ],
+          }),
+        );
+      globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+      const provider = new DeepSeekProvider(
+        createMockConfig({
+          DEEPSEEK_API_KEY: primaryKey,
+          DEEPSEEK_BASE_URL: 'https://api.scalerouter.net/api/v1/v1',
+          DEEPSEEK_MODEL: 'deepseek-v4.1-flash',
+          DEEPSEEK_FALLBACK_API_KEY: fallbackKey,
+          DEEPSEEK_FALLBACK_BASE_URL: 'https://api.deepseek.com',
+          DEEPSEEK_FALLBACK_MODEL: 'deepseek-flash',
+        }),
+      );
+
+      const res = await provider.generateJson(sampleMessages);
+      expect(res.provider).toBe('deepseek');
+      expect(res.model).toBe('deepseek-flash');
+      expect(res.rawText).toBe('{"via":"deepseek-fallback"}');
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+
+      // Lần 1 gọi ScaleRouter với slug `deepseek-v4.1-flash`.
+      const [firstUrl, firstInit] = fetchMock.mock.calls[0] as [
+        string,
+        RequestInit,
+      ];
+      expect(firstUrl).toBe(
+        'https://api.scalerouter.net/api/v1/v1/chat/completions',
+      );
+      expect(JSON.parse(String(firstInit.body)).model).toBe(
+        'deepseek-v4.1-flash',
+      );
+
+      // Lần 2 gọi DeepSeek gốc với key dự phòng và đúng model `deepseek-flash`.
+      const [secondUrl, secondInit] = fetchMock.mock.calls[1] as [
+        string,
+        RequestInit,
+      ];
+      expect(secondUrl).toBe('https://api.deepseek.com/chat/completions');
+      expect(secondInit.headers).toEqual({
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${fallbackKey}`,
+      });
+      expect(JSON.parse(String(secondInit.body)).model).toBe('deepseek-flash');
+    });
+
+    // Kiểm tra khi cả primary lẫn fallback đều lỗi -> che ẩn cả 2 khóa & 2 URL, và MultiLlmProvider tiếp tục sang Gemini.
+    it('lọc ẩn cả hai khóa/URL khi cả nguồn chính lẫn dự phòng DeepSeek đều lỗi và cho phép auto chuyển sang Gemini', async () => {
+      jest.spyOn(Logger.prototype, 'warn').mockImplementation();
+      const primaryKey = 'sk-sr-leak-primary-111111';
+      const fallbackKey = 'sk-leak-fallback-222222';
+      const primaryUrl = 'https://primary.proxy.example/api/v1/v1';
+      const fallbackUrl = 'https://fallback.deepseek.example/v1';
+
+      const autoConfig = createMockConfig({
+        LLM_PROVIDER: 'auto',
+        DEEPSEEK_API_KEY: primaryKey,
+        DEEPSEEK_BASE_URL: primaryUrl,
+        DEEPSEEK_MODEL: 'deepseek-v4.1-flash',
+        DEEPSEEK_FALLBACK_API_KEY: fallbackKey,
+        DEEPSEEK_FALLBACK_BASE_URL: fallbackUrl,
+        DEEPSEEK_FALLBACK_MODEL: 'deepseek-flash',
+        GEMINI_API_KEY: 'AIzaTestGeminiTier3Key123',
+        GEMINI_MODEL: 'gemini-2.5-flash',
+      });
+
+      // Ca A: kiểm tra trực tiếp DeepSeekProvider che sạch cả 2 secret và cả 2 URL.
+      globalThis.fetch = jest
+        .fn()
+        .mockResolvedValueOnce(
+          createFetchResponse(402, `Fail ${primaryKey} at ${primaryUrl}`, false),
+        )
+        .mockResolvedValueOnce(
+          createFetchResponse(
+            401,
+            `Fail ${fallbackKey} at ${fallbackUrl}`,
+            false,
+          ),
+        ) as unknown as typeof fetch;
+
+      const dsProvider = new DeepSeekProvider(autoConfig);
+      let thrownDs: unknown;
+      try {
+        await dsProvider.generateJson(sampleMessages);
+      } catch (err) {
+        thrownDs = err;
+      }
+      expect(thrownDs).toBeInstanceOf(LlmProviderError);
+      const msg = (thrownDs as LlmProviderError).message;
+      expect(msg).not.toContain(primaryKey);
+      expect(msg).not.toContain(fallbackKey);
+      expect(msg).not.toContain(primaryUrl);
+      expect(msg).not.toContain(fallbackUrl);
+
+      // Ca B: qua MultiLlmProvider (`auto`), khi cả 2 đầu cuối DeepSeek lỗi -> tiếp tục fallback sang Gemini.
+      const fetchTier3 = jest
+        .fn()
+        .mockResolvedValueOnce(createFetchResponse(429, 'Quota 1', false))
+        .mockResolvedValueOnce(createFetchResponse(503, 'Down 2', false))
+        .mockResolvedValueOnce(
+          createFetchResponse(200, {
+            candidates: [
+              { content: { parts: [{ text: '{"via":"gemini-tier3"}' }] } },
+            ],
+          }),
+        );
+      globalThis.fetch = fetchTier3 as unknown as typeof fetch;
+
+      const multi = new MultiLlmProvider(
+        autoConfig,
+        new GeminiProvider(autoConfig),
+        new DeepSeekProvider(autoConfig),
+      );
+      const res = await multi.generateJson(sampleMessages);
+      expect(res.provider).toBe('gemini');
+      expect(res.rawText).toBe('{"via":"gemini-tier3"}');
+      expect(fetchTier3).toHaveBeenCalledTimes(3);
+    });
+
+    // Kiểm tra khi DEEPSEEK_API_KEY để trống nhưng đã cấu hình DEEPSEEK_FALLBACK_API_KEY -> gọi thẳng dự phòng.
+    it('coi là đã cấu hình và gọi thẳng DEEPSEEK_FALLBACK_* khi DEEPSEEK_API_KEY rỗng', async () => {
+      const fetchMock = jest.fn().mockResolvedValue(
+        createFetchResponse(200, {
+          model: 'deepseek-flash',
+          choices: [
+            { finish_reason: 'stop', message: { content: '{"direct":"fb"}' } },
+          ],
+        }),
+      );
+      globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+      const provider = new DeepSeekProvider(
+        createMockConfig({
+          DEEPSEEK_API_KEY: '',
+          DEEPSEEK_FALLBACK_API_KEY: 'sk-deepseek-only-fallback-123456',
+          DEEPSEEK_FALLBACK_BASE_URL: 'https://api.deepseek.com',
+          DEEPSEEK_FALLBACK_MODEL: 'deepseek-flash',
+        }),
+      );
+
+      expect(provider.isConfigured()).toBe(true);
+      const res = await provider.generateJson(sampleMessages);
+      expect(res.provider).toBe('deepseek');
+      expect(res.rawText).toBe('{"direct":"fb"}');
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('sanitizeLlmErrorMessage', () => {

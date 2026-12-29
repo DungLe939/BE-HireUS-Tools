@@ -11,15 +11,15 @@ import {
 import type { ExtractedFact, ScoringAssessmentInput } from './types';
 
 /**
- * Bộ kiểm thử đơn vị cho bộ chấm điểm phân số chính xác `scorer.ts`.
+ * Bộ kiểm thử đơn vị cho bộ chấm điểm phân số chính xác `scorer.ts` (công thức nhị phân 2.0.0).
  *
  * Mục tiêu:
  * - Xác minh cổng xác nhận `UC-JM-02` (`confirmed = false` phải bị chặn bằng `ConfirmationRequiredError`).
- * - Xác minh `NFR-JM-03` (mảng rỗng hoặc dữ liệu sai ném `InvalidAssessmentError`, không trả 0% giả tạo).
+ * - Xác minh `NFR-JM-03` (mảng rỗng hoặc dữ liệu sai/ngoài tập nhị phân `{0, 1}` ném `InvalidAssessmentError`).
  * - Xác minh loại bỏ tuyệt đối các fact `job_context_only` và `source_record_only`.
- * - Xác minh trọng số `2 / 1 / 1` (`required / preferred / unspecified`), trần `79%` (`BR-JM-05`),
+ * - Xác minh đồng trọng số `1 / 1 / 1` (`required / preferred / unspecified`), bỏ trần `79%`,
  *   phân loại màu trước khi làm tròn (`BR-JM-06`), quy ước `experience.duration` không bắt buộc,
- *   và câu giải thích tiếng Việt kèm lưu ý miễn trừ trách nhiệm.
+ *   và câu giải thích tiếng Việt kèm tỷ lệ đạt và lưu ý miễn trừ trách nhiệm.
  */
 describe('scorer (BigInt Rational Scoring Engine)', () => {
   // Bộ tra cứu vai trò tối giản giả lập KbLoaderService cho unit test độc lập NestJS DI.
@@ -84,8 +84,8 @@ describe('scorer (BigInt Rational Scoring Engine)', () => {
       );
     });
 
-    // Chặn các giá trị fulfillment nằm ngoài tập chuẩn {0, 0.25, 0.5, 1} hoặc sai kiểu.
-    it.each([0.33, 0.75, -0.5, 1.5, true, null, 'abc'])(
+    // Chặn các giá trị fulfillment nằm ngoài tập nhị phân {0, 1} (gồm 0.25, 0.5) hoặc sai kiểu.
+    it.each([0.25, 0.5, 0.33, 0.75, -0.5, 1.5, true, null, 'abc'])(
       'ném InvalidAssessmentError với fulfillment không hợp lệ: %p',
       (badFulfillment) => {
         expect(() =>
@@ -125,6 +125,12 @@ describe('scorer (BigInt Rational Scoring Engine)', () => {
           scoringRole: 'requirement',
           state: 'ambiguous',
         }),
+        makeFact({
+          id: 'f-exp-not-req',
+          featureKey: 'experience.duration',
+          scoringRole: 'requirement',
+          value: { amount: null, unit: null, requirement_mode: 'not_required', scope_raw: 'We assess seniority rather than a fixed number of years.' },
+        }),
       ];
 
       const { scorable, excluded } = filterScorableFacts(facts, mockRoleLookup);
@@ -135,6 +141,7 @@ describe('scorer (BigInt Rational Scoring Engine)', () => {
         'f-src',
         'f-unres',
         'f-ambig',
+        'f-exp-not-req',
       ]);
     });
 
@@ -173,82 +180,85 @@ describe('scorer (BigInt Rational Scoring Engine)', () => {
     });
   });
 
-  describe('Trọng số 2 / 1 / 1 và trần 79% (BR-JM-03, BR-JM-05)', () => {
-    // Kiểm tra công thức trọng số: required = 2, preferred = 1, unspecified = 1 (không tự nâng unspecified thành required).
-    it('áp dụng đúng trọng số 2 / 1 / 1 cho required / preferred / unspecified', () => {
+  describe('Đồng trọng số 1 / 1 / 1 và bỏ trần 79% (công thức 2.0.0)', () => {
+    // Kiểm tra công thức đồng trọng số: mọi required / preferred / unspecified đều có trọng số = 1.
+    it('áp dụng đồng trọng số 1 / 1 / 1 cho required / preferred / unspecified', () => {
       const items: ScoringAssessmentInput[] = [
-        { id: 'r1', featureKey: 'skills.languages', importance: 'required', fulfillment: 1 }, // 2 * 1 = 2
-        { id: 'p1', featureKey: 'skills.tools', importance: 'preferred', fulfillment: 0.5 }, // 1 * 0.5 = 0.5
+        { id: 'r1', featureKey: 'skills.languages', importance: 'required', fulfillment: 1 }, // 1 * 1 = 1
+        { id: 'p1', featureKey: 'skills.tools', importance: 'preferred', fulfillment: 1 }, // 1 * 1 = 1
         { id: 'u1', featureKey: 'skills.frameworks', importance: 'unspecified', fulfillment: 0 }, // 1 * 0 = 0
       ];
 
       const result = scoreConfirmedAssessments(items, true, mockRoleLookup);
 
-      expect(result.totalWeight).toBe(4);
-      expect(result.weightedSumFraction).toBe('5/2');
-      expect(result.rawScoreFraction).toBe('125/2');
-      expect(result.rawScorePercent).toBe(62.5);
-      expect(result.finalScorePercent).toBe(62.5);
+      expect(result.totalWeight).toBe(3);
+      expect(result.weightedSumFraction).toBe('2');
+      expect(result.rawScoreFraction).toBe('200/3');
+      expect(result.rawScorePercent).toBe(66.67);
+      expect(result.finalScorePercent).toBe(66.67);
       expect(result.hasRequiredGap).toBe(false);
       expect(result.capApplied).toBe(false);
       expect(result.classification).toBe('yellow');
-      expect(result.breakdown.map((b) => b.weight)).toEqual([2, 1, 1]);
+      expect(result.breakdown.map((b) => b.weight)).toEqual([1, 1, 1]);
     });
 
-    // Khi có yêu cầu required chưa đạt 1 và điểm gốc > 79% thì phải ép trần còn đúng 79%.
-    it('áp dụng trần 79% khi hasRequiredGap = true và rawScore > 79', () => {
+    // Dù còn yêu cầu required chưa đạt (0) và điểm > 79%, công thức 2.0.0 không áp trần 79%.
+    it('không áp trần 79% ngay cả khi hasRequiredGap = true và tỷ lệ đạt > 79%', () => {
       const items: ScoringAssessmentInput[] = [
         {
           id: 'r1',
           featureKey: 'skills.languages',
           label: 'Node.js',
           importance: 'required',
-          fulfillment: 0.5, // weight 2 -> đóng góp 1 (tạo required gap)
+          fulfillment: 0, // Chưa đạt (tạo required gap)
         },
         { id: 'p1', featureKey: 'skills.tools', importance: 'preferred', fulfillment: 1 },
         { id: 'p2', featureKey: 'skills.tools', importance: 'preferred', fulfillment: 1 },
         { id: 'p3', featureKey: 'skills.tools', importance: 'preferred', fulfillment: 1 },
         { id: 'p4', featureKey: 'skills.tools', importance: 'preferred', fulfillment: 1 },
+        { id: 'p5', featureKey: 'skills.tools', importance: 'preferred', fulfillment: 1 },
       ];
-      // Điểm gốc = (1 + 4) / (2 + 4) * 100 = 500 / 6 = 250 / 3 = 83.33%.
+      // Tỷ lệ đạt = 5 / 6 * 100 = 250 / 3 = 83.33%.
       const result = scoreConfirmedAssessments(items, true, mockRoleLookup);
 
       expect(result.hasRequiredGap).toBe(true);
       expect(result.rawScoreFraction).toBe('250/3');
       expect(result.rawScorePercent).toBe(83.33);
-      expect(result.capApplied).toBe(true);
-      expect(result.finalScoreFraction).toBe('79');
-      expect(result.finalScorePercent).toBe(79);
-      expect(result.classification).toBe('yellow');
+      expect(result.capApplied).toBe(false);
+      expect(result.finalScoreFraction).toBe('250/3');
+      expect(result.finalScorePercent).toBe(83.33);
+      expect(result.classification).toBe('green');
       expect(result.requiredGaps).toHaveLength(1);
-      expect(result.capReasons[0]).toContain('Node.js');
+      expect(result.capReasons).toEqual([]);
     });
 
-    // Khi hasRequiredGap = true nhưng rawScore <= 79 thì không kích hoạt trần (capApplied = false).
-    it('không kích hoạt trần khi hasRequiredGap = true nhưng rawScore <= 79', () => {
+    // Khi hasRequiredGap = true và tỷ lệ đạt = 2/3 = 66.67%, trả về Vàng và capApplied = false.
+    it('ghi nhận hasRequiredGap = true và giữ nguyên tỷ lệ đạt khi có required chưa đạt', () => {
       const items: ScoringAssessmentInput[] = [
-        { id: 'r1', featureKey: 'skills.languages', importance: 'required', fulfillment: 0.5 }, // 2 * 0.5 = 1
-        { id: 'p1', featureKey: 'skills.tools', importance: 'preferred', fulfillment: 1 }, // 1 * 1 = 1
-        { id: 'p2', featureKey: 'skills.tools', importance: 'preferred', fulfillment: 1 }, // 1 * 1 = 1
+        { id: 'r1', featureKey: 'skills.languages', importance: 'required', fulfillment: 0 },
+        { id: 'p1', featureKey: 'skills.tools', importance: 'preferred', fulfillment: 1 },
+        { id: 'p2', featureKey: 'skills.tools', importance: 'preferred', fulfillment: 1 },
       ];
-      // Điểm gốc = 3 / 4 * 100 = 75%.
+      // Điểm = 2 / 3 * 100 = 66.67%.
       const result = scoreConfirmedAssessments(items, true, mockRoleLookup);
 
       expect(result.hasRequiredGap).toBe(true);
       expect(result.capApplied).toBe(false);
-      expect(result.rawScorePercent).toBe(75);
-      expect(result.finalScorePercent).toBe(75);
+      expect(result.rawScorePercent).toBe(66.67);
+      expect(result.finalScorePercent).toBe(66.67);
       expect(result.classification).toBe('yellow');
     });
 
-    // Khi mọi tiêu chí required đều đạt 1.00 (chỉ thiếu preferred) và rawScore > 79 thì đạt green, không bị trần.
-    it('không áp trần và cho phép >= 80% (green) khi tất cả required đều đạt 1.00', () => {
+    // Khi mọi tiêu chí required đều đạt (1) và tỷ lệ tổng < 80% thì phân loại theo đúng tỷ lệ số mục đạt.
+    it('tính đúng tỷ lệ đạt khi các mục required đều đạt nhưng thiếu preferred', () => {
       const items: ScoringAssessmentInput[] = [
         { id: 'r1', featureKey: 'skills.languages', importance: 'required', fulfillment: 1 },
         { id: 'r2', featureKey: 'skills.databases', importance: 'required', fulfillment: 1 },
+        { id: 'r3', featureKey: 'skills.frameworks', importance: 'required', fulfillment: 1 },
+        { id: 'r4', featureKey: 'skills.cloud', importance: 'required', fulfillment: 1 },
         { id: 'p1', featureKey: 'skills.tools', importance: 'preferred', fulfillment: 0 },
       ];
-      // Điểm gốc = 4 / 5 * 100 = 80%.
+      // Tỷ lệ đạt = 4 / 5 * 100 = 80%.
       const result = scoreConfirmedAssessments(items, true, mockRoleLookup);
 
       expect(result.hasRequiredGap).toBe(false);
@@ -298,11 +308,11 @@ describe('scorer (BigInt Rational Scoring Engine)', () => {
 
       const result = scoreConfirmedAssessments(items, true, mockRoleLookup);
 
-      expect(result.totalWeight).toBe(3); // 1 (unspecified) + 2 (required)
+      expect(result.totalWeight).toBe(2); // 1 (unspecified) + 1 (required)
       expect(result.hasRequiredGap).toBe(false);
       expect(result.capApplied).toBe(false);
-      expect(result.finalScoreFraction).toBe('200/3');
-      expect(result.finalScorePercent).toBe(66.67);
+      expect(result.finalScoreFraction).toBe('50');
+      expect(result.finalScorePercent).toBe(50);
       expect(result.breakdown[0].importance).toBe('unspecified');
       expect(result.breakdown[0].weight).toBe(1);
       expect(result.breakdown[0].isRequiredGap).toBe(false);
@@ -310,37 +320,81 @@ describe('scorer (BigInt Rational Scoring Engine)', () => {
   });
 
   describe('Giải thích tổng quan tiếng Việt và lưu ý BR-JM-06', () => {
-    // Đảm bảo thông điệp giải thích luôn chứa lưu ý phản ánh bằng chứng CV, không đại diện xác suất trúng tuyển.
-    it('buildOverallExplanationVi có đầy đủ thông tin trạng thái và lưu ý miễn trừ BR-JM-06', () => {
-      const cappedResult = scoreConfirmedAssessments(
+    // Đảm bảo thông điệp giải thích luôn chứa tỷ lệ tiêu chí Đạt / Tổng và lưu ý miễn trừ trách nhiệm.
+    it('buildOverallExplanationVi có đầy đủ tỷ lệ đạt, mức màu và lưu ý miễn trừ BR-JM-06', () => {
+      const yellowResult = scoreConfirmedAssessments(
         [
-          { id: 'r1', featureKey: 'skills.languages', label: 'Python', importance: 'required', fulfillment: 0.5 },
+          { id: 'r1', featureKey: 'skills.languages', label: 'Python', importance: 'required', fulfillment: 0 },
           { id: 'p1', featureKey: 'skills.tools', importance: 'preferred', fulfillment: 1 },
           { id: 'p2', featureKey: 'skills.tools', importance: 'preferred', fulfillment: 1 },
-          { id: 'p3', featureKey: 'skills.tools', importance: 'preferred', fulfillment: 1 },
-          { id: 'p4', featureKey: 'skills.tools', importance: 'preferred', fulfillment: 1 },
         ],
         true,
         mockRoleLookup,
       );
-      const cappedText = buildOverallExplanationVi(cappedResult);
-      expect(cappedText).toContain('giới hạn trần còn 79%');
-      expect(cappedText).toContain('bằng chứng được ghi nhận trong CV');
-      expect(cappedText).toContain('xác suất trúng tuyển');
+      const yellowText = buildOverallExplanationVi(yellowResult);
+      expect(yellowText).toContain('2/3 tiêu chí đạt yêu cầu');
+      expect(yellowText).toContain('Vàng');
+      expect(yellowText).toContain('bằng chứng được ghi nhận trong CV');
+      expect(yellowText).toContain('xác suất trúng tuyển');
 
       const redResult = scoreConfirmedAssessments(
-        [{ id: 'r1', featureKey: 'skills.languages', importance: 'required', fulfillment: 0.25 }],
+        [{ id: 'r1', featureKey: 'skills.languages', importance: 'required', fulfillment: 0 }],
         true,
         mockRoleLookup,
       );
-      expect(buildOverallExplanationVi(redResult)).toContain('Đỏ');
+      const redText = buildOverallExplanationVi(redResult);
+      expect(redText).toContain('0/1 tiêu chí đạt yêu cầu');
+      expect(redText).toContain('Đỏ');
 
       const greenResult = scoreConfirmedAssessments(
         [{ id: 'r1', featureKey: 'skills.languages', importance: 'required', fulfillment: 1 }],
         true,
         mockRoleLookup,
       );
-      expect(buildOverallExplanationVi(greenResult)).toContain('Xanh');
+      const greenText = buildOverallExplanationVi(greenResult);
+      expect(greenText).toContain('1/1 tiêu chí đạt yêu cầu');
+      expect(greenText).toContain('Xanh');
+    });
+  });
+
+  describe('Lọc mục ngoài trọng tâm và hạ trần kỹ năng mềm (quyết định 18/12/2026)', () => {
+    // Đảm bảo filterScorableFacts loại 5 thái độ chung & khẩu hiệu "clean code", nhưng giữ Clean Architecture và Giao tiếp.
+    it('filterScorableFacts loại thái độ chung và clean code nhưng giữ Clean Architecture và kỹ năng mềm quan trọng', () => {
+      const facts = [
+        makeFact({ id: 'f_growth', featureKey: 'soft_skills.core', canonicalId: 'SOFT_GROWTH_MINDSET', value: 'growth_mindset' }),
+        makeFact({ id: 'f_owner', featureKey: 'soft_skills.core', canonicalId: 'SOFT_OWNERSHIP_PROACTIVE', value: 'ownership' }),
+        makeFact({ id: 'f_clean', featureKey: 'skills.foundations', canonicalId: 'FOUND_CLEAN_CODE', value: { name: 'clean code' } }),
+        makeFact({ id: 'f_arch', featureKey: 'skills.foundations', canonicalId: 'FOUND_CLEAN_CODE', value: { name: 'Clean Architecture' } }),
+        makeFact({ id: 'f_di', featureKey: 'skills.foundations', canonicalId: 'FOUND_CLEAN_CODE', value: { name: 'Dependency Injection' } }),
+        makeFact({ id: 'f_comm', featureKey: 'soft_skills.core', canonicalId: 'SOFT_COMMUNICATION', value: 'Giao tiếp tốt' }),
+      ];
+
+      const { scorable, excluded } = filterScorableFacts(facts, mockRoleLookup);
+
+      expect(excluded.map((e) => e.fact.id)).toEqual(['f_growth', 'f_owner', 'f_clean']);
+      expect(scorable.map((f) => f.id)).toEqual(['f_arch', 'f_di', 'f_comm']);
+    });
+
+    // Khi kỹ năng mềm quan trọng mang importance='required' từ đầu vào, hệ thống hạ về 'preferred' để không báo thiếu bắt buộc.
+    it('scoreConfirmedAssessments hạ trần soft_skills.* xuống preferred và giữ đồng trọng số 1:1', () => {
+      const result = scoreConfirmedAssessments(
+        [
+          { id: 't1', featureKey: 'skills.languages', importance: 'required', fulfillment: 1 },
+          { id: 't2', featureKey: 'skills.frameworks', importance: 'required', fulfillment: 1 },
+          { id: 't3', featureKey: 'skills.databases', importance: 'required', fulfillment: 1 },
+          { id: 's1', featureKey: 'soft_skills.core', importance: 'required', fulfillment: 0 },
+        ],
+        true,
+        mockRoleLookup,
+      );
+
+      expect(result.totalWeight).toBe(4); // Đồng trọng số 1 + 1 + 1 + 1 = 4 tiêu chí
+      expect(result.hasRequiredGap).toBe(false);
+      expect(result.capApplied).toBe(false);
+      expect(result.finalScorePercent).toBe(75);
+      expect(result.classification).toBe('yellow');
+      expect(result.breakdown[3].importance).toBe('preferred');
+      expect(result.breakdown[3].weight).toBe(1);
     });
   });
 });

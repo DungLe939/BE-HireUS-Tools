@@ -1,0 +1,13 @@
+# Khung web API và kiểm chứng dữ liệu đầu vào/đầu ra
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.7.0
+
+# Vector database Qdrant và mô hình embedding ngữ nghĩa
+qdrant-client>=1.12.0
+sentence-transformers>=3.0.0
+
+# Tiện ích HTTP, biến môi trường và kiểm thử
+httpx>=0.27.0
+python-dotenv>=1.0.1
+pytest>=8.0.0

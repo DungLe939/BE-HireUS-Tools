@@ -172,7 +172,7 @@ describe('CvMatcherService', () => {
     expect(outcome.scoreResult.hasRequiredGap).toBe(true);
     expect(outcome.requirementOutcomes[0].fulfillment).toBe(0);
     expect(outcome.requirementOutcomes[0].assessmentExplanation).toContain(
-      'hạ về 0%',
+      'đánh dấu Chưa đạt',
     );
     expect(outcome.requirementOutcomes[0].conditionOutcomes[0].fulfillment).toBe(0);
     expect(outcome.requirementOutcomes[0].conditionOutcomes[0].evidences).toEqual([]);
@@ -245,17 +245,23 @@ describe('CvMatcherService', () => {
     });
   });
 
-  // Kiểm tra hậu kiểm 0.25: hạ về 0% khi quote là tên riêng ở header hoặc đánh đồng công nghệ khác tên,
-  // nhưng vẫn giữ nguyên 0.25 hợp lệ và không động vào 0.5 hợp lệ.
-  it('hạ mức 0.25 sai quote/lệch kỹ năng về 0% và giữ nguyên 0.25 hoặc 0.5 hợp lệ', async () => {
+  // Kiểm tra hậu kiểm nhị phân Chặt (công thức 2.0.0):
+  // - LLM trả 0.25/0.5 bị ép về 0;
+  // - LLM trả 1 nhưng kỹ năng chỉ liệt kê ở Skills/Header hoặc quote lệch công nghệ bị đánh dấu Chưa đạt (0);
+  // - LLM trả 1 với bằng chứng thực hành đúng công nghệ hoặc link GitHub/IELTS ở header/skills vẫn giữ nguyên Đạt (1).
+  it('chuẩn hóa 0.25/0.5 về 0, chặn kỹ năng chỉ ghi ở Skills/Header hoặc lệch công nghệ và giữ Đạt hợp lệ', async () => {
     const cvText = [
-      'Linh',
+      'Linh - github.com/linh-dev',
       'Languages: JavaScript, SQL',
       'Other Languages: Python, TypeScript',
       'Pure Java: Java, SQL',
       'Cloud & DevOps: GCP, Docker',
       'Frameworks: React Native, Flutter',
-      'Experience: Built realtime WebSocket server in NodeJS.',
+      'Certificates: IELTS 7.0',
+      'Projects:',
+      '- 4.3 years of industry experience owning end-to-end features in agile teams.',
+      '- Built TypeScript backend API and realtime WebSocket server in NodeJS.',
+      '- Built Java Spring Boot microservice.',
     ].join('\n');
 
     const makeReq = (
@@ -266,7 +272,11 @@ describe('CvMatcherService', () => {
       extraLabels?: Array<{ label: string; canonicalCode: string | null }>,
     ): MatchingRequirementDto => ({
       id,
-      category: featureKey.startsWith('languages.') ? 'foreign_language' : 'technical_skill',
+      category: featureKey.startsWith('languages.')
+        ? 'foreign_language'
+        : featureKey.startsWith('evidence.')
+          ? 'evidence_link'
+          : 'technical_skill',
       displayLabel,
       logicOperator: extraLabels ? 'OR' : 'SINGLE',
       importance: 'required',
@@ -294,18 +304,20 @@ describe('CvMatcherService', () => {
     });
 
     const reqs: MatchingRequirementDto[] = [
-      makeReq('req-en', 'languages.names', 'English', 'LANG_EN'),
-      makeReq('req-ts-bad', 'skills.programming_languages', 'TypeScript', 'PL_TYPESCRIPT'),
-      makeReq('req-js-bad', 'skills.programming_languages', 'JavaScript', 'PL_JAVASCRIPT'),
-      makeReq('req-or-cloud', 'skills.cloud_platforms', '[Hoặc] AWS HOẶC Azure', null, [
+      makeReq('req-en-header-bad', 'languages.names', 'English', 'LANG_EN'),
+      makeReq('req-ts-bad-quote', 'skills.programming_languages', 'TypeScript', 'PL_TYPESCRIPT'),
+      makeReq('req-or-cloud-bad', 'skills.cloud_platforms', '[Hoặc] AWS HOẶC Azure', null, [
         { label: 'AWS', canonicalCode: 'CLD_AWS' },
         { label: 'Azure', canonicalCode: 'CLD_AZURE' },
       ]),
       makeReq('req-react-bad', 'skills.frameworks', 'React.js', 'FW_REACT'),
-      makeReq('req-ts-ok', 'skills.programming_languages', 'TypeScript', 'PL_TYPESCRIPT'),
-      makeReq('req-java-bad', 'skills.programming_languages', 'Java', 'PL_JAVA'),
-      makeReq('req-java-ok', 'skills.programming_languages', 'Java', 'PL_JAVA'),
-      makeReq('req-socketio-50', 'skills.frameworks', 'Socket.IO', null),
+      makeReq('req-ts-skills-strict', 'skills.programming_languages', 'TypeScript', 'PL_TYPESCRIPT'),
+      makeReq('req-exp-8y-fail', 'experience.years', '8+ years frontend experience', null),
+      makeReq('req-socketio-half', 'skills.frameworks', 'Socket.IO', null),
+      makeReq('req-ts-project-ok', 'skills.programming_languages', 'TypeScript', 'PL_TYPESCRIPT'),
+      makeReq('req-java-project-ok', 'skills.programming_languages', 'Java', 'PL_JAVA'),
+      makeReq('req-github-header-ok', 'evidence.github', 'GitHub', null),
+      makeReq('req-ielts-ok', 'languages.names', 'English', 'LANG_EN'),
     ];
 
     const mockLlm: LlmProvider = {
@@ -316,67 +328,81 @@ describe('CvMatcherService', () => {
         rawText: JSON.stringify({
           items: [
             {
-              unit_id: 'req-en',
-              fulfillment: 0.25,
+              unit_id: 'req-en-header-bad',
+              fulfillment: 1,
               cv_section: 'header',
               cv_quote: 'Linh',
-              reason_vi: 'CV không nêu trình độ tiếng Anh; chỉ có tên ứng viên, chưa có bằng chứng năng lực tiếng Anh.',
+              reason_vi: 'CV không nêu trình độ tiếng Anh; chỉ có tên ứng viên.',
             },
             {
-              unit_id: 'req-ts-bad',
-              fulfillment: 0.25,
-              cv_section: 'skills',
+              unit_id: 'req-ts-bad-quote',
+              fulfillment: 1,
+              cv_section: 'projects_experience',
               cv_quote: 'Languages: JavaScript, SQL',
-              reason_vi: 'TypeScript không được nêu trong CV; chỉ có JavaScript ở mục Skills.',
+              reason_vi: 'TypeScript không được nêu trong CV; chỉ có JavaScript.',
             },
             {
-              unit_id: 'req-js-bad',
-              fulfillment: 0.25,
-              cv_section: 'skills',
-              cv_quote: 'Other Languages: Python, TypeScript',
-              reason_vi: 'JavaScript không được liệt kê; chỉ có TypeScript ở mục kỹ năng.',
-            },
-            {
-              unit_id: 'req-or-cloud',
-              fulfillment: 0.25,
-              cv_section: 'skills',
+              unit_id: 'req-or-cloud-bad',
+              fulfillment: 1,
+              cv_section: 'projects_experience',
               cv_quote: 'Cloud & DevOps: GCP, Docker',
-              reason_vi: 'Chỉ liệt kê GCP, chưa có AWS hay Azure.',
+              reason_vi: 'Chỉ có GCP, chưa có AWS hay Azure.',
             },
             {
               unit_id: 'req-react-bad',
-              fulfillment: 0.25,
-              cv_section: 'skills',
+              fulfillment: 1,
+              cv_section: 'projects_experience',
               cv_quote: 'Frameworks: React Native, Flutter',
-              reason_vi: 'Chỉ nhắc React Native, chưa có React.js.',
+              reason_vi: 'Chỉ có React Native.',
             },
             {
-              unit_id: 'req-ts-ok',
-              fulfillment: 0.25,
+              unit_id: 'req-ts-skills-strict',
+              fulfillment: 1,
               cv_section: 'skills',
               cv_quote: 'Other Languages: Python, TypeScript',
-              reason_vi: 'TypeScript chỉ được nhắc ở mục kỹ năng, chưa có dự án thực hành.',
+              reason_vi: 'TypeScript chỉ được liệt kê ở mục kỹ năng.',
             },
             {
-              unit_id: 'req-java-bad',
-              fulfillment: 0.25,
-              cv_section: 'skills',
-              cv_quote: 'Languages: JavaScript, SQL',
-              reason_vi: 'Chỉ liệt kê kỹ năng liên quan.',
+              unit_id: 'req-exp-8y-fail',
+              fulfillment: 0,
+              cv_section: 'projects_experience',
+              cv_quote: '4.3 years of industry experience owning end-to-end features in agile teams.',
+              reason_vi: 'CV chỉ nêu 4.3 năm kinh nghiệm, thấp hơn yêu cầu 8+ năm.',
             },
             {
-              unit_id: 'req-java-ok',
-              fulfillment: 0.25,
-              cv_section: 'skills',
-              cv_quote: 'Pure Java: Java, SQL',
-              reason_vi: 'Java chỉ được liệt kê ở mục kỹ năng.',
-            },
-            {
-              unit_id: 'req-socketio-50',
+              unit_id: 'req-socketio-half',
               fulfillment: 0.5,
               cv_section: 'projects_experience',
-              cv_quote: 'Built realtime WebSocket server in NodeJS.',
-              reason_vi: 'Có kinh nghiệm WebSocket thực tế nhưng không nêu rõ Socket.IO.',
+              cv_quote: 'Built TypeScript backend API and realtime WebSocket server in NodeJS.',
+              reason_vi: 'Có WebSocket nhưng chưa rõ Socket.IO.',
+            },
+            {
+              unit_id: 'req-ts-project-ok',
+              fulfillment: 1,
+              cv_section: 'projects_experience',
+              cv_quote: 'Built TypeScript backend API and realtime WebSocket server in NodeJS.',
+              reason_vi: 'Có kinh nghiệm thực hành TypeScript trong dự án backend.',
+            },
+            {
+              unit_id: 'req-java-project-ok',
+              fulfillment: 1,
+              cv_section: 'projects_experience',
+              cv_quote: 'Built Java Spring Boot microservice.',
+              reason_vi: 'Có kinh nghiệm thực hành Java Spring Boot trong dự án.',
+            },
+            {
+              unit_id: 'req-github-header-ok',
+              fulfillment: 1,
+              cv_section: 'header',
+              cv_quote: 'github.com/linh-dev',
+              reason_vi: 'Có liên kết GitHub ở đầu CV.',
+            },
+            {
+              unit_id: 'req-ielts-ok',
+              fulfillment: 1,
+              cv_section: 'certifications',
+              cv_quote: 'Certificates: IELTS 7.0',
+              reason_vi: 'Có chứng chỉ IELTS 7.0.',
             },
           ],
         }),
@@ -392,17 +418,222 @@ describe('CvMatcherService', () => {
       1,
     );
 
+    expect(outcome.scoringVersion).toBe('2.0.0');
     const byId = new Map(outcome.requirementOutcomes.map((o) => [o.requirementId, o]));
-    // 6 ca chấm 0.25 sai bị hạ về 0% và xóa bằng chứng.
-    for (const badId of ['req-en', 'req-ts-bad', 'req-js-bad', 'req-or-cloud', 'req-react-bad', 'req-java-bad']) {
+
+    // 4 ca chấm 1 sai (tên ở header hoặc trích dẫn lệch hẳn công nghệ) bị hạ về 0 và xóa bằng chứng lạc đề.
+    for (const badId of [
+      'req-en-header-bad',
+      'req-ts-bad-quote',
+      'req-or-cloud-bad',
+      'req-react-bad',
+    ]) {
       expect(byId.get(badId)?.fulfillment).toBe(0);
-      expect(byId.get(badId)?.assessmentExplanation).toContain('hạ về 0%');
+      expect(byId.get(badId)?.assessmentExplanation).toContain('đánh dấu Chưa đạt');
       expect(byId.get(badId)?.conditionOutcomes.flatMap((c) => c.evidences)).toEqual([]);
     }
-    // 2 ca 0.25 hợp lệ (TypeScript thật, Java tách biệt JavaScript) được giữ nguyên 0.25.
-    expect(byId.get('req-ts-ok')?.fulfillment).toBe(0.25);
-    expect(byId.get('req-java-ok')?.fulfillment).toBe(0.25);
-    // Ca 0.5 hợp lệ không bị hạ oan.
-    expect(byId.get('req-socketio-50')?.fulfillment).toBe(0.5);
+
+    // Kỹ năng chỉ liệt kê ở mục Skills vẫn bị hạ về 0 theo quy tắc Chặt, nhưng giữ lại quote ở mục Skills để đối chứng cạnh JD.
+    expect(byId.get('req-ts-skills-strict')?.fulfillment).toBe(0);
+    expect(byId.get('req-ts-skills-strict')?.assessmentExplanation).toContain('đánh dấu Chưa đạt');
+    expect(byId.get('req-ts-skills-strict')?.conditionOutcomes.flatMap((c) => c.evidences)).toEqual([
+      expect.objectContaining({
+        cvSection: 'skills',
+        evidenceType: 'keyword_only',
+        cvQuote: 'Other Languages: Python, TypeScript',
+      }),
+    ]);
+
+    // Bằng chứng đối chứng của mục Chưa đạt (4.3 năm < 8+ năm) phải được giữ lại để UI hiển thị cạnh JD.
+    expect(byId.get('req-exp-8y-fail')?.fulfillment).toBe(0);
+    expect(byId.get('req-exp-8y-fail')?.conditionOutcomes.flatMap((c) => c.evidences)).toEqual([
+      expect.objectContaining({
+        cvSection: 'projects_experience',
+        cvQuote: '4.3 years of industry experience owning end-to-end features in agile teams.',
+      }),
+    ]);
+
+    // Mức trung gian 0.5 từ LLM với trích dẫn lệch thực thể (thiếu Socket.IO) tự chuẩn hóa về 0 và bỏ bằng chứng lạc đề.
+    expect(byId.get('req-socketio-half')?.fulfillment).toBe(0);
+    expect(byId.get('req-socketio-half')?.conditionOutcomes.flatMap((c) => c.evidences)).toEqual([]);
+
+    // 4 ca Đạt hợp lệ (thực hành TypeScript/Java trong dự án, link GitHub ở header, chứng chỉ IELTS) giữ nguyên 1.
+    for (const okId of [
+      'req-ts-project-ok',
+      'req-java-project-ok',
+      'req-github-header-ok',
+      'req-ielts-ok',
+    ]) {
+      expect(byId.get(okId)?.fulfillment).toBe(1);
+      expect(byId.get(okId)?.conditionOutcomes.flatMap((c) => c.evidences).length).toBeGreaterThan(0);
+    }
+  });
+
+  // Kiểm tra bộ đối chiếu GPA xác định quy đổi tự động giữa thang 10 và thang 4 (chống đánh oan hoặc chấm nhầm).
+  it('tự động quy đổi thang điểm GPA (thang 10 <-> thang 4) để xác định Đạt hoặc Chưa đạt', async () => {
+    const cv10High = [
+      'Education:',
+      'Cumulative GPA: 9.39 / 10.0 (Top 1-5% of cohort / Excellent Academic Standing)',
+    ].join('\n');
+    const cv10Low = ['Education:', 'Cumulative GPA: 6.5 / 10.0'].join('\n');
+    const cv4Good = ['Education:', 'GPA: 3.5 / 4.0'].join('\n');
+
+    const makeGpaReq = (
+      id: string,
+      displayLabel: string,
+      jdQuote: string,
+    ): MatchingRequirementDto => ({
+      id,
+      category: 'education',
+      displayLabel,
+      logicOperator: 'SINGLE',
+      importance: 'required',
+      jdSection: 'requirements',
+      jdQuote,
+      jdSpanStart: 0,
+      jdSpanEnd: jdQuote.length,
+      userEdited: false,
+      fulfillment: null,
+      assessmentExplanation: null,
+      sortOrder: 0,
+      conditions: [
+        {
+          id: `${id}-cond`,
+          featureKey: 'education.gpa',
+          canonicalCode: null,
+          conditionLabel: displayLabel,
+          targetValueText: displayLabel,
+          fulfillment: null,
+          sortOrder: 0,
+          evidences: [],
+        },
+      ],
+    });
+
+    const reqGpa34 = makeGpaReq(
+      'req-gpa-3-4',
+      'GPA 3/4',
+      'with GPA of 3.0/4.0 and above',
+    );
+    const reqGpa810 = makeGpaReq(
+      'req-gpa-8-10',
+      'GPA 8.0/10',
+      'GPA từ 8.0/10 trở lên',
+    );
+
+    // 1. CV 9.39/10 vs JD 3.0/4: dù LLM trả 0 vì khác thang đo, hệ thống quy đổi sang 3.76/4 và chấm Đạt (1).
+    const mockLlmRejectDiffScale: LlmProvider = {
+      generateJson: jest.fn().mockResolvedValue({
+        provider: 'mock',
+        model: 'mock-matcher',
+        latencyMs: 2,
+        rawText: JSON.stringify({
+          items: [
+            {
+              unit_id: 'req-gpa-3-4',
+              fulfillment: 0,
+              cv_section: 'education',
+              cv_quote:
+                'Cumulative GPA: 9.39 / 10.0 (Top 1-5% of cohort / Excellent Academic Standing)',
+              reason_vi:
+                'GPA 9.39/10.0 khác thang đo 3.0/4.0, cần người dùng xác nhận.',
+            },
+          ],
+        }),
+      }),
+    };
+    const matcher1 = new CvMatcherService(mockLlmRejectDiffScale, kbLoader);
+    const res1 = await matcher1.matchAndScore(
+      [reqGpa34],
+      {
+        specializations: [],
+        majors: [],
+        institutions: [],
+        degreeTypes: [],
+        studyStatuses: [],
+        gpa: {
+          score: 9.39,
+          scale: 10,
+          quote:
+            'Cumulative GPA: 9.39 / 10.0 (Top 1-5% of cohort / Excellent Academic Standing)',
+        },
+        languageCerts: [],
+        englishSignal: false,
+        skills: [],
+        githubUrls: [],
+        urls: [],
+        achievementsAndCerts: [],
+      },
+      cv10High,
+      '44444444-4444-4444-8444-444444444444',
+      1,
+    );
+    expect(res1.scoreResult.finalScorePercent).toBe(100);
+    expect(res1.requirementOutcomes[0].fulfillment).toBe(1);
+    expect(res1.requirementOutcomes[0].assessmentExplanation).toContain('3.76/4');
+    expect(res1.requirementOutcomes[0].conditionOutcomes[0].evidences[0]).toMatchObject({
+      cvSection: 'education',
+      evidenceType: 'formal_credential',
+    });
+
+    // 2. CV 6.5/10 (= 2.6/4) vs JD 3.0/4: dù LLM lỡ chấm 1, bộ đối chiếu vẫn quy đổi ra 2.6/4 và hạ về Chưa đạt (0).
+    const mockLlmFalsePass: LlmProvider = {
+      generateJson: jest.fn().mockResolvedValue({
+        provider: 'mock',
+        model: 'mock-matcher',
+        latencyMs: 2,
+        rawText: JSON.stringify({
+          items: [
+            {
+              unit_id: 'req-gpa-3-4',
+              fulfillment: 1,
+              cv_section: 'education',
+              cv_quote: 'Cumulative GPA: 6.5 / 10.0',
+              reason_vi: 'Có GPA trong CV.',
+            },
+          ],
+        }),
+      }),
+    };
+    const matcher2 = new CvMatcherService(mockLlmFalsePass, kbLoader);
+    const res2 = await matcher2.matchAndScore(
+      [reqGpa34],
+      null,
+      cv10Low,
+      '55555555-5555-4555-8555-555555555555',
+      1,
+    );
+    expect(res2.scoreResult.finalScorePercent).toBe(0);
+    expect(res2.requirementOutcomes[0].fulfillment).toBe(0);
+    expect(res2.requirementOutcomes[0].assessmentExplanation).toContain('2.6/4');
+    // Vẫn giữ lại trích dẫn GPA dưới ngưỡng để người dùng đối chiếu trực tiếp cạnh yêu cầu 3.0/4.0 trên JD.
+    expect(res2.requirementOutcomes[0].conditionOutcomes[0].evidences).toEqual([
+      expect.objectContaining({
+        cvSection: 'education',
+        evidenceType: 'formal_credential',
+        cvQuote: 'Cumulative GPA: 6.5 / 10.0',
+      }),
+    ]);
+
+    // 3. Quy đổi ngược thang 4 -> thang 10: CV 3.5/4 (= 8.75/10) vs JD 8.0/10 -> chấm Đạt (1).
+    const mockLlmRejectReverse: LlmProvider = {
+      generateJson: jest.fn().mockResolvedValue({
+        provider: 'mock',
+        model: 'mock-matcher',
+        latencyMs: 2,
+        rawText: JSON.stringify({ items: [] }),
+      }),
+    };
+    const matcher3 = new CvMatcherService(mockLlmRejectReverse, kbLoader);
+    const res3 = await matcher3.matchAndScore(
+      [reqGpa810],
+      null,
+      cv4Good,
+      '66666666-6666-4666-8666-666666666666',
+      1,
+    );
+    expect(res3.scoreResult.finalScorePercent).toBe(100);
+    expect(res3.requirementOutcomes[0].fulfillment).toBe(1);
+    expect(res3.requirementOutcomes[0].assessmentExplanation).toContain('8.75/10');
   });
 });

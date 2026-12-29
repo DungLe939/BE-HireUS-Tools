@@ -185,6 +185,7 @@ export interface ExtractionConditionInput {
 export interface ExtractionRequirementInput {
   category: RequirementCategory;
   displayLabel: string;
+  requirementDescription?: string | null;
   logicOperator: DbLogicOperator;
   importance: ImportanceLevel;
   jdSection: string | null;
@@ -289,6 +290,7 @@ export interface MatchingRequirementDto {
   id: string;
   category: RequirementCategory;
   displayLabel: string;
+  requirementDescription?: string | null;
   logicOperator: DbLogicOperator;
   importance: ImportanceLevel;
   jdSection: string | null;
@@ -362,8 +364,12 @@ export interface AnalysisDetailDto {
   cvSnapshot: {
     id: string;
     sourceType: 'system_cv' | 'uploaded_pdf';
+    // ID tệp CV PDF gốc trong bảng uploaded_cvs (nếu có) để xem trước PDF trực tiếp.
+    uploadedCvId: string | null;
     title: string;
     specialization: string | null;
+    // Toàn văn CV trích xuất tại thời điểm phân tích để giao diện đối chiếu vị trí bằng chứng.
+    rawText: string;
     createdAt: string;
   };
   jobDescription: {
@@ -436,6 +442,7 @@ interface AnalysisHeaderRow extends QueryResultRow {
   updated_at: Date | string;
   cv_snapshot_id: string;
   cv_source_type: 'system_cv' | 'uploaded_pdf';
+  cv_uploaded_cv_id: string | null;
   cv_title: string;
   cv_specialization: string | null;
   cv_content: { rawText?: unknown; profile?: unknown } | null;
@@ -460,6 +467,7 @@ interface RequirementRow extends QueryResultRow {
   id: string;
   category: RequirementCategory;
   display_label: string;
+  requirement_description?: string | null;
   logic_operator: DbLogicOperator;
   importance: ImportanceLevel;
   jd_section: string | null;
@@ -528,7 +536,35 @@ interface RecommendedLinkRow extends QueryResultRow {
  */
 @Injectable()
 export class JobMatchingRepository {
+  // Bộ nhớ đệm kiểm tra tồn tại cột requirement_description để tương thích ngược nếu DB remote chưa chạy migration 004.
+  private requirementDescColumnPromise: Promise<boolean> | null = null;
+
   constructor(private readonly databaseService: DatabaseService) {}
+
+  // Kiểm tra 1 lần trong schema PostgreSQL hiện tại xem bảng `matching_requirements` đã có cột
+  // `requirement_description` (migration 004) hay chưa. Kết quả được cache vào Promise dùng chung
+  // để tránh truy vấn `information_schema.columns` lặp lại và vẫn chạy an toàn nếu DB remote chưa migrate.
+  private async hasRequirementDescriptionColumn(
+    client?: PoolClient,
+  ): Promise<boolean> {
+    if (!this.requirementDescColumnPromise) {
+      const sql = `SELECT EXISTS (
+        SELECT 1
+        FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND table_name = 'matching_requirements'
+          AND column_name = 'requirement_description'
+      ) AS present`;
+      const runner = client
+        ? client.query<{ present: boolean }>(sql)
+        : this.databaseService.query<{ present: boolean }>(sql);
+      this.requirementDescColumnPromise = runner
+        .then((res) => Boolean(res.rows[0]?.present))
+        // Nếu truy vấn kiểm tra bị lỗi quyền/kết nối, coi như chưa có cột để lùi về schema cũ an toàn.
+        .catch(() => false);
+    }
+    return this.requirementDescColumnPromise;
+  }
 
   // Chuyển bản ghi `uploaded_cvs` từ PostgreSQL sang DTO camelCase.
   private mapUploadedCvRow(row: UploadedCvRow): UploadedCvRecord {
@@ -831,34 +867,61 @@ export class JobMatchingRepository {
         [input.analysisId],
       );
 
+      const includeReqDesc = await this.hasRequirementDescriptionColumn(client);
+
       for (const reqItem of input.requirements) {
         const [jdSpanStart, jdSpanEnd] = normalizeSpanPair(
           reqItem.jdSpanStart,
           reqItem.jdSpanEnd,
         );
-        const reqRes = await client.query<{ id: string }>(
-          `INSERT INTO public.matching_requirements (
-             analysis_id, category, display_label, logic_operator, importance,
-             jd_section, jd_quote, jd_span_start, jd_span_end,
-             user_edited, fulfillment, assessment_explanation, sort_order
-           ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
-           RETURNING id`,
-          [
-            input.analysisId,
-            reqItem.category,
-            clampRequiredText(reqItem.displayLabel, 2000, 'Yêu cầu tuyển dụng'),
-            reqItem.logicOperator,
-            reqItem.importance,
-            clampNullableText(reqItem.jdSection, 60),
-            reqItem.jdQuote ?? null,
-            jdSpanStart,
-            jdSpanEnd,
-            Boolean(reqItem.userEdited),
-            normalizeNullableFulfillment(reqItem.fulfillment),
-            reqItem.assessmentExplanation ?? null,
-            Math.floor(reqItem.sortOrder),
-          ],
-        );
+        const reqRes = includeReqDesc
+          ? await client.query<{ id: string }>(
+              `INSERT INTO public.matching_requirements (
+                 analysis_id, category, display_label, requirement_description, logic_operator, importance,
+                 jd_section, jd_quote, jd_span_start, jd_span_end,
+                 user_edited, fulfillment, assessment_explanation, sort_order
+               ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+               RETURNING id`,
+              [
+                input.analysisId,
+                reqItem.category,
+                clampRequiredText(reqItem.displayLabel, 2000, 'Yêu cầu tuyển dụng'),
+                clampNullableText(reqItem.requirementDescription, 2000),
+                reqItem.logicOperator,
+                reqItem.importance,
+                clampNullableText(reqItem.jdSection, 60),
+                reqItem.jdQuote ?? null,
+                jdSpanStart,
+                jdSpanEnd,
+                Boolean(reqItem.userEdited),
+                normalizeNullableFulfillment(reqItem.fulfillment),
+                reqItem.assessmentExplanation ?? null,
+                Math.floor(reqItem.sortOrder),
+              ],
+            )
+          : await client.query<{ id: string }>(
+              `INSERT INTO public.matching_requirements (
+                 analysis_id, category, display_label, logic_operator, importance,
+                 jd_section, jd_quote, jd_span_start, jd_span_end,
+                 user_edited, fulfillment, assessment_explanation, sort_order
+               ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+               RETURNING id`,
+              [
+                input.analysisId,
+                reqItem.category,
+                clampRequiredText(reqItem.displayLabel, 2000, 'Yêu cầu tuyển dụng'),
+                reqItem.logicOperator,
+                reqItem.importance,
+                clampNullableText(reqItem.jdSection, 60),
+                reqItem.jdQuote ?? null,
+                jdSpanStart,
+                jdSpanEnd,
+                Boolean(reqItem.userEdited),
+                normalizeNullableFulfillment(reqItem.fulfillment),
+                reqItem.assessmentExplanation ?? null,
+                Math.floor(reqItem.sortOrder),
+              ],
+            );
         const requirementId = reqRes.rows[0].id;
 
         for (const condItem of reqItem.conditions) {
@@ -1154,13 +1217,11 @@ export class JobMatchingRepository {
         0,
         Math.min(100, Number(input.rawScore.toFixed(2))),
       );
-      let clampedFinalScore = Math.max(
+      // Công thức 2.0.0 đã bỏ trần 79%, giữ đúng finalScore từ engine chấm điểm (0..100).
+      const clampedFinalScore = Math.max(
         0,
         Math.min(100, Number(input.finalScore.toFixed(2))),
       );
-      if (input.hasRequiredGap && clampedFinalScore > 79) {
-        clampedFinalScore = 79;
-      }
 
       await client.query(
         `INSERT INTO public.matching_results (
@@ -1211,43 +1272,45 @@ export class JobMatchingRepository {
     const safeLimit = Math.max(1, Math.min(Math.floor(limit), 50));
     const safeOffset = Math.max(0, Math.floor(offset));
 
-    const countRes = await this.databaseService.query<{ total: string }>(
-      `SELECT COUNT(*)::text AS total
-       FROM public.matching_analyses
-       WHERE user_id = $1`,
-      [userId],
-    );
+    // Chạy song song truy vấn đếm tổng và truy vấn trang hiện tại để cắt một nửa thời gian round-trip DB.
+    const [countRes, listRes] = await Promise.all([
+      this.databaseService.query<{ total: string }>(
+        `SELECT COUNT(*)::text AS total
+         FROM public.matching_analyses
+         WHERE user_id = $1`,
+        [userId],
+      ),
+      this.databaseService.query<{
+        id: string;
+        status: AnalysisStatus;
+        alignment_status: AlignmentStatus;
+        cv_title: string;
+        jd_title: string | null;
+        jd_company: string | null;
+        final_score: string | number | null;
+        classification: ClassificationLevel | null;
+        created_at: Date | string;
+        updated_at: Date | string;
+      }>(
+        `SELECT a.id, a.status, a.alignment_status,
+                cs.title AS cv_title,
+                jd.title AS jd_title,
+                jd.company AS jd_company,
+                mr.final_score,
+                mr.classification,
+                a.created_at,
+                a.updated_at
+         FROM public.matching_analyses a
+         JOIN public.cv_snapshots cs ON cs.id = a.cv_snapshot_id
+         JOIN public.job_descriptions jd ON jd.id = a.jd_id
+         LEFT JOIN public.matching_results mr ON mr.analysis_id = a.id
+         WHERE a.user_id = $1
+         ORDER BY a.created_at DESC
+         LIMIT $2 OFFSET $3`,
+        [userId, safeLimit, safeOffset],
+      ),
+    ]);
     const total = Number(countRes.rows[0]?.total ?? 0);
-
-    const listRes = await this.databaseService.query<{
-      id: string;
-      status: AnalysisStatus;
-      alignment_status: AlignmentStatus;
-      cv_title: string;
-      jd_title: string | null;
-      jd_company: string | null;
-      final_score: string | number | null;
-      classification: ClassificationLevel | null;
-      created_at: Date | string;
-      updated_at: Date | string;
-    }>(
-      `SELECT a.id, a.status, a.alignment_status,
-              cs.title AS cv_title,
-              jd.title AS jd_title,
-              jd.company AS jd_company,
-              mr.final_score,
-              mr.classification,
-              a.created_at,
-              a.updated_at
-       FROM public.matching_analyses a
-       JOIN public.cv_snapshots cs ON cs.id = a.cv_snapshot_id
-       JOIN public.job_descriptions jd ON jd.id = a.jd_id
-       LEFT JOIN public.matching_results mr ON mr.analysis_id = a.id
-       WHERE a.user_id = $1
-       ORDER BY a.created_at DESC
-       LIMIT $2 OFFSET $3`,
-      [userId, safeLimit, safeOffset],
-    );
 
     const items: AnalysisSummaryDto[] = listRes.rows.map((row) => ({
       id: row.id,
@@ -1506,22 +1569,17 @@ export class JobMatchingRepository {
     }));
   }
 
-  // Đọc và lắp ghép trọn cây `AnalysisDetailInternal` từ 11 bảng, dùng chung cho Pool và Transaction Client.
+  // Đọc và lắp ghép trọn cây `AnalysisDetailInternal` từ 11 bảng, dùng chung cho Pool (song song) và Transaction Client.
   private async hydrateAnalysisDetail(
     client: PoolClient | null,
     analysisId: string,
     userId: string,
   ): Promise<AnalysisDetailInternal | null> {
-    const exec = <T extends QueryResultRow>(sql: string, params: unknown[]) =>
-      client
-        ? client.query<T>(sql, params)
-        : this.databaseService.query<T>(sql, params);
-
-    const headerRes = await exec<AnalysisHeaderRow>(
-      `SELECT a.id, a.user_id, a.alignment_status, a.alignment_explanation,
+    const headerSql = `SELECT a.id, a.user_id, a.alignment_status, a.alignment_explanation,
               a.status, a.extraction_revision, a.confirmed_revision, a.confirmed_at,
               a.kb_version, a.created_at, a.updated_at,
               cs.id AS cv_snapshot_id, cs.source_type AS cv_source_type,
+              cs.uploaded_cv_id AS cv_uploaded_cv_id,
               cs.title AS cv_title, cs.specialization AS cv_specialization,
               cs.content AS cv_content, cs.created_at AS cv_created_at,
               jd.id AS jd_id, jd.source_type AS jd_source_type,
@@ -1538,17 +1596,186 @@ export class JobMatchingRepository {
        JOIN public.cv_snapshots cs ON cs.id = a.cv_snapshot_id
        JOIN public.job_descriptions jd ON jd.id = a.jd_id
        LEFT JOIN public.matching_results mr ON mr.analysis_id = a.id
-       WHERE a.id = $1 AND a.user_id = $2`,
-      [analysisId, userId],
-    );
+       WHERE a.id = $1 AND a.user_id = $2`;
+
+    // Khi đọc ngoài transaction (client === null), bắn song song toàn bộ 6 truy vấn qua Pool
+    // để gom 6-7 vòng mạng thành đúng 1 round-trip duy nhất tới PostgreSQL / Supabase Cloud.
+    if (!client) {
+      const includeReqDesc = await this.hasRequirementDescriptionColumn();
+      const reqDescSelect = includeReqDesc
+        ? 'r.requirement_description,'
+        : 'NULL::text AS requirement_description,';
+      const [headerRes, reqRes, condRes, evRes, recRes, linkRes] =
+        await Promise.all([
+          this.databaseService.query<AnalysisHeaderRow>(headerSql, [
+            analysisId,
+            userId,
+          ]),
+          this.databaseService.query<RequirementRow>(
+            `SELECT r.id, r.category, r.display_label, ${reqDescSelect} r.logic_operator, r.importance,
+                    r.jd_section, r.jd_quote, r.jd_span_start, r.jd_span_end,
+                    r.user_edited, r.fulfillment, r.assessment_explanation, r.sort_order
+             FROM public.matching_requirements r
+             JOIN public.matching_analyses a ON a.id = r.analysis_id
+             WHERE a.id = $1 AND a.user_id = $2
+             ORDER BY r.sort_order ASC, r.id ASC`,
+            [analysisId, userId],
+          ),
+          this.databaseService.query<ConditionRow>(
+            `SELECT c.id, c.requirement_id, c.feature_key, c.canonical_code, c.condition_label,
+                    c.target_value_text, c.fulfillment, c.sort_order
+             FROM public.requirement_conditions c
+             JOIN public.matching_requirements r ON r.id = c.requirement_id
+             JOIN public.matching_analyses a ON a.id = r.analysis_id
+             WHERE a.id = $1 AND a.user_id = $2
+             ORDER BY c.sort_order ASC, c.id ASC`,
+            [analysisId, userId],
+          ),
+          this.databaseService.query<EvidenceRow>(
+            `SELECT e.id, e.condition_id, e.cv_section, e.evidence_type, e.cv_quote, e.span_start, e.span_end
+             FROM public.cv_evidences e
+             JOIN public.requirement_conditions c ON c.id = e.condition_id
+             JOIN public.matching_requirements r ON r.id = c.requirement_id
+             JOIN public.matching_analyses a ON a.id = r.analysis_id
+             WHERE a.id = $1 AND a.user_id = $2
+             ORDER BY e.span_start ASC NULLS LAST, e.id ASC`,
+            [analysisId, userId],
+          ),
+          this.databaseService.query<RecommendationRow>(
+            `SELECT s.id, s.requirement_item_id, s.capability_status,
+                    s.profile_evidence_source, s.profile_evidence_note,
+                    s.user_confirmed_context, s.cv_presentation_advice,
+                    s.learning_plan_advice, s.generation_status, s.error_message
+             FROM public.skill_gap_recommendations s
+             JOIN public.matching_requirements r ON r.id = s.requirement_item_id
+             JOIN public.matching_analyses a ON a.id = r.analysis_id
+             WHERE a.id = $1 AND a.user_id = $2
+             ORDER BY r.sort_order ASC, s.created_at ASC`,
+            [analysisId, userId],
+          ),
+          this.databaseService.query<RecommendedLinkRow>(
+            `SELECT l.id, l.recommendation_id, l.title, l.provider_name, l.url, l.relevance_note, l.display_order
+             FROM public.recommended_links l
+             JOIN public.skill_gap_recommendations s ON s.id = l.recommendation_id
+             JOIN public.matching_requirements r ON r.id = s.requirement_item_id
+             JOIN public.matching_analyses a ON a.id = r.analysis_id
+             WHERE a.id = $1 AND a.user_id = $2
+             ORDER BY l.display_order ASC, l.id ASC`,
+            [analysisId, userId],
+          ),
+        ]);
+
+      if (headerRes.rows.length === 0) {
+        return null;
+      }
+
+      const evidencesByCondId = new Map<string, CvEvidenceDto[]>();
+      for (const evRow of evRes.rows) {
+        const bucket = evidencesByCondId.get(evRow.condition_id) ?? [];
+        bucket.push({
+          id: evRow.id,
+          cvSection: evRow.cv_section,
+          evidenceType: evRow.evidence_type,
+          cvQuote: evRow.cv_quote,
+          spanStart: evRow.span_start,
+          spanEnd: evRow.span_end,
+        });
+        evidencesByCondId.set(evRow.condition_id, bucket);
+      }
+
+      const conditionsByReqId = new Map<string, RequirementConditionDto[]>();
+      for (const condRow of condRes.rows) {
+        const bucket = conditionsByReqId.get(condRow.requirement_id) ?? [];
+        bucket.push({
+          id: condRow.id,
+          featureKey: condRow.feature_key,
+          canonicalCode: condRow.canonical_code,
+          conditionLabel: condRow.condition_label,
+          targetValueText: condRow.target_value_text,
+          fulfillment: normalizeNullableFulfillment(condRow.fulfillment),
+          sortOrder: Number(condRow.sort_order),
+          evidences: evidencesByCondId.get(condRow.id) ?? [],
+        });
+        conditionsByReqId.set(condRow.requirement_id, bucket);
+      }
+
+      const linksByRecId = new Map<string, RecommendedLinkDto[]>();
+      for (const linkRow of linkRes.rows) {
+        const bucket = linksByRecId.get(linkRow.recommendation_id) ?? [];
+        bucket.push({
+          id: linkRow.id,
+          title: linkRow.title,
+          providerName: linkRow.provider_name,
+          url: linkRow.url,
+          relevanceNote: linkRow.relevance_note,
+          displayOrder: Number(linkRow.display_order),
+        });
+        linksByRecId.set(linkRow.recommendation_id, bucket);
+      }
+
+      const recommendations: SkillGapRecommendationDto[] = recRes.rows.map(
+        (row) => ({
+          id: row.id,
+          requirementItemId: row.requirement_item_id,
+          capabilityStatus: row.capability_status,
+          profileEvidenceSource: row.profile_evidence_source,
+          profileEvidenceNote: row.profile_evidence_note,
+          userConfirmedContext: row.user_confirmed_context,
+          cvPresentationAdvice: row.cv_presentation_advice,
+          learningPlanAdvice: row.learning_plan_advice,
+          generationStatus: row.generation_status,
+          errorMessage: row.error_message,
+          links: linksByRecId.get(row.id) ?? [],
+        }),
+      );
+
+      const requirements: MatchingRequirementDto[] = reqRes.rows.map(
+        (reqRow) => ({
+          id: reqRow.id,
+          category: reqRow.category,
+          displayLabel: reqRow.display_label,
+          requirementDescription: reqRow.requirement_description ?? null,
+          logicOperator: reqRow.logic_operator,
+          importance: reqRow.importance,
+          jdSection: reqRow.jd_section,
+          jdQuote: reqRow.jd_quote,
+          jdSpanStart: reqRow.jd_span_start,
+          jdSpanEnd: reqRow.jd_span_end,
+          userEdited: Boolean(reqRow.user_edited),
+          fulfillment: normalizeNullableFulfillment(reqRow.fulfillment),
+          assessmentExplanation: reqRow.assessment_explanation,
+          sortOrder: Number(reqRow.sort_order),
+          conditions: conditionsByReqId.get(reqRow.id) ?? [],
+        }),
+      );
+
+      return this.buildAnalysisDetailInternal(
+        headerRes.rows[0],
+        requirements,
+        recommendations,
+      );
+    }
+
+    // Khi inside transaction (`client !== null`), giữ truy vấn tuần tự trên cùng `PoolClient`
+    // để bảo toàn tính nhất quán giao dịch (PostgreSQL không cho chạy song song 2 query trên 1 kết nối).
+    const headerRes = await client.query<AnalysisHeaderRow>(headerSql, [
+      analysisId,
+      userId,
+    ]);
 
     if (headerRes.rows.length === 0) {
       return null;
     }
     const header = headerRes.rows[0];
 
-    const reqRes = await exec<RequirementRow>(
-      `SELECT id, category, display_label, logic_operator, importance,
+    // Chọn động cột `requirement_description` hoặc `NULL::text` để cùng một câu SELECT chạy được cả trước và sau migration 004.
+    const includeReqDescTx = await this.hasRequirementDescriptionColumn(client);
+    const reqDescSelectTx = includeReqDescTx
+      ? 'requirement_description,'
+      : 'NULL::text AS requirement_description,';
+
+    const reqRes = await client.query<RequirementRow>(
+      `SELECT id, category, display_label, ${reqDescSelectTx} logic_operator, importance,
               jd_section, jd_quote, jd_span_start, jd_span_end,
               user_edited, fulfillment, assessment_explanation, sort_order
        FROM public.matching_requirements
@@ -1561,7 +1788,7 @@ export class JobMatchingRepository {
     const conditionsByReqId = new Map<string, RequirementConditionDto[]>();
 
     if (reqIds.length > 0) {
-      const condRes = await exec<ConditionRow>(
+      const condRes = await client.query<ConditionRow>(
         `SELECT id, requirement_id, feature_key, canonical_code, condition_label,
                 target_value_text, fulfillment, sort_order
          FROM public.requirement_conditions
@@ -1574,7 +1801,7 @@ export class JobMatchingRepository {
       const evidencesByCondId = new Map<string, CvEvidenceDto[]>();
 
       if (condIds.length > 0) {
-        const evRes = await exec<EvidenceRow>(
+        const evRes = await client.query<EvidenceRow>(
           `SELECT id, condition_id, cv_section, evidence_type, cv_quote, span_start, span_end
            FROM public.cv_evidences
            WHERE condition_id = ANY($1::uuid[])
@@ -1616,6 +1843,7 @@ export class JobMatchingRepository {
       id: reqRow.id,
       category: reqRow.category,
       displayLabel: reqRow.display_label,
+      requirementDescription: reqRow.requirement_description ?? null,
       logicOperator: reqRow.logic_operator,
       importance: reqRow.importance,
       jdSection: reqRow.jd_section,
@@ -1634,6 +1862,19 @@ export class JobMatchingRepository {
       analysisId,
     );
 
+    return this.buildAnalysisDetailInternal(
+      header,
+      requirements,
+      recommendations,
+    );
+  }
+
+  // Lắp ghép `AnalysisDetailInternal` từ bản ghi header và danh sách yêu cầu / gợi ý đã chuẩn bị.
+  private buildAnalysisDetailInternal(
+    header: AnalysisHeaderRow,
+    requirements: MatchingRequirementDto[],
+    recommendations: SkillGapRecommendationDto[],
+  ): AnalysisDetailInternal {
     const hasResult =
       header.mr_raw_score !== null &&
       header.mr_final_score !== null &&
@@ -1680,8 +1921,10 @@ export class JobMatchingRepository {
       cvSnapshot: {
         id: header.cv_snapshot_id,
         sourceType: header.cv_source_type,
+        uploadedCvId: header.cv_uploaded_cv_id,
         title: header.cv_title,
         specialization: header.cv_specialization,
+        rawText: rawCvText,
         createdAt: toIsoString(header.cv_created_at),
       },
       jobDescription: {

@@ -109,17 +109,17 @@ export class Rational {
   }
 }
 
-// Tập đúng 4 mức đáp ứng hợp lệ duy nhất theo BR-JM-04: 0, 0.25 (1/4), 0.5 (1/2), 1.
+// Tập 2 mức đáp ứng nhị phân hợp lệ duy nhất cho công thức 2.0.0: 0 (Chưa đạt) và 1 (Đạt).
+// Các mức trung gian 0.25 / 0.5 đã loại bỏ theo quyết định ngày 18/12/2026 để chấm nhanh và dứt khoát.
 export const VALID_FULFILLMENT_LEVELS: readonly Rational[] = [
   new Rational(0n, 1n),
-  new Rational(1n, 4n),
-  new Rational(1n, 2n),
   new Rational(1n, 1n),
 ];
 
-// Trọng số theo tầm quan trọng BR-JM-03: không bao giờ tự nâng 'unspecified' thành 'required'.
+// Đồng trọng số (×1) cho mọi mức tầm quan trọng theo quyết định ngày 18/12/2026;
+// vẫn giữ `importance` để phân nhóm hiển thị Bắt buộc / Ưu tiên và tính `hasRequiredGap`.
 export const IMPORTANCE_WEIGHTS: Record<ImportanceLevel, number> = {
-  required: 2,
+  required: 1,
   preferred: 1,
   unspecified: 1,
 };
@@ -129,6 +129,95 @@ export const NON_SCORABLE_ROLES: ReadonlySet<ScoringRole> = new Set([
   'job_context_only',
   'source_record_only',
 ]);
+
+// 5 phẩm chất/thái độ chung khó kiểm chứng nguyên văn trên CV; loại khỏi mẫu số điểm theo quyết định 18/12/2026.
+export const NON_SCORABLE_SOFT_SKILL_IDS: ReadonlySet<string> = new Set([
+  'SOFT_GROWTH_MINDSET',
+  'SOFT_OWNERSHIP_PROACTIVE',
+  'SOFT_WORK_ETHIC',
+  'SOFT_ATTENTION_PRESSURE',
+  'SOFT_CREATIVITY',
+]);
+
+// Nhận diện cụm khẩu hiệu chung "clean code" nhưng loại trừ các yêu cầu kiến trúc/design cụ thể.
+const GENERIC_CLEAN_CODE_RE =
+  /^(clean\s*code|writing\s+clean\s+code|code\s+sạch|viết\s+code\s+sạch|readable\s+code|maintainable\s+code|well[-\s]structured\s+code|clean,\s*(readable|maintainable)(\s+and\s+\w+)?\s+code)$/i;
+const CONCRETE_ARCH_RE =
+  /\b(architecture|dependency\s+injection|solid|design\s+pattern|mvc|mvvm|di)\b/i;
+
+// Trích xuất chuỗi ứng viên sạch từ `value` (string hoặc `{ name }`) hoặc `label` dự phòng để kiểm tra khẩu hiệu.
+function extractCleanCodeCandidateText(
+  value: unknown,
+  label?: string | null,
+): string {
+  let raw = '';
+  if (typeof value === 'string') {
+    raw = value;
+  } else if (
+    value !== null &&
+    typeof value === 'object' &&
+    !Array.isArray(value) &&
+    typeof (value as Record<string, unknown>).name === 'string'
+  ) {
+    raw = (value as Record<string, unknown>).name as string;
+  } else if (typeof label === 'string') {
+    raw = label;
+  }
+  return raw.trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+/**
+ * Kiểm tra tiêu chí có phải chỉ là cụm khẩu hiệu chung "clean code" hay không (ví dụ "clean code", "code sạch").
+ * Vẫn giữ nguyên các yêu cầu kiến trúc cụ thể như "Clean Architecture" hay "Dependency Injection" cùng dùng mã FOUND_CLEAN_CODE.
+ */
+export function isGenericCleanCodeBuzzword(input: {
+  featureKey?: string | null;
+  canonicalId?: string | null;
+  value?: unknown;
+  label?: string | null;
+}): boolean {
+  if (
+    input.featureKey !== 'skills.foundations' &&
+    input.canonicalId !== 'FOUND_CLEAN_CODE'
+  ) {
+    return false;
+  }
+  const text = extractCleanCodeCandidateText(input.value, input.label);
+  if (!text || CONCRETE_ARCH_RE.test(text)) {
+    return false;
+  }
+  return GENERIC_CLEAN_CODE_RE.test(text);
+}
+
+/**
+ * Trả về lý do loại bỏ nếu tiêu chí thuộc nhóm ngoài trọng tâm (5 thái độ chung hoặc khẩu hiệu "clean code"),
+ * ngược lại trả `null` để giữ lại chấm điểm bình thường.
+ */
+export function getLowSignalExcludeReason(input: {
+  featureKey?: string | null;
+  canonicalId?: string | null;
+  value?: unknown;
+  label?: string | null;
+}): string | null {
+  if (input.canonicalId && NON_SCORABLE_SOFT_SKILL_IDS.has(input.canonicalId)) {
+    return 'Thuộc nhóm phẩm chất/thái độ chung khó kiểm chứng nguyên văn trên CV; không đưa vào điểm theo quyết định 18/12/2026.';
+  }
+  if (isGenericCleanCodeBuzzword(input)) {
+    return "Cụm khẩu hiệu 'clean code' chung chung khó kiểm chứng nguyên văn trên CV (giữ lại Clean Architecture / Dependency Injection); không đưa vào điểm theo quyết định 18/12/2026.";
+  }
+  // Khi JD nêu rõ không yêu cầu số năm kinh nghiệm cố định (not_required), loại khỏi danh sách tiêu chí chấm điểm để tránh chấm Chưa đạt oan.
+  if (
+    input.featureKey === 'experience.duration' &&
+    input.value !== null &&
+    input.value !== undefined &&
+    typeof input.value === 'object' &&
+    !Array.isArray(input.value) &&
+    (input.value as Record<string, unknown>).requirement_mode === 'not_required'
+  ) {
+    return 'JD nêu rõ không yêu cầu số năm kinh nghiệm cố định (requirement_mode=not_required), không đưa vào chấm điểm.';
+  }
+  return null;
+}
 
 // Lỗi khi gọi chấm điểm nhưng người dùng chưa qua bước xác nhận dữ liệu bóc tách (UC-JM-02).
 export class ConfirmationRequiredError extends Error {
@@ -198,10 +287,11 @@ export function parseFulfillmentRational(value: unknown): Rational {
     );
   }
 
+  // Kiểm tra giá trị nhập vào nằm trong đúng tập nhị phân {0, 1} (chặn 0.25, 0.5, boolean và số lẻ).
   const isAllowed = VALID_FULFILLMENT_LEVELS.some((level) => level.equals(parsed));
   if (!isAllowed) {
     throw new InvalidAssessmentError(
-      `Giá trị fulfillment '${String(value)}' không thuộc tập chuẩn {0, 0.25, 0.5, 1}.`,
+      `Giá trị fulfillment '${String(value)}' không thuộc tập nhị phân {0, 1} (Chưa đạt / Đạt).`,
     );
   }
   return parsed;
@@ -242,13 +332,26 @@ export function filterScorableFacts(
         fact,
         excludeReason: `Thuộc nhóm ${role}, không đưa vào công thức tính điểm.`,
       });
-    } else if (fact.state === 'unresolved' || fact.state === 'ambiguous') {
-      excluded.push({
-        fact,
-        excludeReason: `Trạng thái '${fact.state}' cần người dùng xác nhận/làm rõ trước khi chấm.`,
-      });
     } else {
-      scorable.push(fact);
+      const lowSignalReason = getLowSignalExcludeReason({
+        featureKey: fact.featureKey,
+        canonicalId: fact.canonicalId,
+        value: fact.value,
+        label: typeof fact.value === 'string' ? fact.value : null,
+      });
+      if (lowSignalReason) {
+        excluded.push({
+          fact,
+          excludeReason: lowSignalReason,
+        });
+      } else if (fact.state === 'unresolved' || fact.state === 'ambiguous') {
+        excluded.push({
+          fact,
+          excludeReason: `Trạng thái '${fact.state}' cần người dùng xác nhận/làm rõ trước khi chấm.`,
+        });
+      } else {
+        scorable.push(fact);
+      }
     }
   }
 
@@ -263,13 +366,10 @@ function isValidImportance(value: string): value is ImportanceLevel {
 /**
  * Tính điểm khớp CV-JD bằng số học phân số chính xác (`BigInt`) kèm cổng tham số `confirmed = true`.
  *
- * Lưu ý nghiệp vụ (cập nhật 17/12/2026): ở luồng API sản phẩm đã bỏ bước dừng UI xác nhận trung gian,
- * máy chủ tự chốt đầu vào tương thích trước khi gọi hàm này; vẫn giữ kiểm tra `confirmed === true`
- * để bảo toàn tính toàn vẹn đầu vào và tương thích unit test nội bộ.
- * - Từ chối nếu `confirmed !== true`.
- * - Từ chối nếu danh sách đánh giá rỗng (không trả về điểm 0% giả tạo theo NFR-JM-03).
- * - Áp dụng đúng trọng số `required = 2`, `preferred = 1`, `unspecified = 1` (BR-JM-03).
- * - Áp trần tối đa `79%` nếu có bất kỳ yêu cầu `required` nào chưa đạt `1` (BR-JM-05).
+ * Lưu ý nghiệp vụ (cập nhật 18/12/2026 — công thức 2.0.0):
+ * - Chấm nhị phân Đạt (`1`) / Chưa đạt (`0`), đồng trọng số `1 / 1 / 1`, bỏ quy tắc trần `79%`.
+ * - Điểm tổng bằng đúng tỷ lệ `Số tiêu chí đạt / Tổng số tiêu chí` (`finalScore = rawScore`).
+ * - Vẫn giữ kiểm tra `confirmed === true`, chống mảng rỗng (`NFR-JM-03`) và loại nhóm `job_context_only`/`source_record_only`.
  */
 export function scoreConfirmedAssessments(
   assessments: readonly ScoringAssessmentInput[],
@@ -324,6 +424,10 @@ export function scoreConfirmedAssessments(
     ) {
       effectiveImportance = 'unspecified';
     }
+    // Theo quyết định 18/12/2026: kỹ năng mềm giữ lại tối đa ở mức 'preferred' (×1) để không tự kích hoạt trần 79%.
+    if (fkey?.startsWith('soft_skills.') && effectiveImportance === 'required') {
+      effectiveImportance = 'preferred';
+    }
 
     const weight = IMPORTANCE_WEIGHTS[effectiveImportance];
     const fulfillment = parseFulfillmentRational(item.fulfillment);
@@ -362,21 +466,15 @@ export function scoreConfirmedAssessments(
 
   const rawFraction = weightedSum.mulInt(100).divInt(totalWeight);
   const hasRequiredGap = requiredGaps.length > 0;
-  const capThreshold = Rational.fromInt(79);
 
-  // BR-JM-05: Nếu có bất kỳ yêu cầu bắt buộc nào chưa đạt đầy đủ (fulfillment < 1), điểm tối đa 79%.
-  const capApplied = hasRequiredGap && rawFraction.gt(capThreshold);
-  const finalFraction = capApplied ? capThreshold : rawFraction;
+  // Công thức 2.0.0 (quyết định 18/12/2026): bỏ quy tắc trần 79%, giữ `finalScore = rawScore`.
+  const capApplied = false;
+  const finalFraction = rawFraction;
 
   // BR-JM-06: Luôn phân loại màu TRƯỚC khi làm tròn số thực để tránh sai biên 49.99 / 79.99.
   const classification = classifyScoreRational(finalFraction);
 
-  const capReasons = capApplied
-    ? requiredGaps.map(
-        (gap) =>
-          `Tiêu chí bắt buộc '${gap.label}' chỉ đạt ${gap.fulfillmentFraction} (< 1).`,
-      )
-    : [];
+  const capReasons: string[] = [];
 
   return {
     confirmed: true,
@@ -396,19 +494,16 @@ export function scoreConfirmedAssessments(
   };
 }
 
-// Tạo giải thích tổng quan và khuyến nghị ứng tuyển bằng tiếng Việt đúng chuẩn FR-JM-17 / BR-JM-06.
+// Tạo giải thích tổng quan và khuyến nghị ứng tuyển bằng tiếng Việt theo tỷ lệ tiêu chí Đạt / Tổng (công thức 2.0.0).
 export function buildOverallExplanationVi(result: ScoreComputationResult): string {
   const parts: string[] = [];
+  const matchedCount = result.breakdown.filter(
+    (item) => item.fulfillmentFraction === '1',
+  ).length;
 
-  if (result.capApplied) {
-    parts.push(
-      `Điểm ban đầu đạt ${result.rawScorePercent}% nhưng bị giới hạn trần còn ${result.finalScorePercent}% vì còn ${result.requiredGaps.length} yêu cầu bắt buộc chưa đạt mức đầy đủ (100%).`,
-    );
-  } else {
-    parts.push(
-      `Mức độ phù hợp đạt ${result.finalScorePercent}% trên tổng trọng số ${result.totalWeight} (${result.itemCount} tiêu chí được đánh giá).`,
-    );
-  }
+  parts.push(
+    `Mức độ phù hợp đạt ${result.finalScorePercent}% (${matchedCount}/${result.itemCount} tiêu chí đạt yêu cầu).`,
+  );
 
   if (result.classification === 'red') {
     parts.push(

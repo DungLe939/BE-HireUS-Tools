@@ -312,13 +312,13 @@ class DeterministicMockLlmProvider implements LlmProvider {
       const items = units.map((unit) => {
         const label = unit.jd_label;
         if (label.includes('PostgreSQL')) {
-          // Cố tình chấm 0.5 cho tiêu chí required để tổng điểm gốc = 7/8 = 87.5% nhưng bị chặn trần 79%.
+          // Đánh dấu 0 (Chưa đạt) cho tiêu chí required PostgreSQL để kiểm tra tính điểm nhị phân 5/6 = 83.33% (không trần 79%).
           return {
             unit_id: unit.unit_id,
-            fulfillment: 0.5,
-            cv_section: 'projects_experience',
-            cv_quote: 'PostgreSQL',
-            reason_vi: 'CV có sử dụng PostgreSQL nhưng chưa nêu rõ quy mô tối ưu truy vấn.',
+            fulfillment: 0,
+            cv_section: null,
+            cv_quote: null,
+            reason_vi: 'CV chưa nêu bằng chứng thực hành tối ưu PostgreSQL trong dự án.',
           };
         }
         return {
@@ -567,8 +567,8 @@ describe('JobMatching E2E (/job-matching/*)', () => {
       .expect(400);
   });
 
-  // 3. Khởi tạo phiên đối chiếu khi cùng chuyên môn -> chạy thẳng bóc tách + chấm điểm BigInt và kích trần 79% (BR-JM-05).
-  it('POST /job-matching/analyses cùng chuyên môn trả thẳng 201 matched và áp trần 79%', async () => {
+  // 3. Khởi tạo phiên đối chiếu khi cùng chuyên môn -> chạy thẳng bóc tách + chấm điểm nhị phân BigInt và không áp trần 79% (công thức 2.0.0).
+  it('POST /job-matching/analyses cùng chuyên môn trả thẳng 201 matched và không áp trần 79% (công thức 2.0.0)', async () => {
     const res = await request(app.getHttpServer())
       .post('/job-matching/analyses')
       .set('Authorization', `Bearer ${tokenA}`)
@@ -588,12 +588,13 @@ describe('JobMatching E2E (/job-matching/*)', () => {
     expect(Array.isArray(res.body.requirements)).toBe(true);
     expect(res.body.requirements).toHaveLength(6);
     expect(res.body.result).not.toBeNull();
-    // 7 / 8 * 100 = 87.5 nhưng PostgreSQL (required) chỉ đạt 0.5 -> bị trần đúng 79 và phân loại yellow.
-    expect(res.body.result.rawScore).toBe(87.5);
-    expect(res.body.result.finalScore).toBe(79);
+    // Công thức nhị phân 2.0.0: 5 / 6 * 100 = 83.33%, giữ hasRequiredGap = true (thiếu PostgreSQL) và không áp trần 79%.
+    expect(res.body.result.rawScore).toBe(83.33);
+    expect(res.body.result.finalScore).toBe(83.33);
     expect(res.body.result.hasRequiredGap).toBe(true);
-    expect(res.body.result.classification).toBe('yellow');
-    expect(res.body.result.overallExplanation).toContain('79%');
+    expect(res.body.result.classification).toBe('green');
+    expect(res.body.result.scoringVersion).toBe('2.0.0');
+    expect(res.body.result.overallExplanation).toContain('5/6 tiêu chí đạt yêu cầu');
 
     createdAnalysisId = String(res.body.id);
 
@@ -748,7 +749,7 @@ describe('JobMatching E2E (/job-matching/*)', () => {
 
     expect(retryRes.body.status).toBe('matched');
     expect(retryRes.body.result).not.toBeNull();
-    expect(retryRes.body.result.finalScore).toBe(79);
+    expect(retryRes.body.result.finalScore).toBe(83.33);
   });
 
   // 9. Chế độ 'result_only': lưu kết quả vào DB nhưng không đẩy tệp PDF lên Storage hay bảng uploaded_cvs.
@@ -825,7 +826,7 @@ describe('JobMatching E2E (/job-matching/*)', () => {
 
     expect(res.body.persisted).toBe(false);
     expect(res.body.status).toBe('matched');
-    expect(res.body.result?.finalScore).toBe(79);
+    expect(res.body.result?.finalScore).toBe(83.33);
 
     const cvAfter = await dbService.query<{ count: string }>(
       'SELECT count(*)::text AS count FROM public.uploaded_cvs WHERE user_id = $1',

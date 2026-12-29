@@ -9,9 +9,11 @@ import type {
   TaxonomyEntry,
 } from '../domain/types';
 
-// Quy ước vai trò chấm điểm mặc định theo group_key khi file nhóm chưa khai báo rõ.
+// Thứ tự ưu tiên vai trò chấm điểm mặc định khi file JSON của nhóm chưa khai báo `scoring_role`.
+// Nhóm `work_condition` (toàn thời gian/bán thời gian, onsite/remote...) chỉ lưu đối chiếu nguồn, không chấm điểm.
 export const DEFAULT_SCORING_ROLES_BY_GROUP: Record<string, ScoringRole> = {
   job_context: 'job_context_only',
+  work_condition: 'source_record_only',
   source_condition: 'source_record_only',
 };
 

@@ -1,0 +1,2194 @@
+{
+  "metadata": {
+    "dataset_version": "2.0.0",
+    "query_source": "public.job_opportunities",
+    "source_job_count": 1068,
+    "seed": 20261227,
+    "catalog_path": "data/verified_resources.json",
+    "catalog_record_count": 599,
+    "catalog_sha256_prefix": "f3377e615bee",
+    "created_at": "2026-12-27",
+    "relevance_scale": {
+      "2": "Rất sát: đúng kỹ năng + khớp chủ đề/Role trong JD thật",
+      "1": "Tạm dùng được: cùng mã kỹ năng nhưng tổng quan hơn hoặc lệch Role phụ",
+      "0": "Không ghi trong relevance = lạc đề"
+    },
+    "split": "dev"
+  },
+  "queries": [
+    {
+      "id": "dev-001",
+      "category": "core_canonical",
+      "difficulty": "easy",
+      "source": {
+        "job_id": "383dd6e0-1cd5-50fa-9476-383f7f411c89",
+        "platform": "TopCV",
+        "job_title": "Senior 3D Designer ( Event /Activation)",
+        "job_url": "https://www.topcv.vn/viec-lam/senior-3d-designer-event-activation/2361583.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Adobe Photoshop",
+        "jd_quote": "Thành thạo 3Ds Max, Adobe Illustrator, Adobe Photoshop và các phần mềm hỗ trợ",
+        "feature_key": "skills.tools",
+        "canonical_code": "TOOL_ADOBE",
+        "target_role": "SPEC_SOFTWARE_ENG",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-tool-adobe-photoshop": 2
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (TOOL_ADOBE; có mã KB)."
+    },
+    {
+      "id": "dev-002",
+      "category": "core_canonical",
+      "difficulty": "easy",
+      "source": {
+        "job_id": "cc0c9c94-be6b-5c9c-abcd-463bf7992f15",
+        "platform": "TopCV",
+        "job_title": "DevOps Engineer ( GAME SYSTEM)",
+        "job_url": "https://www.topcv.vn/viec-lam/devops-engineer-game-system/2336829.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "PostgreSQL",
+        "jd_quote": "Database & Network: Kinh nghiệm vận hành, backup/restore với PostgreSQL. Hiểu sâu về Networking, DNS, SSL, Firewall, Reverse Proxy.",
+        "feature_key": "skills.databases",
+        "canonical_code": "DB_POSTGRES",
+        "target_role": "SPEC_DEVOPS_CLOUD",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "mslearn-di-chuyen-khoi-luong-cong-viec-linux-va-postgresql-sang-azure": 2,
+        "mslearn-phat-trien-cac-giai-phap-ai-voi-azure-database-for-postgresql": 2,
+        "gh-timescaledb": 1,
+        "exp-adv-postgres-internals": 1,
+        "db-postgres-official-docs": 1,
+        "deeplink-supabase-docs-row-level-security-postgresql-rls": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (DB_POSTGRES; có mã KB)."
+    },
+    {
+      "id": "dev-003",
+      "category": "core_canonical",
+      "difficulty": "easy",
+      "source": {
+        "job_id": "1a4ac9f9-bab1-5f4e-81db-36c24d0fadeb",
+        "platform": "TopCV",
+        "job_title": "Senior Cocos Creater ( Front-End )",
+        "job_url": "https://www.topcv.vn/viec-lam/senior-cocos-creater-front-end/2364563.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "CSS",
+        "jd_quote": "Proficient in DOM/CSS and how modern browsers handle resources, including Caching strategies and Service Workers for high-performance PWAs.",
+        "feature_key": "skills.programming_languages",
+        "canonical_code": "PL_HTML_CSS",
+        "target_role": "SPEC_GAME",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "pl-html-css-mdn": 2,
+        "roadmap-css": 1,
+        "pl-html-css-webdev": 1,
+        "mslearn-xay-dung-cac-trang-web-voi-html-va-css-cho-nguoi-moi-bat-dau": 1,
+        "gh-course-build-web-pages-with-html-and-css-for-beginners": 1,
+        "fe-course-odin-project": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (PL_HTML_CSS; có mã KB)."
+    },
+    {
+      "id": "dev-004",
+      "category": "core_canonical",
+      "difficulty": "easy",
+      "source": {
+        "job_id": "01a7fe1b-9929-514e-b906-1f2601efef64",
+        "platform": "TopCV",
+        "job_title": "Java Developer Lead",
+        "job_url": "https://www.topcv.vn/viec-lam/java-developer-lead/2137455.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "JUnit",
+        "jd_quote": "Có kinh nghiệm từ 4 năm về Java (Java Core, Java Spring, Junit, Oracle, AWS)",
+        "feature_key": "skills.frameworks",
+        "canonical_code": "FW_JUNIT",
+        "target_role": "SPEC_BACKEND",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "fw-junit-user-guide": 2
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (FW_JUNIT; có mã KB)."
+    },
+    {
+      "id": "dev-005",
+      "category": "core_canonical",
+      "difficulty": "easy",
+      "source": {
+        "job_id": "24832ad4-ef51-4196-8745-a57b30bac31d",
+        "platform": "ITviec",
+        "job_title": "Data Science Intern (On-site)",
+        "job_url": "https://itviec.com/it-jobs/data-science-intern-on-site-finpros-4018",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "PyTorch",
+        "jd_quote": "Basic knowledge of neural networks; exposure to PyTorch or TensorFlow preferred",
+        "feature_key": "skills.frameworks",
+        "canonical_code": "FW_PYTORCH",
+        "target_role": "SPEC_SOFTWARE_ENG",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "fw-pytorch-tutorials": 2,
+        "gh-book-deep-learning-for-coders-with-fastai-and-pytorch": 1,
+        "ai-book-d2l": 1,
+        "ai-course-fastai": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật ITviec (FW_PYTORCH; có mã KB)."
+    },
+    {
+      "id": "dev-006",
+      "category": "core_canonical",
+      "difficulty": "easy",
+      "source": {
+        "job_id": "3e3b7e12-8971-508d-8ba3-4acf10045df4",
+        "platform": "TopCV",
+        "job_title": "Data Engineer (Lead)",
+        "job_url": "https://www.topcv.vn/viec-lam/data-engineer-lead/2344625.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Data Modeling",
+        "jd_quote": "Tối thiểu 3 năm kinh nghiệm Data Engineer (data pipeline, data modeling, ETL).",
+        "feature_key": "skills.domain_knowledge",
+        "canonical_code": "DOMK_DATA_ENG_ETL",
+        "target_role": "SPEC_DATA",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "coursera-dlai-data-eng": 2,
+        "data-practice-de-zoomcamp": 2,
+        "exp-db-snowflake-quickstarts": 1,
+        "exp-adv-dbt-best-practices": 1,
+        "roadmap-data-engineer": 1,
+        "gh-kafka-tutorials": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (DOMK_DATA_ENG_ETL; có mã KB)."
+    },
+    {
+      "id": "dev-007",
+      "category": "core_canonical",
+      "difficulty": "easy",
+      "source": {
+        "job_id": "1088218a-28da-5194-aa33-509e607e8f89",
+        "platform": "TopCV",
+        "job_title": "Chuyên Viên Wordpress",
+        "job_url": "https://www.topcv.vn/viec-lam/chuyen-vien-wordpress/2341714.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "JavaScript",
+        "jd_quote": "Sử dụng thành thạo WordPress, HTML, CSS và có kiến thức cơ bản về JavaScript, PHP.",
+        "feature_key": "skills.programming_languages",
+        "canonical_code": "PL_JAVASCRIPT",
+        "target_role": "SPEC_SOFTWARE_ENG",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "fe-course-odin-project": 2,
+        "pl-javascript-mdn-guide": 2,
+        "gh-js-algorithms": 1,
+        "roadmap-javascript": 1,
+        "mslearn-explore-microsoft-graph-scenarios-for-javascript-development": 1,
+        "gh-course-javascript-course": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (PL_JAVASCRIPT; có mã KB)."
+    },
+    {
+      "id": "dev-008",
+      "category": "core_canonical",
+      "difficulty": "easy",
+      "source": {
+        "job_id": "345eeb91-e58e-570d-b798-677c38a99aca",
+        "platform": "TopCV",
+        "job_title": "Backend Developer ( Java )",
+        "job_url": "https://www.topcv.vn/viec-lam/backend-developer-java/2087837.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Spring Boot",
+        "jd_quote": ": Spring (Spring MVC, Spring Boot, Spring Security), Hibernate.",
+        "feature_key": "skills.frameworks",
+        "canonical_code": "FW_SPRING_BOOT",
+        "target_role": "SPEC_BACKEND",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "fw-spring-boot-reference": 2,
+        "roadmap-spring-boot": 2,
+        "gh-book-introduction-to-probability-and-statistics-spring-2022": 1,
+        "gh-course-mit-s-introduction-to-algorithms-spring-2020": 1,
+        "gh-course-mit-s-design-and-analysis-of-algorithms-spring-2015": 1,
+        "gh-course-mit-s-design-and-analysis-of-algorithms-spring-2012": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (FW_SPRING_BOOT; có mã KB)."
+    },
+    {
+      "id": "dev-009",
+      "category": "core_canonical",
+      "difficulty": "easy",
+      "source": {
+        "job_id": "194f0433-4d1e-5ba2-b073-ae431d2c927b",
+        "platform": "TopCV",
+        "job_title": "Tư Vấn Giải Pháp ( Presale )",
+        "job_url": "https://www.topcv.vn/viec-lam/tu-van-giai-phap-presale/2352391.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "VMware",
+        "jd_quote": "Có các chứng chỉ về network, system, ảo hoá như CCNP, LPI, Microsoft, Vmware, Database ... là một lợi thế.",
+        "feature_key": "certifications.professional",
+        "canonical_code": "PCERT_VMWARE",
+        "target_role": "SPEC_SOFTWARE_ENG",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-pcert-vmware-docs": 2
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (PCERT_VMWARE; có mã KB)."
+    },
+    {
+      "id": "dev-010",
+      "category": "core_canonical",
+      "difficulty": "easy",
+      "source": {
+        "job_id": "b4898de8-444f-4eea-9c91-f7144cb78eba",
+        "platform": "ITviec",
+        "job_title": "Tech Lead (Angular & .NET) - Application Development",
+        "job_url": "https://itviec.com/it-jobs/tech-lead-angular-net-application-development-savills-vietnam-4640",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Angular",
+        "jd_quote": "Knowledge and comprehensive experience using Microsoft based technologies, Asp.Net Core, .Net 8 / 9, MVC Framework, Angular, REST API development, background",
+        "feature_key": "skills.frameworks",
+        "canonical_code": "FW_ANGULAR",
+        "target_role": "SPEC_FRONTEND",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "fw-angular-official": 2,
+        "roadmap-angular": 2
+      },
+      "rationale": "Trích nguyên văn từ tin thật ITviec (FW_ANGULAR; có mã KB)."
+    },
+    {
+      "id": "dev-011",
+      "category": "core_canonical",
+      "difficulty": "easy",
+      "source": {
+        "job_id": "d106331c-fa98-4205-9c2a-5ee324346ccf",
+        "platform": "ITviec",
+        "job_title": "Senior Full Stack Developer (Oracle, SQL, Javascript)",
+        "job_url": "https://itviec.com/it-jobs/senior-full-stack-developer-oracle-sql-javascript-dxc-luxoft-vietnam-1148",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Oracle",
+        "jd_quote": "Strong practical experience with Oracle Database.",
+        "feature_key": "skills.databases",
+        "canonical_code": "DB_ORACLE",
+        "target_role": "SPEC_FULLSTACK",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-pcert-oracle-cert": 2,
+        "exp-db-oracle-docs": 1,
+        "exp-adv-use-the-index-luke": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật ITviec (DB_ORACLE; có mã KB)."
+    },
+    {
+      "id": "dev-012",
+      "category": "core_canonical",
+      "difficulty": "easy",
+      "source": {
+        "job_id": "23cf981a-70e6-447b-92cd-a3a4317f54eb",
+        "platform": "TopCV",
+        "job_title": ". NET Developer ( Backend / Frontend )",
+        "job_url": "https://www.topcv.vn/viec-lam/net-developer-backend-frontend/1236284.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Redis",
+        "jd_quote": "Có kinh nghiệm lập trình Database với SQL Server, Entity Framework, MongoDB, Redis",
+        "feature_key": "skills.databases",
+        "canonical_code": "DB_REDIS",
+        "target_role": "SPEC_FRONTEND",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "db-redis-official-docs": 2,
+        "roadmap-redis": 1,
+        "se-book-system-design-primer": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (DB_REDIS; có mã KB)."
+    },
+    {
+      "id": "dev-013",
+      "category": "detailed_jd_competing",
+      "difficulty": "medium",
+      "source": {
+        "job_id": "d9abcdec-89e1-4ab6-b478-3b6625c3e70e",
+        "platform": "TopCV",
+        "job_title": "A.I Engineer Executive",
+        "job_url": "https://www.topcv.vn/viec-lam/a-i-engineer-executive/2365026.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "REST API",
+        "jd_quote": "Git workflow (branching, merge requests) and REST API basics.",
+        "feature_key": "skills.foundations",
+        "canonical_code": "FOUND_REST_API",
+        "target_role": "SPEC_SOFTWARE_ENG",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "found-rest-api-mdn-http": 2,
+        "gh-bytebytego-sd101": 1,
+        "coursera-meta-backend": 1,
+        "tool-postman-learning": 1,
+        "roadmap-api-design": 1,
+        "be-book-hpbn": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (FOUND_REST_API; có mã KB)."
+    },
+    {
+      "id": "dev-014",
+      "category": "detailed_jd_competing",
+      "difficulty": "medium",
+      "source": {
+        "job_id": "753cde2b-6cec-4a41-a9ce-ec190144a942",
+        "platform": "ITviec",
+        "job_title": "Fullstack Software Engineer–All Levels (Cloud & CI/CD)",
+        "job_url": "https://itviec.com/it-jobs/fullstack-software-engineerall-levels-cloud-ci-cd-vietlink-5823",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "AWS",
+        "jd_quote": "Proven experience in AI development projects (e.g., Azure OpenAI, AWS Bedrock, GCP Vertex AI)",
+        "feature_key": "skills.cloud_platforms",
+        "canonical_code": "CLD_AWS",
+        "target_role": "SPEC_DEVOPS_CLOUD",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "pcert-aws-official": 2,
+        "gh-book-aws-well-architected-framework": 2,
+        "exp-adv-aws-well-architected-rel": 1,
+        "devops-practice-exercises": 1,
+        "coursera-aws-solutions-arch": 1,
+        "cld-aws-official-docs": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật ITviec (CLD_AWS; có mã KB)."
+    },
+    {
+      "id": "dev-015",
+      "category": "detailed_jd_competing",
+      "difficulty": "medium",
+      "source": {
+        "job_id": "57aafd58-c599-5d20-b723-b0ec1c9f88ba",
+        "platform": "TopCV",
+        "job_title": "Lập Trình Ứng Dụng",
+        "job_url": "https://www.topcv.vn/viec-lam/lap-trinh-ung-dung/1111359.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "SQL Server",
+        "jd_quote": "Có kiến thức về thiết kế Cơ sở dữ liệu, SQL Reporting Service (SSRS) trên môi trường Microsoft SQL Server",
+        "feature_key": "skills.databases",
+        "canonical_code": "DB_SQLSERVER",
+        "target_role": "SPEC_SOFTWARE_ENG",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "db-sqlserver-mslearn": 2,
+        "mslearn-hieu-khai-niem-du-lieu": 1,
+        "mslearn-viet-truy-van-transact-sql-nang-cao": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (DB_SQLSERVER; có mã KB)."
+    },
+    {
+      "id": "dev-016",
+      "category": "detailed_jd_competing",
+      "difficulty": "medium",
+      "source": {
+        "job_id": "228d109c-7626-4d0c-b516-f54e5a7864f3",
+        "platform": "ITviec",
+        "job_title": "APO Leader (Japanese IT Comtor, Bridge Engineer, BrSE)",
+        "job_url": "https://itviec.com/it-jobs/apo-leader-japanese-it-comtor-bridge-engineer-brse-mynavi-techtus-vietnam-1547",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Project Management",
+        "jd_quote": "Have experience in software development, Testing, Business Analysis, or Project Management.",
+        "feature_key": "soft_skills.leadership",
+        "canonical_code": "LEAD_TEAM_MGMT",
+        "target_role": "SPEC_SOFTWARE_ENG",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "lead-mentoring-team-playbook": 2,
+        "roadmap-engineering-manager": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật ITviec (LEAD_TEAM_MGMT; có mã KB)."
+    },
+    {
+      "id": "dev-017",
+      "category": "detailed_jd_competing",
+      "difficulty": "medium",
+      "source": {
+        "job_id": "db564b02-e175-56e1-976f-dbf2dfd7c33b",
+        "platform": "TopCV",
+        "job_title": "Cloud Engineer (Lead) - OB Sớm",
+        "job_url": "https://www.topcv.vn/viec-lam/cloud-engineer-lead-ob-som/2333114.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Ansible",
+        "jd_quote": "Có kinh nghiệm thực tế với AWS, Terraform, Ansible/AWX và các công cụ CI/CD.",
+        "feature_key": "skills.tools",
+        "canonical_code": "TOOL_ANSIBLE",
+        "target_role": "SPEC_DEVOPS_CLOUD",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "tool-ansible-docs": 2,
+        "exp-thin-ansible-docs": 2
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (TOOL_ANSIBLE; có mã KB)."
+    },
+    {
+      "id": "dev-018",
+      "category": "detailed_jd_competing",
+      "difficulty": "medium",
+      "source": {
+        "job_id": "3d906dd4-1b60-489a-b5a4-1553c416abbf",
+        "platform": "ITviec",
+        "job_title": "Backend Python Developer (Flask, FastAPI, SQL, Docker)",
+        "job_url": "https://itviec.com/it-jobs/backend-python-developer-flask-fastapi-sql-docker-globaltech-0755",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Flask",
+        "jd_quote": "Kinh nghiệm làm việc với các framework Python như Flask, FastAPI.",
+        "feature_key": "skills.frameworks",
+        "canonical_code": "FW_FLASK",
+        "target_role": "SPEC_BACKEND",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "gh-pallets-flask": 2,
+        "exp-thin-flask-mega": 2
+      },
+      "rationale": "Trích nguyên văn từ tin thật ITviec (FW_FLASK; có mã KB)."
+    },
+    {
+      "id": "dev-019",
+      "category": "detailed_jd_competing",
+      "difficulty": "medium",
+      "source": {
+        "job_id": "ce98ed22-ef4d-497e-8565-f43a572fb6f2",
+        "platform": "TopCV",
+        "job_title": "Middle DevOps Engineer",
+        "job_url": "https://www.topcv.vn/viec-lam/middle-devops-engineer/2369538.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Terraform",
+        "jd_quote": "Proficient in Infrastructure as Code (IaC) tools, including Terraform and Helm.",
+        "feature_key": "skills.tools",
+        "canonical_code": "TOOL_TERRAFORM",
+        "target_role": "SPEC_DEVOPS_CLOUD",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "tool-terraform-tutorials": 2,
+        "exp-adv-terraform-modules": 2,
+        "roadmap-terraform": 1,
+        "devops-practice-exercises": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (TOOL_TERRAFORM; có mã KB)."
+    },
+    {
+      "id": "dev-020",
+      "category": "detailed_jd_competing",
+      "difficulty": "medium",
+      "source": {
+        "job_id": "37d54f05-b2e8-51fe-9b89-be1839a01679",
+        "platform": "TopCV",
+        "job_title": "Backend Developer",
+        "job_url": "https://www.topcv.vn/viec-lam/backend-developer/2361562.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "CI/CD",
+        "jd_quote": "Sử dụng thành thạo Git, Docker; hiểu quy trình CI/CD.",
+        "feature_key": "skills.domain_knowledge",
+        "canonical_code": "DOMK_CICD_DEVOPS",
+        "target_role": "SPEC_BACKEND",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "gh-book-ci-cd-with-docker-and-kubernetes-book": 2,
+        "gh-book-ci-cd-for-monorepos-effectively-building-testing-and-deploying-code-with": 2,
+        "exp-tool-circleci-docs": 1,
+        "devops-practice-exercises": 1,
+        "mslearn-microsoft-chung-nhan-agentic-devops-engineer-expert-beta": 1,
+        "mslearn-chung-nhan-microsoft-chuyen-gia-ky-su-devops": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (DOMK_CICD_DEVOPS; có mã KB)."
+    },
+    {
+      "id": "dev-021",
+      "category": "detailed_jd_competing",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "063632f3-cf38-4df3-b072-a1d3534f347a",
+        "platform": "ITviec",
+        "job_title": "Unity Game Developer (C#)",
+        "job_url": "https://itviec.com/it-jobs/unity-game-developer-c-nexon-dev-vina-0934",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Unity",
+        "jd_quote": "Experience developing Unity editor tools or production-support tools",
+        "feature_key": "skills.frameworks",
+        "canonical_code": null,
+        "target_role": "SPEC_GAME",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "fw-unity-learn": 2,
+        "gh-course-game-design-and-development-1-2d-shooter-unity": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật ITviec (FW_UNITY; code=null)."
+    },
+    {
+      "id": "dev-022",
+      "category": "detailed_jd_competing",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "81475eac-6dc8-41f9-9de4-6cad7e7dbfee",
+        "platform": "ITviec",
+        "job_title": "Data Scientist (Python, Machine Learning, CI/CD, Agile)",
+        "job_url": "https://itviec.com/it-jobs/data-scientist-python-machine-learning-ci-cd-agile-rosen-engineering-vietnam-2841",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Machine Learning",
+        "jd_quote": "Solid understanding of statistics, machine learning algorithms, predictive modeling and model evaluation.",
+        "feature_key": "skills.foundations",
+        "canonical_code": null,
+        "target_role": "SPEC_AI_ML",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "found-ml-dl-crash-course": 2,
+        "coursera-dlai-mlops": 2,
+        "mslearn-chung-nhan-microsoft-cong-tac-vien-ky-su-hoat-dong-machine-learning": 1,
+        "gh-book-distributed-machine-learning-patterns": 1,
+        "found-ml-kaggle-learn": 1,
+        "ai-book-mml": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật ITviec (FOUND_ML_DL; code=null)."
+    },
+    {
+      "id": "dev-023",
+      "category": "detailed_jd_competing",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "789b100a-caf6-592b-8b58-39d0483b6f14",
+        "platform": "TopCV",
+        "job_title": "Trưởng Nhóm (Senior) Backend Developer (Go)",
+        "job_url": "https://www.topcv.vn/viec-lam/truong-nhom-senior-backend-developer-go/2345784.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Prometheus",
+        "jd_quote": "OpenTelemetry, metric theo chuẩn Prometheus, structured logging.",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_BACKEND",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "tool-prometheus-docs": 2,
+        "devops-course-90days": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (TOOL_PROMETHEUS; code=null)."
+    },
+    {
+      "id": "dev-024",
+      "category": "detailed_jd_competing",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "50122558-bc22-580a-ae20-7e03ab3857b4",
+        "platform": "TopCV",
+        "job_title": "[ Freelancer ] BackEnd Developer (C#, .NET Core)",
+        "job_url": "https://www.topcv.vn/viec-lam/freelancer-backend-developer-c-net-core/2348899.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Azure",
+        "jd_quote": "Hands-on experience with Cloud services (Azure).",
+        "feature_key": "skills.cloud_platforms",
+        "canonical_code": null,
+        "target_role": "SPEC_BACKEND",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "cld-azure-official-docs": 2,
+        "mslearn-trien-khai-bao-mat-thong-qua-mot-quy-trinh-su-dung-azure-devops": 2,
+        "mslearn-trien-khai-va-quan-ly-ung-dung-tren-ung-dung-azure-container": 1,
+        "mslearn-trien-khai-cac-vung-chua-bang-cach-su-dung-dich-vu-azure-kubernetes-aks": 1,
+        "mslearn-tao-va-sua-doi-tap-lenh-bang-cach-su-dung-windows-powershell": 1,
+        "mslearn-quan-sat-va-khac-phuc-su-co-ung-dung-tren-azure": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (CLD_AZURE; code=null)."
+    },
+    {
+      "id": "dev-025",
+      "category": "detailed_jd_competing",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "235771c9-f8c8-513c-9d46-b076cda42e3f",
+        "platform": "TopCV",
+        "job_title": "Nhân Viên Phần Mềm| Software Engineer - Từ 1 Năm Kinh Nghiệm - Tại Quận 12 (HCM)",
+        "job_url": "https://www.topcv.vn/viec-lam/nhan-vien-phan-mem-software-engineer-tu-1-nam-kinh-nghiem-tai-quan-12-hcm/2344438.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "C#",
+        "jd_quote": "Có kinh nghiệm phát triển phần mềm với C#, .NET Core và Entity Framework Core.",
+        "feature_key": "skills.programming_languages",
+        "canonical_code": null,
+        "target_role": "SPEC_SOFTWARE_ENG",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "gh-dotnet-efcore": 2,
+        "mslearn-xay-dung-cac-ung-dung-web-voi-asp-net-core-cho-nguoi-moi-bat-dau": 1,
+        "pl-csharp-microsoft-learn": 1,
+        "gh-course-build-net-applications-with-c": 1,
+        "exp-fw-blazor-docs": 1,
+        "mslearn-tao-phuong-phap-trong-cac-ung-dung-bang-dieu-khien-c-bat-dau-voi-c-phan": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (PL_CSHARP; code=null)."
+    },
+    {
+      "id": "dev-026",
+      "category": "detailed_jd_competing",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "c40db084-d57c-4c6f-ba74-dc1772e4a54f",
+        "platform": "ITviec",
+        "job_title": "Senior .NET Developers (C#, SQL, English, Git)",
+        "job_url": "https://itviec.com/it-jobs/senior-net-developers-c-sql-english-git-sgh-asia-ltd-2736",
+        "field": "requirements"
+      },
+      "request": {
+        "label": ".NET",
+        "jd_quote": "Practical experience with XSLT transformations and their use from .NET (XslCompiledTransform and/or Saxon).",
+        "feature_key": "skills.frameworks",
+        "canonical_code": null,
+        "target_role": "SPEC_SOFTWARE_ENG",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "gh-course-build-net-applications-with-c": 2,
+        "gh-course-build-mobile-and-desktop-apps-with-net-maui": 1,
+        "exp-pl-vbnet-docs": 2,
+        "gh-dotnet-efcore": 1,
+        "exp-fw-blazor-docs": 1,
+        "mslearn-xay-dung-cac-ung-dung-web-voi-asp-net-core-cho-nguoi-moi-bat-dau": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật ITviec (FW_DOTNET; code=null)."
+    },
+    {
+      "id": "dev-027",
+      "category": "detailed_jd_competing",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "e9672735-12de-5db0-86cd-d6511cd5959d",
+        "platform": "TopCV",
+        "job_title": "Lập Trình Viên Front-End",
+        "job_url": "https://www.topcv.vn/viec-lam/lap-trinh-vien-front-end/2356561.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "React",
+        "jd_quote": "Hiểu React Hooks: useState, useEffect, useMemo, useCallback, useRef, useContext.",
+        "feature_key": "skills.frameworks",
+        "canonical_code": null,
+        "target_role": "SPEC_FRONTEND",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "fw-react-official-learn": 2,
+        "deeplink-react-reference-built-in-hooks": 2,
+        "fe-guide-awesome-react": 1,
+        "deeplink-react-docs-synchronizing-with-effects": 1,
+        "deeplink-react-docs-managing-state": 1,
+        "roadmap-react": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (FW_REACT; code=null)."
+    },
+    {
+      "id": "dev-028",
+      "category": "detailed_jd_competing",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "e848949c-1bad-4a36-8295-97cc4d3dbd8c",
+        "platform": "ITviec",
+        "job_title": "Senior Fullstack Engineer",
+        "job_url": "https://itviec.com/it-jobs/senior-fullstack-engineer-itviec-recruitment-consulting-1246",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Agile",
+        "jd_quote": "Experience working within Agile/Scrum frameworks and building security-conscious web applications.",
+        "feature_key": "skills.foundations",
+        "canonical_code": null,
+        "target_role": "SPEC_FULLSTACK",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "tool-jira-atlassian": 2,
+        "exp-pm-atlassian-agile-coach": 1,
+        "coursera-atlassian-jira": 1,
+        "found-agile-scrum-guide": 1,
+        "pcert-scrum-org": 1,
+        "gh-certification-scrum": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật ITviec (FOUND_AGILE_SCRUM; code=null)."
+    },
+    {
+      "id": "dev-029",
+      "category": "vietnamese_synonym",
+      "difficulty": "medium",
+      "source": {
+        "job_id": "28649c68-12aa-57b4-95cc-6a3a620bc0ef",
+        "platform": "TopCV",
+        "job_title": "Thực Tập Sinh CNTT Được Đào Tạo (Fulltime - Có Lương)",
+        "job_url": "https://www.topcv.vn/viec-lam/thuc-tap-sinh-cntt-duoc-dao-tao-fulltime-co-luong/2349247.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "PHP",
+        "jd_quote": "Có kiến thức cơ bản về Website, PHP, App, quy trình phát triển phần mềm.",
+        "feature_key": "skills.programming_languages",
+        "canonical_code": null,
+        "target_role": "SPEC_SOFTWARE_ENG",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "pl-php-manual": 2,
+        "gh-symfony-symfony": 1,
+        "roadmap-php": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (PL_PHP; code=null)."
+    },
+    {
+      "id": "dev-030",
+      "category": "vietnamese_synonym",
+      "difficulty": "medium",
+      "source": {
+        "job_id": "b14f4b20-52a1-405d-8f10-a1b356716470",
+        "platform": "TopCV",
+        "job_title": "IT Network L1 ( IT Support Onsite)",
+        "job_url": "https://www.topcv.vn/viec-lam/it-network-l1-it-support-onsite/2371488.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Windows Server",
+        "jd_quote": "Có kiến thức cơ bản về Windows Server, Linux, TCP/IP Networking, phần cứng máy chủ (Server Hardware), hệ thống lưu trữ (Storage System) và mạng LAN/WAN.",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_NETWORK",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-tool-hyperv-docs": 2,
+        "mslearn-trien-khai-tinh-kha-dung-cao-cua-windows-server": 1,
+        "mslearn-bao-mat-cho-windows-server-tai-cho-va-co-so-ha-tang-ket-hop": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (TOOL_WINDOWS_SERVER; code=null)."
+    },
+    {
+      "id": "dev-031",
+      "category": "vietnamese_synonym",
+      "difficulty": "medium",
+      "source": {
+        "job_id": "5cc4f5a2-91a7-5700-9829-bdfc431c1c57",
+        "platform": "TopCV",
+        "job_title": "Java Backend Teamlead - DES",
+        "job_url": "https://www.topcv.vn/viec-lam/java-backend-teamlead-des/2350715.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "RabbitMQ",
+        "jd_quote": "Hiểu biết sâu về các kỹ thuật/công nghệ: Redis, Kafka, RabbitMQ, Kong API Gateway, Camunda ...",
+        "feature_key": "skills.databases",
+        "canonical_code": null,
+        "target_role": "SPEC_BACKEND",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "gh-rabbitmq-tutorials": 2,
+        "db-rabbitmq-tutorials": 2
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (DB_RABBITMQ; code=null)."
+    },
+    {
+      "id": "dev-032",
+      "category": "vietnamese_synonym",
+      "difficulty": "medium",
+      "source": {
+        "job_id": "1b2c4685-0bae-5f65-bcca-a1c6fbd9deb8",
+        "platform": "TopCV",
+        "job_title": "Graphic Design",
+        "job_url": "https://www.topcv.vn/viec-lam/graphic-design/907534.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Typography",
+        "jd_quote": "Thành thạo Photoshop, Illustrator; làm chủ bố cục, màu sắc và typography.",
+        "feature_key": "skills.foundations",
+        "canonical_code": null,
+        "target_role": "SPEC_SOFTWARE_ENG",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "ux-guide-laws-of-ux": 2,
+        "exp-ux-w3c-wai-tutorials": 1,
+        "exp-ux-w3c-design-tokens": 1,
+        "exp-ux-nng-research-methods": 1,
+        "exp-ux-nng-heuristics": 1,
+        "exp-ux-material-3": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (FOUND_UI_UX_DESIGN; code=null)."
+    },
+    {
+      "id": "dev-033",
+      "category": "vietnamese_synonym",
+      "difficulty": "medium",
+      "source": {
+        "job_id": "9ca50f7d-1f07-504f-b9dc-bde80fc4fc07",
+        "platform": "TopCV",
+        "job_title": "Kỹ Thuật IT | Thu Nhập Lên Đến 20 Triệu | Tại TPHCM",
+        "job_url": "https://www.topcv.vn/viec-lam/ky-thuat-it-thu-nhap-len-den-20-trieu-tai-tphcm/2344387.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "TCP/IP",
+        "jd_quote": "Kiến thức vững chắc về mạng máy tính (TCP/IP, DNS, DHCP), có khả năng cấu hình cơ bản Router, Switch, Firewall.",
+        "feature_key": "skills.domain_knowledge",
+        "canonical_code": null,
+        "target_role": "SPEC_SOFTWARE_ENG",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-net-cloudflare-dns": 2,
+        "sec-book-secret-knowledge": 1,
+        "exp-tool-zabbix-docs": 1,
+        "exp-tool-proxmox-docs": 1,
+        "exp-tool-nagios-docs": 1,
+        "exp-net-linux-networking": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (DOMK_SYS_NETWORK; code=null)."
+    },
+    {
+      "id": "dev-034",
+      "category": "vietnamese_synonym",
+      "difficulty": "medium",
+      "source": {
+        "job_id": "8c0dc7de-7ba9-51f8-b094-d747c787a6a0",
+        "platform": "TopCV",
+        "job_title": "System Engineer (Datacenter, Openstack)",
+        "job_url": "https://www.topcv.vn/viec-lam/system-engineer-datacenter-openstack/2360020.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Ubuntu",
+        "jd_quote": "Am hiểu và thành thạo với hệ điều hành Linux (Centos, Ubuntu, Debian, Redhat..) & Windows.",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_NETWORK",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "tool-linux-ubuntu-tutorials": 2,
+        "sec-book-secret-knowledge": 1,
+        "exp-net-linux-networking": 1,
+        "coursera-google-it-support": 1,
+        "pcert-redhat-rhcsa": 1,
+        "gh-certification-linux-foundation": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (TOOL_LINUX; code=null)."
+    },
+    {
+      "id": "dev-035",
+      "category": "vietnamese_synonym",
+      "difficulty": "medium",
+      "source": {
+        "job_id": "9f5afdd6-83f8-575e-b31c-307713c1c01e",
+        "platform": "TopCV",
+        "job_title": "Data Engineer (Lead)",
+        "job_url": "https://www.topcv.vn/viec-lam/data-engineer-lead/2297125.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "ClickHouse",
+        "jd_quote": "(ClickHouse, BigQuery, Redshift, Snowflake, Druid…) và",
+        "feature_key": "skills.databases",
+        "canonical_code": null,
+        "target_role": "SPEC_DATA",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-db-snowflake-docs": 2,
+        "mslearn-trien-khai-data-warehouse-voi-microsoft-fabric": 1,
+        "mslearn-kham-pha-kho-du-lieu-phan-tich-trong-microsoft-fabric": 1,
+        "coursera-meta-db-engineer": 1,
+        "coursera-dlai-data-eng": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (DB_DATA_WAREHOUSE; code=null)."
+    },
+    {
+      "id": "dev-036",
+      "category": "vietnamese_synonym",
+      "difficulty": "medium",
+      "source": {
+        "job_id": "3fcb8631-f9ff-560e-9812-dd4e4f13d79e",
+        "platform": "TopCV",
+        "job_title": "Cloud Operation Engineer ( Kỹ Sư Vận Hành Cloud)",
+        "job_url": "https://www.topcv.vn/viec-lam/cloud-operation-engineer-ky-su-van-hanh-cloud/2300316.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "ELK Stack",
+        "jd_quote": "Có kinh nghiệm triển khai/vận hành hệ thống giám sát và log: Zabbix, Prometheus, Grafana, ELK Stack.",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_DEVOPS_CLOUD",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "gh-elastic-kibana": 2
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (TOOL_ELK_STACK; code=null)."
+    },
+    {
+      "id": "dev-037",
+      "category": "vietnamese_synonym",
+      "difficulty": "medium",
+      "source": {
+        "job_id": "e7d2de4a-3b7c-51ae-987d-709765759614",
+        "platform": "TopCV",
+        "job_title": "Fullstack Developer",
+        "job_url": "https://www.topcv.vn/viec-lam/fullstack-developer/2354830.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Kubernetes",
+        "jd_quote": "Có kinh nghiệm xây dựng API, services chịu tải lớn; nắm vững kiến trúc microservices, container (Docker, Kubernetes).",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_FULLSTACK",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "gh-book-ci-cd-with-docker-and-kubernetes-book": 2,
+        "coursera-ibm-devops-swe": 1,
+        "deeplink-kubernetes-docs-services-networking": 1,
+        "tool-kubernetes-tutorials": 1,
+        "tool-helm-docs": 1,
+        "pcert-cka-cncf": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (TOOL_K8S; code=null)."
+    },
+    {
+      "id": "dev-038",
+      "category": "vietnamese_synonym",
+      "difficulty": "medium",
+      "source": {
+        "job_id": "f61f7fa7-f7ee-4689-a73f-896518ee464b",
+        "platform": "TopCV",
+        "job_title": "Devops Engineer Lead",
+        "job_url": "https://www.topcv.vn/viec-lam/devops-engineer-lead/2370838.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "GitLab CI",
+        "jd_quote": "Kinh nghiệm thực chiến thiết kế và vận hành Kubernetes production; thành thạo Terraform, Ansible, Argo CD và GitLab CI.",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_DEVOPS_CLOUD",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "tool-gitlab-ci-docs": 2
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (TOOL_GITLAB_CI; code=null)."
+    },
+    {
+      "id": "dev-039",
+      "category": "vietnamese_synonym",
+      "difficulty": "medium",
+      "source": {
+        "job_id": "36ce9d55-f475-41ed-aa17-8cd718364bb9",
+        "platform": "ITviec",
+        "job_title": "Chuyên viên Ứng dụng AI & Tự động hóa (LLM, Python)",
+        "job_url": "https://itviec.com/it-jobs/chuyen-vien-ung-dung-ai-tu-dong-hoa-llm-python-cong-ty-tnhh-tap-doan-dau-tu-va-xay-dung-tan-dong-hiep-3359",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "RAG",
+        "jd_quote": "Hiểu kỹ thuật ứng dụng LLM: prompt engineering, RAG, function calling, AI agent, OCR; biết kiểm soát độ chính xác và hạn chế AI “bịa thông tin”.",
+        "feature_key": "skills.domain_knowledge",
+        "canonical_code": null,
+        "target_role": "SPEC_AI_ML",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "ai-course-deeplearning-short": 2,
+        "exp-adv-lilog-prompt": 2,
+        "gh-llama-index": 1,
+        "exp-thin-pinecone-docs": 1,
+        "domk-genai-eval-ragas": 1,
+        "ai-practice-llm-zoomcamp": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật ITviec (DOMK_RAG; code=null)."
+    },
+    {
+      "id": "dev-040",
+      "category": "vietnamese_synonym",
+      "difficulty": "medium",
+      "source": {
+        "job_id": "724b346d-aa0a-5d5c-bae5-a741289c7054",
+        "platform": "TopCV",
+        "job_title": "Presales & Technical Leader | Network & Security - Tại Hồ Chí Minh ( Quận 10 )",
+        "job_url": "https://www.topcv.vn/viec-lam/presales-technical-leader-network-security-tai-ho-chi-minh-quan-10/2346871.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Firewall",
+        "jd_quote": "Nắm vững Networking, Firewall, VPN, SD-WAN và các giải pháp bảo mật doanh nghiệp.",
+        "feature_key": "skills.domain_knowledge",
+        "canonical_code": null,
+        "target_role": "SPEC_SECURITY",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "sec-guide-awesome-security": 2,
+        "sec-book-secret-knowledge": 1,
+        "sec-book-owasp-wstg": 1,
+        "gh-owasp-cheatsheet": 1,
+        "exp-pcert-oscp-offsec": 1,
+        "exp-pcert-oscp-htb-academy": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (DOMK_PENTEST_SOC; code=null)."
+    },
+    {
+      "id": "dev-041",
+      "category": "vietnamese_synonym",
+      "difficulty": "medium",
+      "source": {
+        "job_id": "7392de3e-055f-57ec-adfb-a0fa8327c5ca",
+        "platform": "TopCV",
+        "job_title": "Creative Designer",
+        "job_url": "https://www.topcv.vn/viec-lam/creative-designer/2331150.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Figma",
+        "jd_quote": "Thành thạo Adobe Photoshop, Adobe Illustrator và Figma; biết sử dụng các công cụ dựng video, motion graphics và AI phục vụ thiết kế là lợi thế.",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_SOFTWARE_ENG",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "tool-figma-help": 2,
+        "coursera-google-ux-design": 1,
+        "exp-ux-design-systems-handbook": 1,
+        "exp-ux-roadmap-design-system": 1,
+        "ux-guide-laws-of-ux": 1,
+        "exp-ux-w3c-design-tokens": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (TOOL_FIGMA; code=null)."
+    },
+    {
+      "id": "dev-042",
+      "category": "vietnamese_synonym",
+      "difficulty": "medium",
+      "source": {
+        "job_id": "0e9bf224-ebcc-542e-a391-812d5ea60666",
+        "platform": "TopCV",
+        "job_title": "Nhân Viên Thiết Kế",
+        "job_url": "https://www.topcv.vn/viec-lam/nhan-vien-thiet-ke/2334612.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Canva",
+        "jd_quote": "Thành thạo các phần mềm thiết kế hình ảnh (Photoshop, Illustrator, Canva, …) và phần mềm dựng video (CapCut, Premiere, …).",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_SOFTWARE_ENG",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-tool-canva-design-school": 2
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (TOOL_CANVA; code=null)."
+    },
+    {
+      "id": "dev-043",
+      "category": "vietnamese_synonym",
+      "difficulty": "medium",
+      "source": {
+        "job_id": "fe1f14a3-0729-5461-81ad-94f0a2b93302",
+        "platform": "TopCV",
+        "job_title": "Senior Cyber Security Engineer",
+        "job_url": "https://www.topcv.vn/viec-lam/senior-cyber-security-engineer/2360113.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "EDR",
+        "jd_quote": "Hiểu biết sâu về các công cụ và giải pháp bảo mật (SIEM, EDR, Firewall, IDS/ÍP, DLP, WAF, PAM, Threat Intel, v.v.)",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_SECURITY",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "coursera-google-cybersecurity": 2,
+        "sec-guide-awesome-security": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (TOOL_SECURITY_OPS; code=null)."
+    },
+    {
+      "id": "dev-044",
+      "category": "vietnamese_synonym",
+      "difficulty": "medium",
+      "source": {
+        "job_id": "bd1d3859-4a6a-58bb-bdb6-1e378e53ffd3",
+        "platform": "TopCV",
+        "job_title": "Nhân Viên Thiết Kế - Vật Liệu Trang Trí Nhà Ở",
+        "job_url": "https://www.topcv.vn/viec-lam/nhan-vien-thiet-ke-vat-lieu-trang-tri-nha-o/2361477.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Thiết kế đồ họa",
+        "jd_quote": "Tốt nghiệp Cao đẳng/Đại học chuyên ngành Thiết kế đồ họa, Mỹ thuật ứng dụng, Truyền thông đa phương tiện hoặc các ngành liên quan.",
+        "feature_key": "skills.domain_knowledge",
+        "canonical_code": null,
+        "target_role": "SPEC_SOFTWARE_ENG",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-domk-mdn-svg-media": 2,
+        "exp-tool-davinci-training": 1,
+        "exp-tool-canva-design-school": 1,
+        "exp-tool-adobe-photoshop": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (DOMK_GRAPHIC_VIDEO; code=null)."
+    },
+    {
+      "id": "dev-045",
+      "category": "acronym_exact_tech",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "d765e751-2405-4999-9dff-1e8c2b09abbd",
+        "platform": "ITviec",
+        "job_title": "Senior Backend Engineer (Java)",
+        "job_url": "https://itviec.com/it-jobs/senior-backend-engineer-java-vnggames-3634",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Kafka",
+        "jd_quote": "Proficiency in developing with message brokers such as Kafka and event-driven architectures.",
+        "feature_key": "skills.databases",
+        "canonical_code": null,
+        "target_role": "SPEC_BACKEND",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "gh-kafka-tutorials": 2,
+        "db-kafka-docs": 2
+      },
+      "rationale": "Trích nguyên văn từ tin thật ITviec (DB_KAFKA; code=null)."
+    },
+    {
+      "id": "dev-046",
+      "category": "acronym_exact_tech",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "633a3765-4961-54b5-a9f3-6995bb1a9d6b",
+        "platform": "TopCV",
+        "job_title": "Mainframe Migration Parttime (Remote)",
+        "job_url": "https://www.topcv.vn/viec-lam/mainframe-migration-parttime-remote/2359310.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "CL/CLLE",
+        "jd_quote": "Có kiến thức về IBM i (AS/400): ILE COBOL, CL/CLLE, DDS, PF/LF, môi trường compile và test.",
+        "feature_key": "skills.programming_languages",
+        "canonical_code": null,
+        "target_role": "SPEC_SOFTWARE_ENG",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-pl-cobol-openmainframe": 2
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (PL_COBOL; code=null)."
+    },
+    {
+      "id": "dev-047",
+      "category": "acronym_exact_tech",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "afa93b76-afc9-4000-827f-3cf376012040",
+        "platform": "ITviec",
+        "job_title": "SAP Technical Consultant/ABAP Developer",
+        "job_url": "https://itviec.com/it-jobs/sap-technical-consultant-abap-developer-laidon-group-0236",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "ABAP",
+        "jd_quote": "Experience in ABAP Workbench Tools, ABAP dictionary, ABAP editor, function builder, and transactions, ABAP dictionary, BAPI, RFC, BDC, Enhancements",
+        "feature_key": "skills.programming_languages",
+        "canonical_code": null,
+        "target_role": "SPEC_SOFTWARE_ENG",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-pl-abap-sap": 2
+      },
+      "rationale": "Trích nguyên văn từ tin thật ITviec (PL_ABAP; code=null)."
+    },
+    {
+      "id": "dev-048",
+      "category": "acronym_exact_tech",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "907c38f5-1013-5902-a5b0-d40b0e91fa3a",
+        "platform": "TopCV",
+        "job_title": "Senior Cloud Engineer – AWS Platform & CloudOps",
+        "job_url": "https://www.topcv.vn/viec-lam/senior-cloud-engineer-aws-platform-cloudops/2361953.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Bash",
+        "jd_quote": "Scripting and automation in Python and Bash; able to read application code and logs to troubleshoot issues across layers",
+        "feature_key": "skills.programming_languages",
+        "canonical_code": null,
+        "target_role": "SPEC_DEVOPS_CLOUD",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "pl-bash-gnu-manual": 2,
+        "roadmap-shell-bash": 2
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (PL_BASH; code=null)."
+    },
+    {
+      "id": "dev-049",
+      "category": "acronym_exact_tech",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "164b779d-c454-52e9-99af-e67fa860348a",
+        "platform": "TopCV",
+        "job_title": "Chuyên Viên Tư Vấn & Đánh Giá Tiêu Chuẩn",
+        "job_url": "https://www.topcv.vn/viec-lam/chuyen-vien-tu-van-danh-gia-tieu-chuan/1632037.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "ISO 27001",
+        "jd_quote": "Có các chứng chỉ liên quan tới compliance security (như CISA, CISM, ISO 27001 lead auditor hay PCI QSA) là một lợi thế",
+        "feature_key": "skills.foundations",
+        "canonical_code": null,
+        "target_role": "SPEC_SOFTWARE_ENG",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "sec-book-owasp-wstg": 2,
+        "found-auth-owasp-top10": 1,
+        "pcert-comptia-sec": 1,
+        "gh-owasp-cheatsheet": 1,
+        "gh-node-best-practices": 1,
+        "exp-net-cloudflare-tls": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (FOUND_SECURITY_STANDARDS; code=null)."
+    },
+    {
+      "id": "dev-050",
+      "category": "acronym_exact_tech",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "e9e6861d-9b0e-5038-b85a-78a146e7d3af",
+        "platform": "TopCV",
+        "job_title": "Pentester - Đánh Giá Kiểm Thử ATTT",
+        "job_url": "https://www.topcv.vn/viec-lam/pentester-danh-gia-kiem-thu-attt/2350203.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "OWASP",
+        "jd_quote": "Nắm được các nhóm lỗ hổng phổ biến theo OWASP Top 10; có kiến thức cơ bản về Cloud Security.",
+        "feature_key": "skills.foundations",
+        "canonical_code": null,
+        "target_role": "SPEC_QA_TEST",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "gh-owasp-cheatsheet": 2,
+        "found-auth-owasp-top10": 1,
+        "found-auth-oauth-net": 1,
+        "deeplink-supabase-docs-authentication-jwt": 1,
+        "deeplink-next-js-docs-authentication-guide": 1,
+        "deeplink-nestjs-documentation-authentication-jwt-guards": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (FOUND_AUTH_WEB; code=null)."
+    },
+    {
+      "id": "dev-051",
+      "category": "acronym_exact_tech",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "662059a3-1dd5-58e4-9e87-086e2fcc4d5a",
+        "platform": "TopCV",
+        "job_title": "Backend Developer ( Golang )",
+        "job_url": "https://www.topcv.vn/viec-lam/backend-developer-golang/1664006.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Go",
+        "jd_quote": "Có hơn 6 tháng viết mã backend bằng ngôn ngữ Golang; thành thạo Go concurrency (goroutine, channel), context, error handling.",
+        "feature_key": "skills.programming_languages",
+        "canonical_code": null,
+        "target_role": "SPEC_BACKEND",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "pl-go-official-tour": 2,
+        "coursera-uci-go": 2,
+        "roadmap-golang": 1,
+        "gh-book-build-a-blockchain-from-scratch-in-go-with-grpc": 1,
+        "fpb-the-little-go-book": 1,
+        "fpb-go-language-advanced-programming": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (PL_GO; code=null)."
+    },
+    {
+      "id": "dev-052",
+      "category": "acronym_exact_tech",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "09e23a33-8992-518a-9669-83e51063288d",
+        "platform": "TopCV",
+        "job_title": ". NET Developer",
+        "job_url": "https://www.topcv.vn/viec-lam/net-developer/2343991.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "WPF",
+        "jd_quote": "Deep knowledge of .NET Core, Entity Framework, WPF, and C#.",
+        "feature_key": "skills.frameworks",
+        "canonical_code": null,
+        "target_role": "SPEC_SOFTWARE_ENG",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "gh-dotnet-efcore": 2
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (FW_ENTITY_FRAMEWORK; code=null)."
+    },
+    {
+      "id": "dev-053",
+      "category": "acronym_exact_tech",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "da6b1fdf-3852-4b05-8852-56a264cdb37e",
+        "platform": "TopCV",
+        "job_title": "Kỹ Sư Hệ Thống Mạng Networking Cisco, Aruba,Ruijie",
+        "job_url": "https://www.topcv.vn/viec-lam/ky-su-he-thong-mang-networking-cisco-aruba-ruijie/946817.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "CCNA",
+        "jd_quote": "Có kiến thức nền tảng về hệ thống mạng: CCNA, CCNP...",
+        "feature_key": "certifications.professional",
+        "canonical_code": null,
+        "target_role": "SPEC_NETWORK",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "pcert-ccna-cisco": 2,
+        "exp-net-cisco-ccna-guide": 2,
+        "exp-net-cnp3-book": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (PCERT_CCNA; code=null)."
+    },
+    {
+      "id": "dev-054",
+      "category": "acronym_exact_tech",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "dc54b809-3dc4-4494-a647-58820d8ace8e",
+        "platform": "ITviec",
+        "job_title": "Fullstack Developer (PostgreSQL, MongoDB)",
+        "job_url": "https://itviec.com/it-jobs/fullstack-developer-postgresql-mongodb-moviq-connect-2259",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "MVC",
+        "jd_quote": "Familiarity with microservices architecture and MVC patterns.",
+        "feature_key": "skills.foundations",
+        "canonical_code": null,
+        "target_role": "SPEC_FULLSTACK",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-adv-fowler-architecture": 2,
+        "roadmap-software-design-architecture": 1,
+        "gh-design-patterns-humans": 1,
+        "found-oop-solid-patterns": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật ITviec (FOUND_DESIGN_PATTERNS; code=null)."
+    },
+    {
+      "id": "dev-055",
+      "category": "acronym_exact_tech",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "5d6f314d-29e4-4bac-8884-9e816f3b3214",
+        "platform": "ITviec",
+        "job_title": "Software Engineer (Backend, Fluent in English)",
+        "job_url": "https://itviec.com/it-jobs/software-engineer-backend-fluent-in-english-geocomply-geotech-hub-vietnam-0526",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "GCP",
+        "jd_quote": "Working knowledge of a major cloud provider, preferably GCP, and infrastructure as code such as Terraform.",
+        "feature_key": "skills.cloud_platforms",
+        "canonical_code": null,
+        "target_role": "SPEC_BACKEND",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "cert-gcp-awesome": 2,
+        "pcert-gcp-official": 2,
+        "cld-gcp-official-docs": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật ITviec (CLD_GCP; code=null)."
+    },
+    {
+      "id": "dev-056",
+      "category": "acronym_exact_tech",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "60a0b2a7-f172-41de-a37f-6283093f7f56",
+        "platform": "ITviec",
+        "job_title": "[Middle/ Senior] Backend Engineer (Golang, MySQL)",
+        "job_url": "https://itviec.com/it-jobs/middle-senior-backend-engineer-golang-mysql-zyneric-3452",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "OOP",
+        "jd_quote": "Solid understanding of Data Structures, Algorithms, Object-Oriented Programming (OOP), Design Patterns, and Software Architecture.",
+        "feature_key": "skills.foundations",
+        "canonical_code": null,
+        "target_role": "SPEC_BACKEND",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "found-oop-solid-patterns": 2,
+        "coursera-duke-java-swe": 2,
+        "gh-design-patterns-humans": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật ITviec (FOUND_OOP; code=null)."
+    },
+    {
+      "id": "dev-057",
+      "category": "acronym_exact_tech",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "a7acf091-8d23-5417-a1dc-0d0f02a8ddea",
+        "platform": "TopCV",
+        "job_title": "Network Engineer (Làm Việc Tại TP.HCM)",
+        "job_url": "https://www.topcv.vn/viec-lam/network-engineer-lam-viec-tai-tp-hcm/2343534.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "CCNP",
+        "jd_quote": "CCNP / JNCIP-SP hoặc các chứng chỉ tương đương.",
+        "feature_key": "certifications.professional",
+        "canonical_code": null,
+        "target_role": "SPEC_NETWORK",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-pcert-ccnp-cisco": 2,
+        "exp-pcert-ccie-cisco": 1,
+        "exp-net-cnp3-book": 1,
+        "exp-net-cloudflare-bgp": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (PCERT_CCNP; code=null)."
+    },
+    {
+      "id": "dev-058",
+      "category": "acronym_exact_tech",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "8c3fc452-6e05-413c-8f3e-1bc7a292e452",
+        "platform": "ITviec",
+        "job_title": "TMO - Senior Solution Architect (Deliverable Owner)",
+        "job_url": "https://itviec.com/it-jobs/tmo-senior-solution-architect-deliverable-owner-ngan-hang-a-chau-acb-4822",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "TOGAF",
+        "jd_quote": "Architecture certifications (TOGAF, Zachman, ArchiMate, or equivalent).",
+        "feature_key": "certifications.professional",
+        "canonical_code": null,
+        "target_role": "SPEC_SOLUTION_ARCH",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "exp-pcert-togaf-opengroup": 2
+      },
+      "rationale": "Trích nguyên văn từ tin thật ITviec (PCERT_TOGAF; code=null)."
+    },
+    {
+      "id": "dev-059",
+      "category": "acronym_exact_tech",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "82222cdb-b435-4ffe-b47a-859ae46de6ee",
+        "platform": "ITviec",
+        "job_title": "Senior AI/ML Engineer (Agentic AI)",
+        "job_url": "https://itviec.com/it-jobs/senior-ai-ml-engineer-agentic-ai-gotymex-0501",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "MLOps",
+        "jd_quote": "Experience with MLOps tools (e.g., MLflow, Kubeflow, Airflow, Docker, Kubernetes, CI/CD pipelines).",
+        "feature_key": "skills.domain_knowledge",
+        "canonical_code": null,
+        "target_role": "SPEC_AI_ML",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "ai-practice-mlops-zoomcamp": 2,
+        "roadmap-mlops": 2,
+        "coursera-dlai-mlops": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật ITviec (DOMK_MLOPS_LLMOPS; code=null)."
+    },
+    {
+      "id": "dev-060",
+      "category": "acronym_exact_tech",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "5302b283-cedc-5a8e-8ec6-71153baa6981",
+        "platform": "TopCV",
+        "job_title": "Quản Trị Viên Máy Chủ",
+        "job_url": "https://www.topcv.vn/viec-lam/quan-tri-vien-may-chu/2344932.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Nginx",
+        "jd_quote": "Apache / nginx, PHP, WordPress, MySQL / MariaDB",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_SOFTWARE_ENG",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "tool-nginx-docs": 2,
+        "exp-thin-nginx-guide": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (TOOL_NGINX_PROXY; code=null)."
+    },
+    {
+      "id": "dev-061",
+      "category": "role_disambiguation",
+      "difficulty": "medium",
+      "source": {
+        "job_id": "c6828ed7-f54e-48fd-8979-a0c20b775267",
+        "platform": "ITviec",
+        "job_title": "CV/CVCC Quality Control (Manual/Automation Tester)",
+        "job_url": "https://itviec.com/it-jobs/cv-cvcc-quality-control-manual-automation-tester-hd-securities-corporation-3822",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Appium",
+        "jd_quote": "Có kinh nghiệm xây dựng hoặc duy trì kiểm thử tự động bằng Playwright, Cypress, Selenium, Appium hoặc công cụ tương đương.",
+        "feature_key": "skills.frameworks",
+        "canonical_code": "FW_APPIUM",
+        "target_role": "SPEC_QA_TEST",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "gh-appium-appium": 2,
+        "exp-thin-appium-docs": 2
+      },
+      "rationale": "Trích nguyên văn từ tin thật ITviec (FW_APPIUM; có mã KB)."
+    },
+    {
+      "id": "dev-062",
+      "category": "role_disambiguation",
+      "difficulty": "medium",
+      "source": {
+        "job_id": "00ca7e46-85dd-5f53-b1a5-02497a90ecba",
+        "platform": "TopCV",
+        "job_title": "Frontend Specialist",
+        "job_url": "https://www.topcv.vn/viec-lam/frontend-specialist/2361563.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Vite",
+        "jd_quote": "Sử dụng thành thạo Git và công cụ build (Vite, Webpack).",
+        "feature_key": "skills.tools",
+        "canonical_code": "TOOL_BUILD_PACK",
+        "target_role": "SPEC_FRONTEND",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "gh-vitejs-vite": 2
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (TOOL_BUILD_PACK; có mã KB)."
+    },
+    {
+      "id": "dev-063",
+      "category": "role_disambiguation",
+      "difficulty": "medium",
+      "source": {
+        "job_id": "8dc486a8-90eb-4916-9cb7-eef9b7c02738",
+        "platform": "ITviec",
+        "job_title": "Backend Developer (Rust/ C/ C++)",
+        "job_url": "https://itviec.com/it-jobs/backend-developer-rust-c-c-cong-ty-tnhh-nexlab-it-solutions-4521",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Rust",
+        "jd_quote": "Familiarity with Rust for systems/security applications.",
+        "feature_key": "skills.programming_languages",
+        "canonical_code": "PL_RUST",
+        "target_role": "SPEC_BACKEND",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "pl-rust-book": 2,
+        "gh-tokio-rs-tokio": 2,
+        "roadmap-rust": 1,
+        "coursera-duke-rust": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật ITviec (PL_RUST; có mã KB)."
+    },
+    {
+      "id": "dev-064",
+      "category": "role_disambiguation",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "4950c235-83ee-552a-8601-9cf92ea0413e",
+        "platform": "TopCV",
+        "job_title": "Thực Tập Sinh IT Developer Tiếng Nhật - Trình N3",
+        "job_url": "https://www.topcv.vn/viec-lam/thuc-tap-sinh-it-developer-tieng-nhat-trinh-n3/2294072.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Tiếng Nhật",
+        "jd_quote": "Tiếng nhật N3 trở lên, giao tiếp tốt - không yêu cầu chứng chỉ tiếng Nhật",
+        "feature_key": "languages.names",
+        "canonical_code": null,
+        "target_role": "SPEC_SOFTWARE_ENG",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "lcert-jlpt-official": 2,
+        "lang-ja-nhk-easy": 2
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (LANG_JA; code=null)."
+    },
+    {
+      "id": "dev-065",
+      "category": "role_disambiguation",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "c482da03-c864-5e97-8e57-8bf98a6d4761",
+        "platform": "TopCV",
+        "job_title": "Business Analyst ( BA )",
+        "job_url": "https://www.topcv.vn/viec-lam/business-analyst-ba/2023960.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Confluence",
+        "jd_quote": "Biết sử dụng các công cụ Jira, Confluence, Figma, Draw.io.",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_PRODUCT_BA_PM",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "coursera-atlassian-jira": 2
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (TOOL_CONFLUENCE; code=null)."
+    },
+    {
+      "id": "dev-066",
+      "category": "role_disambiguation",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "b8836ea9-96d3-582b-8b08-1c4336885338",
+        "platform": "TopCV",
+        "job_title": "Tester Lead",
+        "job_url": "https://www.topcv.vn/viec-lam/tester-lead/2356805.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "API Testing",
+        "jd_quote": "API testing using Postman or equivalent tools.",
+        "feature_key": "skills.domain_knowledge",
+        "canonical_code": null,
+        "target_role": "SPEC_QA_TEST",
+        "limit": 3
+      },
+      "is_negative": false,
+      "relevance": {
+        "qa-course-tau": 2,
+        "gh-grafana-k6": 2,
+        "gh-appium-appium": 1,
+        "gh-apache-jmeter": 1,
+        "fw-k6-docs": 1,
+        "exp-adv-k6-thresholds": 1
+      },
+      "rationale": "Trích nguyên văn từ tin thật TopCV (DOMK_QA_AUTOMATION; code=null)."
+    },
+    {
+      "id": "dev-067",
+      "category": "negative_out_of_domain",
+      "difficulty": "easy",
+      "source": {
+        "job_id": "b5b63065-025f-53a1-8fc2-a0d5b0384335",
+        "platform": "TopCV",
+        "job_title": "Chuyên Viên Cải Tiến Chất Lượng",
+        "job_url": "https://www.topcv.vn/viec-lam/chuyen-vien-cai-tien-chat-luong/2349140.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Chăm sóc khách hàng sau bán hàng",
+        "jd_quote": "Hiểu quy trình chăm sóc khách hàng và vận hành dịch vụ",
+        "feature_key": "",
+        "canonical_code": null,
+        "target_role": "SPEC_NON_IT_OTHER",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "rationale": "Yêu cầu nghiệp vụ ngoài kho học liệu IT từ tin thật TopCV; kỳ vọng trả rỗng []."
+    },
+    {
+      "id": "dev-068",
+      "category": "negative_out_of_domain",
+      "difficulty": "easy",
+      "source": {
+        "job_id": "a2cb01ad-855e-5d90-85b6-ff0f111bc57e",
+        "platform": "TopCV",
+        "job_title": "Kỹ Sư Điện - Thiết Kế Lập Trình Tủ Điện",
+        "job_url": "https://www.topcv.vn/viec-lam/ky-su-dien-thiet-ke-lap-trinh-tu-dien/2357248.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Đọc bản vẽ điện & cơ khí",
+        "jd_quote": "Thành thạo AutoCAD, đọc hiểu bản vẽ điện.",
+        "feature_key": "",
+        "canonical_code": null,
+        "target_role": "SPEC_NON_IT_OTHER",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "rationale": "Yêu cầu nghiệp vụ ngoài kho học liệu IT từ tin thật TopCV; kỳ vọng trả rỗng []."
+    },
+    {
+      "id": "dev-069",
+      "category": "negative_out_of_domain",
+      "difficulty": "easy",
+      "source": {
+        "job_id": "504a7b3c-c170-5602-9a18-0086d8c7edf1",
+        "platform": "TopCV",
+        "job_title": "Nhân Viên Tư Vấn Công Nghệ Thông Tin Fresher Thu Nhập 15-20Tr (Được Đào Tạo )",
+        "job_url": "https://www.topcv.vn/viec-lam/nhan-vien-tu-van-cong-nghe-thong-tin-fresher-thu-nhap-15-20tr-duoc-dao-tao/2352008.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Kỹ năng bán hàng & phát triển thị trường",
+        "jd_quote": "Có kinh nghiệm bán hàng, sales, CSKH... là ưu thế",
+        "feature_key": "",
+        "canonical_code": null,
+        "target_role": "SPEC_NON_IT_OTHER",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "rationale": "Yêu cầu nghiệp vụ ngoài kho học liệu IT từ tin thật TopCV; kỳ vọng trả rỗng []."
+    },
+    {
+      "id": "dev-070",
+      "category": "negative_out_of_domain",
+      "difficulty": "easy",
+      "source": {
+        "job_id": "3ef0f276-a5cc-4716-8200-f500478d2ef3",
+        "platform": "TopCV",
+        "job_title": "PRODUCT MANAGER ERP | Logistics & WMS",
+        "job_url": "https://www.topcv.vn/viec-lam/product-manager-erp-logistics-wms/2368512.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Nghiệp vụ kế toán & thuế",
+        "jd_quote": "Có kiến thức nền tảng vững vàng về luồng nghiệp vụ POS và các nguyên lý Kế toán cơ bản.",
+        "feature_key": "",
+        "canonical_code": null,
+        "target_role": "SPEC_NON_IT_OTHER",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "rationale": "Yêu cầu nghiệp vụ ngoài kho học liệu IT từ tin thật TopCV; kỳ vọng trả rỗng []."
+    },
+    {
+      "id": "dev-071",
+      "category": "negative_out_of_domain",
+      "difficulty": "easy",
+      "source": {
+        "job_id": "3a566065-c205-59fb-8d6b-2ee95e34f2f2",
+        "platform": "TopCV",
+        "job_title": "Kỹ Sư Thiết Kế Điện - Lập Trình Máy",
+        "job_url": "https://www.topcv.vn/viec-lam/ky-su-thiet-ke-dien-lap-trinh-may/2245042.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Thiết kế & thi công cơ điện M&E",
+        "jd_quote": "Có kiến thức về thiết kế điện công nghiệp, PLC(Siemens, Keyence..), HMI, Robot(ABB,Yaskawa.",
+        "feature_key": "",
+        "canonical_code": null,
+        "target_role": "SPEC_NON_IT_OTHER",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "rationale": "Yêu cầu nghiệp vụ ngoài kho học liệu IT từ tin thật TopCV; kỳ vọng trả rỗng []."
+    },
+    {
+      "id": "dev-072",
+      "category": "negative_out_of_domain",
+      "difficulty": "easy",
+      "source": {
+        "job_id": "b1f12b2e-26b7-580d-a184-d6473bdfa6ba",
+        "platform": "TopCV",
+        "job_title": "Nhân Viên Vận Hành Máy CNC",
+        "job_url": "https://www.topcv.vn/viec-lam/nhan-vien-van-hanh-may-cnc/2359624.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Kỹ thuật cơ khí, khí nén & thủy lực",
+        "jd_quote": "Đọc hiểu bản vẽ, nguyên lý gia công CNC, dao cắt, vật liệu và chế độ cắt, dụng cụ đo cơ khí.",
+        "feature_key": "",
+        "canonical_code": null,
+        "target_role": "SPEC_NON_IT_OTHER",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "rationale": "Yêu cầu nghiệp vụ ngoài kho học liệu IT từ tin thật TopCV; kỳ vọng trả rỗng []."
+    },
+    {
+      "id": "dev-073",
+      "category": "negative_in_domain_absent",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "896e650e-58af-4b68-8ba0-4f234e4f9bea",
+        "platform": "ITviec",
+        "job_title": "[Remote] OutSystems Technical Lead",
+        "job_url": "https://itviec.com/it-jobs/remote-outsystems-technical-lead-svtek-technology-corporation-0155",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "OutSystems Low-Code",
+        "jd_quote": "years of experience with the OutSystems platform",
+        "feature_key": "skills.frameworks",
+        "canonical_code": null,
+        "target_role": "SPEC_SOFTWARE_ENG",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "absent_terms": [
+        "outsystems"
+      ],
+      "rationale": "Tin thật ITviec yêu cầu OutSystems Low-Code (0-hit trên kho 599); dùng đo độ lỏng score_threshold."
+    },
+    {
+      "id": "dev-074",
+      "category": "negative_in_domain_absent",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "b0965c74-4ee2-4ee3-bb60-b80d457442a3",
+        "platform": "ITviec",
+        "job_title": "ServiceNow IT Support Specialist",
+        "job_url": "https://itviec.com/it-jobs/servicenow-it-support-specialist-murex-1937",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "ServiceNow ITSM",
+        "jd_quote": "Experience in the usage of ServiceNow to handle incidents and requests.",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_IT_SUPPORT",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "absent_terms": [
+        "servicenow"
+      ],
+      "rationale": "Tin thật ITviec yêu cầu ServiceNow ITSM (0-hit trên kho 599); dùng đo độ lỏng score_threshold."
+    },
+    {
+      "id": "dev-075",
+      "category": "negative_in_domain_absent",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "554bf677-48f8-5370-b4cb-82a0e9b641ef",
+        "platform": "TopCV",
+        "job_title": "Thiết Kế 2D ( 2D Designer )",
+        "job_url": "https://www.topcv.vn/viec-lam/thiet-ke-2d-2d-designer/2013745.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "SketchUp 3D",
+        "jd_quote": "Biết SketchUp cơ bản, AI hỗ trợ thiết kế hoặc After Effects (motion/visual pitching) là lợi thế.",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_SOFTWARE_ENG",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "absent_terms": [
+        "sketchup"
+      ],
+      "rationale": "Tin thật TopCV yêu cầu SketchUp 3D (0-hit trên kho 599); dùng đo độ lỏng score_threshold."
+    },
+    {
+      "id": "dev-076",
+      "category": "negative_in_domain_absent",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "1eb43b9f-47a3-4637-8954-4cfb31f0e610",
+        "platform": "TopCV",
+        "job_title": "System Engineer",
+        "job_url": "https://www.topcv.vn/viec-lam/system-engineer/2370222.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "SolidWorks 3D CAD",
+        "jd_quote": "Sử dụng tốt Revit và SolidWorks; đọc hiểu bản vẽ kỹ thuật.",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_SOFTWARE_ENG",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "absent_terms": [
+        "solidworks"
+      ],
+      "rationale": "Tin thật TopCV yêu cầu SolidWorks 3D CAD (0-hit trên kho 599); dùng đo độ lỏng score_threshold."
+    },
+    {
+      "id": "dev-077",
+      "category": "negative_in_domain_absent",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "296e0ec6-1554-4c01-acf9-354be717caf2",
+        "platform": "ITviec",
+        "job_title": "Senior Cloud DevOps Engineer",
+        "job_url": "https://itviec.com/it-jobs/senior-cloud-devops-engineer-soxes-ag-5047",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "pfSense Firewall",
+        "jd_quote": "Virtualization and platform work: VMware vSphere, KVM/libvirt, pfSense or another firewall platform, VPN and IPsec.",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_DEVOPS_CLOUD",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "absent_terms": [
+        "pfsense"
+      ],
+      "rationale": "Tin thật ITviec yêu cầu pfSense Firewall (0-hit trên kho 599); dùng đo độ lỏng score_threshold."
+    },
+    {
+      "id": "dev-078",
+      "category": "negative_in_domain_absent",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "d090b41a-cfba-4823-ba63-b18c81cdcbb0",
+        "platform": "ITviec",
+        "job_title": "New Product Development Engineer(Fullstack & English)",
+        "job_url": "https://itviec.com/it-jobs/new-product-development-engineer-fullstack-english-porters-asia-vietnam-co-ltd-5903",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "SEO Optimization",
+        "jd_quote": "Technical SEO: structured data (Schema.org JobPosting), Core Web Vitals optimization, sitemap/robots.txt, crawl management.",
+        "feature_key": "skills.domain_knowledge",
+        "canonical_code": null,
+        "target_role": "SPEC_FULLSTACK",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "absent_terms": [
+        "seo"
+      ],
+      "rationale": "Tin thật ITviec yêu cầu SEO Optimization (0-hit trên kho 599); dùng đo độ lỏng score_threshold."
+    },
+    {
+      "id": "dev-079",
+      "category": "negative_in_domain_absent",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "6efac0ab-d232-425c-8ed4-6619b4d6787f",
+        "platform": "ITviec",
+        "job_title": "Senior PHP/Drupal Developer",
+        "job_url": "https://itviec.com/it-jobs/senior-php-drupal-developer-soxes-ag-5908",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "Drupal CMS",
+        "jd_quote": "Plan and run major upgrades, starting with Drupal 9 to 11. This includes Drush, moving from CKEditor 4 to 5, and patch management with Composer.",
+        "feature_key": "skills.frameworks",
+        "canonical_code": null,
+        "target_role": "SPEC_BACKEND",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "absent_terms": [
+        "drupal"
+      ],
+      "rationale": "Tin thật ITviec yêu cầu Drupal CMS (0-hit trên kho 599); dùng đo độ lỏng score_threshold."
+    },
+    {
+      "id": "dev-080",
+      "category": "negative_in_domain_absent",
+      "difficulty": "hard",
+      "source": {
+        "job_id": "1d82b33d-912a-529b-bb1a-7bd8575506c4",
+        "platform": "TopCV",
+        "job_title": "Kỹ Sư CAD/CAM",
+        "job_url": "https://www.topcv.vn/viec-lam/ky-su-cad-cam/2309080.html",
+        "field": "requirements"
+      },
+      "request": {
+        "label": "CATIA CAD/CAM",
+        "jd_quote": "Có khả năng làm chủ được ít nhất một phần mềm CAD/CAM như CATIA, MASTERCAM, SOLIDWORKS…và có thể đọc hiểu để sử dụng được các phần mềm CAD/CAM từ các tài liệu đào tạo của hãng.",
+        "feature_key": "skills.tools",
+        "canonical_code": null,
+        "target_role": "SPEC_SOFTWARE_ENG",
+        "limit": 3
+      },
+      "is_negative": true,
+      "relevance": {},
+      "absent_terms": [
+        "catia"
+      ],
+      "rationale": "Tin thật TopCV yêu cầu CATIA CAD/CAM (0-hit trên kho 599); dùng đo độ lỏng score_threshold."
+    }
+  ]
+}
