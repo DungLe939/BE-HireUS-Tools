@@ -55,6 +55,8 @@ from app.schemas import (
     # Khuôn JSON đầu ra chứa `items` cho `POST /resources/search`.
     ResourceSearchResponse,
 )
+# Bộ mã hóa BM25 và giao diện dùng chung cho bộ mã hóa thật và giả lập.
+from app.sparse import BM25SparseEncoder, SparseEncoderProtocol
 # Kho vector Qdrant hỗ trợ 3 chế độ (memory/local/cloud).
 from app.vector_store import QdrantResourceStore
 
@@ -69,6 +71,8 @@ def ingest_default_resources(
     embedder: SentenceTransformerEmbedder,
     # Kho vector Qdrant đích nhận dữ liệu.
     store: QdrantResourceStore,
+    # Bộ sinh vector thưa BM25 (`None` khi tắt Hybrid Search).
+    sparse_encoder: SparseEncoderProtocol | None = None,
 ) -> int:
     """Đọc dữ liệu hạt giống, sinh vector hàng loạt và nạp vào Qdrant.
 
@@ -82,7 +86,20 @@ def ingest_default_resources(
     # Ghép tiêu đề, mã chuẩn, feature keys và từ khóa Việt-Anh trước khi nhúng.
     texts = [build_resource_embedding_text(record) for record in records]
     vectors = embedder.embed_passages(texts)
-    return store.upsert_resources(records, vectors)
+    # Chỉ mã hóa từ khóa khi bật Hybrid và có bộ mã hóa BM25.
+    sparse_vectors = (
+        sparse_encoder.encode_passages(records)
+        if settings.hybrid_enabled and sparse_encoder is not None
+        else None
+    )
+
+    # `records` chứa dữ liệu gốc. `vectors` và `sparse_vectors` chứa vector
+    # ngữ nghĩa và từ khóa theo cùng thứ tự bản ghi.
+    return store.upsert_resources(
+        records=records,
+        vectors=vectors,
+        sparse_vectors=sparse_vectors,
+    )
 
 
 def verify_api_key(
@@ -132,7 +149,12 @@ async def lifespan(app: FastAPI):
         device=settings.embedding_device,
     )
 
-    # Bước 3: Khởi tạo kho lưu trữ vector Qdrant cho tài liệu học tập.
+    # Bước 3: Tạo bộ mã hóa BM25 nếu bật tìm theo từ khóa.
+    sparse_encoder: SparseEncoderProtocol | None = (
+        BM25SparseEncoder() if settings.hybrid_enabled else None
+    )
+
+    # Bước 4: Khởi tạo kho lưu trữ vector Qdrant cho tài liệu học tập.
     store = QdrantResourceStore(
         # Tên collection chứa vector tài liệu.
         collection_name=settings.qdrant_collection,
@@ -144,9 +166,11 @@ async def lifespan(app: FastAPI):
         url=settings.qdrant_url,
         # Khóa bí mật của cụm Qdrant Cloud (nếu có).
         api_key=settings.qdrant_api_key,
+        # Khi bật Hybrid, Qdrant lưu riêng kênh `dense` và `sparse`.
+        hybrid_enabled=settings.hybrid_enabled,
     )
 
-    # Bước 4: Ghép `embedder` và `store` thành bộ truy xuất 3 tầng.
+    # Bước 5: Tạo bộ truy xuất dùng chung hai bộ mã hóa và kho Qdrant.
     retriever = SkillGapRetriever(
         # Bộ đổi chữ thành vector số để đo độ giống nhau.
         embedder=embedder,
@@ -156,6 +180,10 @@ async def lifespan(app: FastAPI):
         score_threshold=settings.score_threshold,
         # Khi True, có kết quả khớp canonicalCode ở Tầng 1 sẽ dừng luôn.
         strict_canonical_match=settings.strict_canonical_match,
+        # `None` để bộ truy xuất chỉ tìm theo ngữ nghĩa.
+        sparse_encoder=sparse_encoder,
+        # Ngưỡng lọc điểm từ khóa ở tầng 2 và 3.
+        sparse_score_threshold=settings.sparse_score_threshold,
     )
 
     # Lưu vào `app.state` để mọi endpoint dùng chung, không khởi tạo lại.
@@ -163,6 +191,8 @@ async def lifespan(app: FastAPI):
     app.state.settings = settings
     # Cho `/health` báo model/thiết bị và `/resources/ingest` mã hóa lại.
     app.state.embedder = embedder
+    # Cho `/resources/ingest` sinh lại vector thưa BM25 khi nạp dữ liệu.
+    app.state.sparse_encoder = sparse_encoder
     # Cho `/health` đếm số point và `/resources/ingest` cập nhật Qdrant.
     app.state.store = store
     # Cho `POST /resources/search` thực hiện truy xuất RAG 3 tầng.
@@ -171,7 +201,14 @@ async def lifespan(app: FastAPI):
     # Tự nạp dữ liệu hạt giống khi collection rỗng (hữu ích với RAM Colab).
     if settings.auto_ingest_on_startup and store.count_points() == 0:
         logger.info("Collection Qdrant rỗng tự động nạp dữ liệu hạt giống...")
-        count = ingest_default_resources(settings, embedder, store)
+        # Dùng đường dẫn JSON từ cấu hình, mã hóa dense và sparse rồi ghi
+        # vào kho Qdrant đã mở cho phiên chạy này.
+        count = ingest_default_resources(
+            settings=settings,
+            embedder=embedder,
+            store=store,
+            sparse_encoder=sparse_encoder,
+        )
         logger.info(
             "Đã nạp %d tài liệu vào Qdrant (%s).",
             count,
@@ -293,7 +330,21 @@ def trigger_ingest(request: Request) -> IngestResponse:
     settings: RagSettings = request.app.state.settings
     embedder: SentenceTransformerEmbedder = request.app.state.embedder
     store: QdrantResourceStore = request.app.state.store
-    ingested_count = ingest_default_resources(settings, embedder, store)
+    # Một số bài test tạo state thủ công, nên mặc định thiếu BM25 là `None`.
+    sparse_encoder: SparseEncoderProtocol | None = getattr(
+        request.app.state,
+        "sparse_encoder",
+        None,
+    )
+
+    # Cấu hình chỉ tệp nguồn. Hai bộ mã hóa và kho đích được lấy từ state
+    # để luồng nạp thủ công dùng cùng định dạng vector như lúc khởi động.
+    ingested_count = ingest_default_resources(
+        settings=settings,
+        embedder=embedder,
+        store=store,
+        sparse_encoder=sparse_encoder,
+    )
     return IngestResponse(
         # Báo nạp dữ liệu hoàn tất.
         status="ok",

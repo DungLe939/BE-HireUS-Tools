@@ -2,17 +2,21 @@
 
 from __future__ import annotations
 
-# Các thư viện chuẩn kiểm tra cú pháp AST notebook, JSON, regex và chạy unittest.
+# Thư viện chuẩn để kiểm tra notebook, dữ liệu và giả lập môi trường test.
 import ast
 from dataclasses import dataclass
 import json
+import os
+from pathlib import Path
 import re
 import unittest
+from unittest.mock import patch
 
 # Nạp `SERVICE_ROOT` dùng chung từ `_bootstrap` (tự thêm vào `sys.path`).
 from _bootstrap import SERVICE_ROOT
 
-# Các thành phần thuần Python của `app.retriever` (không cần fastapi/qdrant).
+# Cấu hình, bộ truy xuất và công cụ nạp tài liệu cần kiểm thử.
+from app.config import RagSettings, load_settings  # noqa: E402
 from app.retriever import (  # noqa: E402
     # Bộ điều phối truy xuất 3 tầng cần kiểm thử hành vi.
     SkillGapRetriever,
@@ -25,6 +29,8 @@ from app.retriever import (  # noqa: E402
     # Hàm chuẩn hóa độ dài và lọc URL nguy hiểm.
     sanitize_resource_item,
 )
+from app.sparse import SparseVectorData  # noqa: E402
+from scripts import ingest as ingest_script  # noqa: E402
 
 
 @dataclass
@@ -109,6 +115,55 @@ class _FakeVectorStore:
             )
             if len(matched) >= limit:
                 break
+        return matched
+
+
+class _FakeSparseEncoder:
+    """Ghi lại truy vấn BM25 và trả cùng một vector thưa mẫu."""
+
+    def __init__(self) -> None:
+        # Lưu đầu vào để kiểm tra nội dung và số lần mã hóa truy vấn.
+        self.queries: list[str] = []
+        # Dùng cùng vector ở mọi tầng để dễ đối chiếu tham số gửi xuống kho.
+        self.sample_vector = SparseVectorData(indices=[42], values=[1.5])
+
+    def encode_passages(self, records):
+        """Sinh danh sách vector thưa giả lập khớp số lượng bản ghi."""
+        return [self.sample_vector for _ in records]
+
+    def encode_query(self, text: str) -> SparseVectorData:
+        """Ghi nhận truy vấn sạch và trả vector thưa mẫu."""
+        self.queries.append(text)
+        return self.sample_vector
+
+
+class _FakeHybridVectorStore(_FakeVectorStore):
+    """Ghi lại hai tham số sparse bên cạnh tham số dense của kho giả lập."""
+
+    def search(
+        self,
+        query_vector,
+        limit: int,
+        canonical_code: str | None = None,
+        feature_keys=None,
+        score_threshold: float | None = None,
+        query_sparse=None,
+        sparse_score_threshold: float | None = None,
+    ):
+        """Tái dùng kết quả lọc dense và bổ sung dữ liệu để kiểm tra sparse."""
+        # Kho gốc xử lý số kết quả, bộ lọc mã/nhóm và ngưỡng dense.
+        matched = super().search(
+            query_vector=query_vector,
+            limit=limit,
+            canonical_code=canonical_code,
+            feature_keys=feature_keys,
+            score_threshold=score_threshold,
+        )
+
+        # Gắn vector và ngưỡng sparse vào bản ghi của đúng lần tìm vừa xử lý.
+        self.calls[-1]["query_sparse"] = query_sparse
+        self.calls[-1]["sparse_score_threshold"] = sparse_score_threshold
+
         return matched
 
 
@@ -291,7 +346,7 @@ class SkillGapRetrieverTests(unittest.TestCase):
             store=_FakeVectorStore(records),
             strict_canonical_match=True,
         )
-        # Truyền target_role='SPEC_AI_ML' để d2l.ai vượt lên trước tài liệu chung.
+        # Truyền target_role='SPEC_AI_ML' để d2l.ai vượt lên trước bài chung.
         items = retriever.search(
             label="Machine Learning",
             feature_key="skills.foundations",
@@ -372,6 +427,303 @@ class SkillGapRetrieverTests(unittest.TestCase):
                 "Python",
             )
         )
+
+    def test_hybrid_encodes_sparse_once_and_applies_tier_sparse_thresholds(
+        self,
+    ) -> None:
+        """Cả ba tầng dùng cùng vector sparse và áp ngưỡng theo từng tầng."""
+        # Ba bài lần lượt khớp mã NestJS, nhóm framework và toàn kho.
+        records = [
+            {
+                "title": "NestJS Official Docs",
+                "provider_name": "NestJS",
+                "url": "https://docs.nestjs.com/",
+                "relevance_note": "Tài liệu NestJS chính thức.",
+                "canonical_codes": ["FW_NESTJS"],
+                "feature_keys": ["skills.frameworks"],
+            },
+            {
+                "title": "MDN Web Frameworks",
+                "provider_name": "MDN",
+                "url": "https://developer.mozilla.org/docs/frameworks",
+                "relevance_note": "Tài liệu cùng nhóm framework.",
+                "canonical_codes": [],
+                "feature_keys": ["skills.frameworks"],
+            },
+            {
+                "title": "System Design Primer",
+                "provider_name": "roadmap.sh",
+                "url": "https://roadmap.sh/system-design",
+                "relevance_note": "Kiến thức kiến trúc hệ thống.",
+                "canonical_codes": [],
+                "feature_keys": ["skills.foundations"],
+            },
+        ]
+        # Mở đủ ba tầng bằng kho giả lập có ghi lại vector và ngưỡng sparse.
+        embedder = _FakeEmbedder()
+        sparse_encoder = _FakeSparseEncoder()
+        store = _FakeHybridVectorStore(records)
+        retriever = SkillGapRetriever(
+            embedder=embedder,
+            store=store,
+            score_threshold=0.55,
+            strict_canonical_match=False,
+            sparse_encoder=sparse_encoder,
+            sparse_score_threshold=0.35,
+        )
+
+        items = retriever.search(
+            label="NestJS Guards",
+            feature_key="skills.frameworks",
+            canonical_code="fw_nestjs",
+            limit=3,
+            jd_quote="Implement JWT authentication with Guards",
+            target_role="SPEC_BACKEND",
+        )
+
+        self.assertEqual(len(items), 3)
+        # Mã hóa một lần truy vấn BM25 gồm tên kỹ năng và đoạn JD.
+        self.assertEqual(len(sparse_encoder.queries), 1)
+        self.assertEqual(
+            sparse_encoder.queries[0],
+            "NestJS Guards Implement JWT authentication with Guards",
+        )
+        self.assertNotIn("FW_NESTJS", sparse_encoder.queries[0])
+        self.assertNotIn("SPEC_BACKEND", sparse_encoder.queries[0])
+        self.assertNotIn("skills.frameworks", sparse_encoder.queries[0])
+
+        # So vector kho nhận ở từng tầng với vector mẫu bộ mã hóa trả về.
+        self.assertEqual(len(store.calls), 3)
+        for call in store.calls:
+            self.assertEqual(
+                call["query_sparse"],
+                sparse_encoder.sample_vector,
+            )
+
+        # Tầng 1 bỏ lọc theo điểm. Tầng 2 và 3 dùng hai ngưỡng đã cấu hình.
+        self.assertIsNone(store.calls[0]["score_threshold"])
+        self.assertIsNone(store.calls[0]["sparse_score_threshold"])
+        self.assertEqual(store.calls[1]["score_threshold"], 0.55)
+        self.assertEqual(store.calls[1]["sparse_score_threshold"], 0.35)
+        self.assertEqual(store.calls[2]["score_threshold"], 0.55)
+        self.assertEqual(store.calls[2]["sparse_score_threshold"], 0.35)
+
+    def test_hybrid_disabled_skips_sparse_kwargs_for_legacy_store(
+        self,
+    ) -> None:
+        """Kho dense cũ vẫn chạy đủ ba tầng khi bỏ bộ mã hóa BM25."""
+        # Ba tài liệu giúp chạy lần lượt tầng mã chuẩn, nhóm và toàn kho.
+        records = [
+            {
+                "title": "NestJS Docs",
+                "provider_name": "NestJS",
+                "url": "https://docs.nestjs.com/",
+                "relevance_note": "Tài liệu chính thức.",
+                "canonical_codes": ["FW_NESTJS"],
+                "feature_keys": ["skills.frameworks"],
+            },
+            {
+                "title": "Express Docs",
+                "provider_name": "Express",
+                "url": "https://expressjs.com/",
+                "relevance_note": "Framework cùng nhóm.",
+                "canonical_codes": [],
+                "feature_keys": ["skills.frameworks"],
+            },
+            {
+                "title": "System Design",
+                "provider_name": "roadmap.sh",
+                "url": "https://roadmap.sh/system-design",
+                "relevance_note": "Kiến thức nền tảng.",
+                "canonical_codes": [],
+                "feature_keys": ["skills.foundations"],
+            },
+        ]
+        # Kho cũ chỉ nhận vector dense. Ngưỡng sparse đặt sẵn phải bị bỏ qua.
+        legacy_store = _FakeVectorStore(records)
+        retriever = SkillGapRetriever(
+            embedder=_FakeEmbedder(),
+            store=legacy_store,
+            score_threshold=0.5,
+            strict_canonical_match=False,
+            sparse_encoder=None,
+            sparse_score_threshold=0.4,
+        )
+
+        # Chạy đủ 3 tầng mà không phát sinh `TypeError`.
+        items = retriever.search(
+            label="NestJS",
+            feature_key="skills.frameworks",
+            canonical_code="FW_NESTJS",
+            limit=3,
+        )
+        self.assertEqual(len(items), 3)
+        self.assertEqual(len(legacy_store.calls), 3)
+
+
+class RagConfigTests(unittest.TestCase):
+    """Kiểm thử cờ Hybrid và ngưỡng Sparse tùy chọn trong `app.config`."""
+
+    def test_hybrid_defaults_and_sparse_threshold_parsing(self) -> None:
+        """Kiểm tra mặc định Hybrid và cách đọc ngưỡng sparse từ `.env`."""
+        # Dùng đường dẫn không có tệp để chỉ đọc biến môi trường giả lập.
+        missing_env = Path("/tmp/hireus_nonexistent_rag_test.env")
+
+        with patch.dict(os.environ, {}, clear=True):
+            defaults = load_settings(env_file=missing_env)
+        self.assertTrue(defaults.hybrid_enabled)
+        self.assertIsNone(defaults.sparse_score_threshold)
+
+        with patch.dict(
+            os.environ,
+            {"RAG_HYBRID_ENABLED": "false"},
+            clear=True,
+        ):
+            disabled = load_settings(env_file=missing_env)
+        self.assertFalse(disabled.hybrid_enabled)
+
+        # Thử giá trị rỗng, chuỗi lỗi và số vô hạn. Kết quả đều là `None`.
+        for raw in ("", "   ", "abc", "nan", "inf", "-inf"):
+            with patch.dict(
+                os.environ,
+                {"RAG_SPARSE_SCORE_THRESHOLD": raw},
+                clear=True,
+            ):
+                parsed = load_settings(env_file=missing_env)
+            self.assertIsNone(parsed.sparse_score_threshold)
+
+        # `2.5` là ngưỡng BM25 hợp lệ vì điểm có thể vượt 1.0.
+        with patch.dict(
+            os.environ,
+            {"RAG_SPARSE_SCORE_THRESHOLD": "2.5"},
+            clear=True,
+        ):
+            high_thr = load_settings(env_file=missing_env)
+        self.assertEqual(high_thr.sparse_score_threshold, 2.5)
+
+        # Ngưỡng âm như `-0.5` được đưa về 0.0.
+        with patch.dict(
+            os.environ,
+            {"RAG_SPARSE_SCORE_THRESHOLD": "-0.5"},
+            clear=True,
+        ):
+            neg_thr = load_settings(env_file=missing_env)
+        self.assertEqual(neg_thr.sparse_score_threshold, 0.0)
+
+
+class IngestScriptWiringTests(unittest.TestCase):
+    """Kiểm tra script nạp tài liệu gửi đúng vector vào kho Qdrant."""
+
+    def _run_ingest_with_hybrid(self, hybrid_enabled: bool) -> tuple:
+        """Chạy script với cờ Hybrid và trả lại dữ liệu kho giả đã nhận."""
+        # Dùng RAM và mô hình giả để phép thử chạy độc lập với cấu hình máy.
+        settings = RagSettings(
+            qdrant_mode="memory",
+            qdrant_path="./qdrant_storage",
+            qdrant_url="",
+            qdrant_api_key="",
+            qdrant_collection="test_col",
+            embedding_model="fake-model",
+            embedding_device="cpu",
+            rag_api_key="",
+            score_threshold=0.55,
+            strict_canonical_match=True,
+            auto_ingest_on_startup=True,
+            resources_data_path=SERVICE_ROOT / "data" / "verified.json",
+            host="0.0.0.0",
+            port=8000,
+            hybrid_enabled=hybrid_enabled,
+            sparse_score_threshold=None,
+        )
+        records = [
+            {
+                "id": "doc-1",
+                "title": "gRPC Docs",
+                "provider_name": "gRPC",
+                "url": "https://grpc.io/docs/",
+            },
+            {
+                "id": "doc-2",
+                "title": "NestJS Docs",
+                "provider_name": "NestJS",
+                "url": "https://docs.nestjs.com/",
+            },
+        ]
+        # Lưu cấu hình, dữ liệu và trạng thái đóng kho để đối chiếu sau.
+        captured: dict = {}
+
+        class _StubStore:
+            """Ghi tham số nạp thay cho việc kết nối Qdrant thật."""
+
+            def __init__(self, **kwargs) -> None:
+                captured["store_kwargs"] = kwargs
+                self.closed = False
+
+            def upsert_resources(
+                self,
+                records,
+                vectors,
+                sparse_vectors=None,
+            ) -> int:
+                """Lưu dữ liệu được gửi vào và báo số bản ghi đã nhận."""
+                captured["records"] = records
+                captured["vectors"] = vectors
+                captured["sparse_vectors"] = sparse_vectors
+                return len(records)
+
+            def count_points(self) -> int:
+                """Giả lập kho chứa đúng số tài liệu mẫu đã nạp."""
+                return len(records)
+
+            def close(self) -> None:
+                """Ghi nhận kho đã được đóng sau khi nạp."""
+                self.closed = True
+                captured["closed"] = True
+
+        # Thay cấu hình, tệp JSON, bộ mã hóa dense và kho bằng dữ liệu mẫu.
+        # Bộ mã hóa BM25 vẫn chạy thật để kiểm tra số vector thưa sinh ra.
+        with (
+            patch.object(
+                ingest_script,
+                "load_settings",
+                return_value=settings,
+            ),
+            patch.object(
+                ingest_script,
+                "load_resource_records",
+                return_value=records,
+            ),
+            patch.object(
+                ingest_script,
+                "SentenceTransformerEmbedder",
+                return_value=_FakeEmbedder(),
+            ),
+            patch.object(
+                ingest_script,
+                "QdrantResourceStore",
+                side_effect=_StubStore,
+            ),
+        ):
+            code = ingest_script.main()
+
+        return code, records, captured
+
+    def test_ingest_generates_sparse_vectors_when_hybrid_enabled(self) -> None:
+        """Bật Hybrid thì nạp thêm một vector thưa cho mỗi tài liệu."""
+        code, records, captured = self._run_ingest_with_hybrid(True)
+        self.assertEqual(code, 0)
+        self.assertTrue(captured["store_kwargs"]["hybrid_enabled"])
+        self.assertIsNotNone(captured["sparse_vectors"])
+        self.assertEqual(len(captured["sparse_vectors"]), len(records))
+        self.assertTrue(captured["closed"])
+
+    def test_ingest_skips_sparse_vectors_when_hybrid_disabled(self) -> None:
+        """Tắt Hybrid thì kho nhận `None` ở tham số vector thưa."""
+        code, _records, captured = self._run_ingest_with_hybrid(False)
+        self.assertEqual(code, 0)
+        self.assertFalse(captured["store_kwargs"]["hybrid_enabled"])
+        self.assertIsNone(captured["sparse_vectors"])
+        self.assertTrue(captured["closed"])
 
 
 class SeedDataAndNotebookTests(unittest.TestCase):
@@ -583,7 +935,9 @@ class SeedDataAndNotebookTests(unittest.TestCase):
             try:
                 ast.parse(cleaned)
             except SyntaxError as exc:
-                self.fail(f"Lỗi cú pháp Python tại code cell #{idx + 1}: {exc}")
+                self.fail(
+                    f"Lỗi cú pháp Python tại code cell #{idx + 1}: {exc}"
+                )
 
 
 if __name__ == "__main__":

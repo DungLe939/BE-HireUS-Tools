@@ -2,65 +2,83 @@
 
 from __future__ import annotations
 
-# Các thư viện chuẩn phục vụ xử lý đường dẫn và bổ sung sys.path khi chạy độc lập
+# Thư viện chuẩn để tìm thư mục dịch vụ và thêm vào đường dẫn import.
 from pathlib import Path
 import sys
 
-# Neo thư mục gốc `skill-gap-rag` vào `sys.path` trước khi import các module `app.*`.
-# Lý do: người dùng/Colab có thể gọi `python backend/tools/skill-gap-rag/scripts/ingest.py` từ
-# thư mục khác (root hoặc `backend/`) chứ không nhất thiết phải `cd` vào `skill-gap-rag`.
+# Tìm gốc dịch vụ từ vị trí script để import `app.*` khi chạy từ `backend/`,
+# workspace hoặc Colab.
 SERVICE_ROOT = Path(__file__).resolve().parent.parent
 if str(SERVICE_ROOT) not in sys.path:
     sys.path.insert(0, str(SERVICE_ROOT))
 
-# Các module nội bộ của dịch vụ RAG (đặt sau bước chỉnh sys.path nên dùng # noqa: E402)
-from app.config import load_settings  # noqa: E402 — Nạp cấu hình .env và đường dẫn tệp dữ liệu
-from app.embeddings import (  # noqa: E402 — Sinh embedding song ngữ Việt-Anh và ghép văn bản chỉ mục
+# Cấu hình, bộ mã hóa và kho Qdrant. Import sau khi đã thêm `SERVICE_ROOT`.
+from app.config import load_settings  # noqa: E402
+from app.embeddings import (  # noqa: E402
     SentenceTransformerEmbedder,
     build_resource_embedding_text,
 )
-from app.retriever import load_resource_records  # noqa: E402 — Đọc và kiểm tra cấu trúc mảng JSON hạt giống
-from app.vector_store import QdrantResourceStore  # noqa: E402 — Kết nối và upsert idempotent vào Qdrant
+from app.retriever import load_resource_records  # noqa: E402
+from app.sparse import BM25SparseEncoder  # noqa: E402
+from app.vector_store import QdrantResourceStore  # noqa: E402
 
 
 def main() -> int:
-    """Đọc dữ liệu hạt giống, tạo vector embedding và upsert vào collection Qdrant.
+    """Mã hóa tài liệu học tập trong JSON rồi nạp vào Qdrant.
 
-    Phù hợp khi dùng `QDRANT_MODE=local` hoặc `QDRANT_MODE=cloud` để nạp trước hoặc cập nhật
-    kho tài liệu mà không cần khởi động toàn bộ máy chủ FastAPI. Trả về mã thoát tiến trình (0).
+    Dùng để nạp trước kho `local` hoặc `cloud` khi FastAPI chưa chạy.
+    Trả mã thoát `0` khi nạp xong hoặc tệp JSON rỗng.
     """
-    # Nạp cấu hình môi trường hiện hành (bao gồm `QDRANT_MODE`, `EMBEDDING_MODEL`, `RESOURCES_DATA_PATH`).
+    # Đọc cấu hình để tìm tệp JSON, mô hình và collection đích.
     settings = load_settings()
     records = load_resource_records(settings.resources_data_path)
-    # Nếu tệp JSON rỗng thì dừng sớm với mã 0 để tránh khởi tạo model embedding tốn thời gian.
+    # Tệp rỗng thì dừng trước khi tải mô hình embedding.
     if not records:
         print("Không có bản ghi nào trong tệp dữ liệu tài liệu học tập.")
         return 0
 
+    # Chỉ tạo bộ mã hóa từ khóa khi bật Hybrid.
+    sparse_encoder = BM25SparseEncoder() if settings.hybrid_enabled else None
+
     embedder = SentenceTransformerEmbedder(
-        model_name=settings.embedding_model,
-        device=settings.embedding_device,
+        model_name=settings.embedding_model,  # Mô hình embedding cần nạp.
+        device=settings.embedding_device,  # `auto`, `cuda`, `mps` hoặc `cpu`.
     )
     store = QdrantResourceStore(
-        collection_name=settings.qdrant_collection,
-        mode=settings.qdrant_mode,
-        path=settings.qdrant_path,
-        url=settings.qdrant_url,
-        api_key=settings.qdrant_api_key,
+        collection_name=settings.qdrant_collection,  # Tên collection đích.
+        mode=settings.qdrant_mode,  # Chế độ: memory, local hoặc cloud.
+        path=settings.qdrant_path,  # Đường dẫn lưu khi dùng `local`.
+        url=settings.qdrant_url,  # URL cụm Qdrant Cloud (nếu có).
+        api_key=settings.qdrant_api_key,  # Khóa API Qdrant Cloud (nếu có).
+        hybrid_enabled=settings.hybrid_enabled,  # Chọn cách lưu hai kênh.
     )
 
     try:
-        # Ghép toàn bộ metadata mỗi tài liệu thành chuỗi văn bản rồi mã hóa hàng loạt một lần.
+        # Ghép metadata thành văn bản trước khi mã hóa dense hàng loạt.
         texts = [build_resource_embedding_text(record) for record in records]
         vectors = embedder.embed_passages(texts)
-        upserted = store.upsert_resources(records, vectors)
+
+        # Khi có bộ mã hóa BM25, sinh một vector thưa cho mỗi bản ghi.
+        sparse_vectors = (
+            sparse_encoder.encode_passages(records)
+            if sparse_encoder is not None
+            else None
+        )
+        # Nạp các danh sách theo cùng thứ tự để vector khớp với tài liệu.
+        upserted = store.upsert_resources(
+            records=records,
+            vectors=vectors,
+            sparse_vectors=sparse_vectors,
+        )
         total_points = store.count_points()
         print(
-            f"Đã nạp {upserted} tài liệu vào collection '{settings.qdrant_collection}' "
-            f"(mode={settings.qdrant_mode}, device={embedder.device}, tổng={total_points})."
+            f"Đã nạp {upserted} tài liệu vào collection "
+            f"'{settings.qdrant_collection}' "
+            f"(mode={settings.qdrant_mode}, device={embedder.device}, "
+            f"hybrid={settings.hybrid_enabled}, tổng={total_points})."
         )
     finally:
-        # Luôn đóng client Qdrant ngay cả khi lỗi xảy ra để nhả file lock SQLite ở `mode=local`.
+        # Nhả khóa tệp SQLite của Qdrant local, kể cả khi nạp lỗi.
         store.close()
 
     return 0

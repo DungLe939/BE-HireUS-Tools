@@ -10,12 +10,17 @@ from typing import Any, Mapping, Sequence
 # Sinh UUIDv5 cố định từ slug để tránh tạo bản sao khi nạp lại dữ liệu.
 import uuid
 
+# Tên hai kênh trong cùng một điểm Qdrant. Khi bật Hybrid, tên phải khớp
+# giữa cấu hình collection, vector lúc nạp và kênh lúc truy vấn.
+DENSE_VECTOR_NAME = "dense"
+SPARSE_VECTOR_NAME = "sparse"
+
 
 @dataclass(frozen=True)
 class StoredResourceHit:
     """Một kết quả tìm kiếm vector Qdrant (điểm tương đồng và payload)."""
 
-    # Điểm tương đồng COSINE (0.0 -> 1.0); càng cao càng sát ngữ nghĩa.
+    # Điểm COSINE khi chỉ dùng dense, điểm RRF khi gộp cả hai kênh.
     score: float
     # Siêu dữ liệu gốc của tài liệu (title, provider_name, url...).
     payload: dict[str, Any]
@@ -38,6 +43,39 @@ def deterministic_point_id(record_id: str) -> str:
     )
 
 
+def _to_qdrant_sparse(raw_sparse: Any, models: Any) -> Any:
+    """Đổi vector thưa đầu vào sang kiểu `SparseVector` của Qdrant.
+
+    Nhận `None`, dict hoặc đối tượng có `indices` và `values`.
+    Ví dụ: `{"indices": [3], "values": [2]}` thành vector có trọng số `2.0`
+    ở chỉ số `3`. Dùng cùng phép chuyển khi nạp tài liệu và khi truy vấn.
+    """
+    # Dùng vector rỗng nếu bên gọi chỉ truyền vector dense.
+    if raw_sparse is None:
+        return models.SparseVector(indices=[], values=[])
+
+    # Dict lưu theo khóa, còn `SparseVectorData` lưu theo thuộc tính.
+    if isinstance(raw_sparse, Mapping):
+        indices = raw_sparse.get("indices") or []
+        values = raw_sparse.get("values") or []
+    else:
+        indices = getattr(raw_sparse, "indices", None) or []
+        values = getattr(raw_sparse, "values", None) or []
+
+    # Chuẩn hóa số từ NumPy hoặc Python sang `int` và `float` thuần Python.
+    index_list = [int(i) for i in indices]
+    value_list = [float(v) for v in values]
+
+    # Mỗi chỉ số phải có đúng một trọng số. Báo lỗi trước khi gọi Qdrant.
+    if len(index_list) != len(value_list):
+        raise ValueError(
+            "Số lượng indices và values của sparse vector không khớp."
+        )
+
+    # Ghép danh sách chỉ số token với trọng số tại cùng vị trí.
+    return models.SparseVector(indices=index_list, values=value_list)
+
+
 class QdrantResourceStore:
     """Quản lý collection và truy vấn vector có lọc metadata trên Qdrant.
 
@@ -57,17 +95,20 @@ class QdrantResourceStore:
         url: str = "",
         # Khóa API truy cập Qdrant Cloud khi `mode='cloud'`.
         api_key: str = "",
+        # Chọn hai kênh có tên khi bật Hybrid, một kênh ẩn danh khi tắt.
+        hybrid_enabled: bool = True,
     ) -> None:
         self.collection_name = collection_name
         self.mode = mode
         self.path = path
         self.url = url
         self.api_key = api_key
-        # Thực thể `QdrantClient` dùng chung; giữ `None` trước lần dùng đầu.
+        # Dùng cùng chế độ khi tạo collection, nạp và tìm tài liệu.
+        self.hybrid_enabled = bool(hybrid_enabled)
         self._client: Any = None
 
     def _get_client(self) -> Any:
-        """Khởi tạo lazy QdrantClient theo chế độ (`cloud`/`local`/`memory`)."""
+        """Khởi tạo lazy QdrantClient (`cloud` / `local` / `memory`)."""
         if self._client is not None:
             return self._client
 
@@ -77,7 +118,7 @@ class QdrantResourceStore:
             # Chế độ cloud bắt buộc có URL cụm; thiếu sẽ báo lỗi sớm rõ ràng.
             if not self.url:
                 raise ValueError(
-                    "Chế độ QDRANT_MODE=cloud yêu cầu cấu hình biến QDRANT_URL."
+                    "Chế độ QDRANT_MODE=cloud yêu cầu cấu hình QDRANT_URL."
                 )
             # Tạo kết nối HTTPS tới cụm Qdrant Cloud từ xa.
             self._client = QdrantClient(
@@ -131,22 +172,41 @@ class QdrantResourceStore:
         return int(getattr(result, "count", 0))
 
     def ensure_collection(self, vector_size: int) -> None:
-        """Tạo collection COSINE nếu chưa có và khai báo payload index."""
+        """Tạo collection COSINE (Dense hoặc Hybrid) và payload index."""
         from qdrant_client import models
 
         client = self._get_client()
         if not client.collection_exists(self.collection_name):
-            # Tạo collection độ đo COSINE khớp vector chuẩn hóa L2.
-            client.create_collection(
-                # Tên collection sẽ tạo mới.
-                collection_name=self.collection_name,
-                vectors_config=models.VectorParams(
-                    # Số chiều mỗi vector (vd 384 với e5-small, 1024 bge-m3).
-                    size=vector_size,
-                    # Dùng góc COSINE đo độ tương đồng ngữ nghĩa.
-                    distance=models.Distance.COSINE,
-                ),
+            # Cả hai chế độ đều dùng COSINE để so vector dense.
+            dense_params = models.VectorParams(
+                # Số chiều mỗi vector (vd 384 với e5-small, 1024 bge-m3).
+                size=vector_size,
+                # Dùng góc COSINE đo độ tương đồng ngữ nghĩa.
+                distance=models.Distance.COSINE,
             )
+
+            # Cách khai báo vector phụ thuộc chế độ của collection.
+            if self.hybrid_enabled:
+                client.create_collection(
+                    # Hai cấu hình lần lượt định nghĩa kênh COSINE và IDF
+                    # cho collection do tên này chỉ định.
+                    collection_name=self.collection_name,
+                    vectors_config={DENSE_VECTOR_NAME: dense_params},
+                    sparse_vectors_config={
+                        SPARSE_VECTOR_NAME: models.SparseVectorParams(
+                            # IDF ưu tiên từ ít gặp như `grpc` nếu từ đó
+                            # xuất hiện trong ít tài liệu của collection.
+                            modifier=models.Modifier.IDF,
+                        )
+                    },
+                )
+            else:
+                # Truyền cấu hình COSINE trực tiếp để collection dense
+                # dùng một vector không tên.
+                client.create_collection(
+                    collection_name=self.collection_name,
+                    vectors_config=dense_params,
+                )
 
         # Qdrant Cloud bắt buộc khai báo payload index trước khi lọc bằng
         # `FieldCondition`; chế độ `memory`/`local` không yêu cầu.
@@ -171,22 +231,37 @@ class QdrantResourceStore:
         records: Sequence[Mapping[str, Any]],
         # Danh sách vector embedding tương ứng từng bản ghi.
         vectors: Sequence[Sequence[float]],
+        # Danh sách vector thưa BM25 tương ứng (tùy chọn khi bật Hybrid).
+        sparse_vectors: Sequence[Any] | None = None,
     ) -> int:
         """Nạp hoặc cập nhật danh sách tài liệu kèm vector vào Qdrant.
 
-        Giả định `vectors[i]` là embedding tương ứng với `records[i]`.
+        Giả định `vectors[i]` (và `sparse_vectors[i]` nếu có) tương ứng với
+        `records[i]`. Khi `hybrid_enabled=True` mà `sparse_vectors=None`, điểm
+        vẫn được lưu kèm vector thưa rỗng để tương thích caller cũ.
         """
         from qdrant_client import models
 
         if len(records) != len(vectors):
             raise ValueError("Số lượng bản ghi và số lượng vector không khớp.")
+
+        # Khi có vector thưa, mỗi tài liệu phải có vector cùng vị trí.
+        if (
+            self.hybrid_enabled
+            and sparse_vectors is not None
+            and len(sparse_vectors) != len(records)
+        ):
+            raise ValueError(
+                "Số lượng bản ghi và số lượng sparse vector không khớp."
+            )
         if not records:
             return 0
 
         # Đảm bảo collection tồn tại đúng số chiều vector hiện tại.
         self.ensure_collection(len(vectors[0]))
         points = []
-        for record, vector in zip(records, vectors):
+        # Giữ vị trí bản ghi để lấy đúng vector sparse trong danh sách.
+        for idx, (record, vector) in enumerate(zip(records, vectors)):
             # Ưu tiên `id` slug làm khóa UUIDv5; fallback sang `url` nếu thiếu.
             slug = str(record.get("id") or record.get("url") or "").strip()
             point_id = deterministic_point_id(slug)
@@ -242,13 +317,27 @@ class QdrantResourceStore:
                 ).strip(),
                 "verified_at": str(record.get("verified_at") or "").strip(),
             }
-            # Đóng gói mỗi tài liệu thành `PointStruct` gồm ID, vector, payload.
+            # Qdrant nhận dict cho các kênh có tên và list cho kênh ẩn danh.
+            if self.hybrid_enabled:
+                # `None` cho biết bên gọi chưa cấp vector sparse, khi đó
+                # bộ chuyển tạo vector rỗng cho chính bản ghi này.
+                raw_sparse = (
+                    sparse_vectors[idx] if sparse_vectors is not None else None
+                )
+                point_vector: Any = {
+                    DENSE_VECTOR_NAME: list(vector),
+                    SPARSE_VECTOR_NAME: _to_qdrant_sparse(raw_sparse, models),
+                }
+            else:
+                point_vector = list(vector)
+
+            # Đóng gói tài liệu thành `PointStruct` (ID, vector, payload).
             points.append(
                 models.PointStruct(
                     # UUIDv5 cố định để lần nạp sau ghi đè thay vì nhân đôi.
                     id=point_id,
-                    # Vector embedding (ép list float thuần Python).
-                    vector=list(vector),
+                    # Dict `{dense, sparse}` khi Hybrid hoặc list float khi cũ.
+                    vector=point_vector,
                     # Thông tin tài liệu trả về NestJS khi tìm thấy.
                     payload=payload,
                 )
@@ -278,8 +367,12 @@ class QdrantResourceStore:
         feature_keys: Sequence[str] | None = None,
         # Ngưỡng điểm COSINE tối thiểu; `None` là không lọc điểm.
         score_threshold: float | None = None,
+        # Vector thưa BM25 của câu truy vấn (tùy chọn khi bật Hybrid).
+        query_sparse: Any = None,
+        # Ngưỡng điểm tối thiểu riêng cho nhánh Sparse/BM25 (`None` = tắt).
+        sparse_score_threshold: float | None = None,
     ) -> list[StoredResourceHit]:
-        """Tìm vector gần nhất, hỗ trợ lọc `canonical_code`/`feature_keys`."""
+        """Tìm kết quả gần nhất (Hybrid RRF hoặc Dense-only) kèm lọc KB."""
         from qdrant_client import models
 
         client = self._get_client()
@@ -318,39 +411,93 @@ class QdrantResourceStore:
 
         query_filter = models.Filter(must=conditions) if conditions else None
 
-        # Tương thích cả `qdrant-client >= 1.10` (`query_points`) lẫn bản cũ
-        # (`search`), vì Google Colab có thể cài sẵn phiên bản khác nhau.
-        if hasattr(client, "query_points"):
-            response = client.query_points(
-                # Tên collection cần tìm kiếm.
-                collection_name=self.collection_name,
-                # Vector câu truy vấn cần so khớp.
-                query=list(query_vector),
-                # Bộ lọc metadata (`None` nếu tìm toàn kho ở Tầng 3).
-                query_filter=query_filter,
-                # Số kết quả tối đa lấy về.
-                limit=limit,
-                # Ngưỡng độ tương đồng tối thiểu.
-                score_threshold=score_threshold,
-                # Trả kèm đầy đủ payload (`title`, `url`, `provider_name`...).
-                with_payload=True,
-            )
+        # Chọn kênh truy vấn theo cấu hình collection và vector đầu vào.
+        if self.hybrid_enabled:
+            qdrant_sparse = _to_qdrant_sparse(query_sparse, models)
+
+            # Có từ khóa: tìm ở cả hai kênh rồi gộp bằng thứ hạng RRF.
+            if qdrant_sparse.indices:
+                # Mỗi kênh lấy dư để RRF có thêm ứng viên. Ví dụ, `limit=3`
+                # lấy tối đa 10 kết quả mỗi kênh rồi trả tối đa 3 tài liệu.
+                prefetch_limit = max(limit * 2, 10)
+                response = client.query_points(
+                    collection_name=self.collection_name,
+                    prefetch=[
+                        models.Prefetch(
+                            # Kênh dense nhận vector ngữ nghĩa, bộ lọc và
+                            # ngưỡng COSINE riêng trước khi xếp hạng.
+                            using=DENSE_VECTOR_NAME,
+                            query=list(query_vector),
+                            filter=query_filter,
+                            limit=prefetch_limit,
+                            score_threshold=score_threshold,
+                        ),
+                        models.Prefetch(
+                            # Kênh sparse dùng cùng bộ lọc, ngưỡng BM25 riêng
+                            # và hệ số IDF do Qdrant áp khi truy vấn.
+                            using=SPARSE_VECTOR_NAME,
+                            query=qdrant_sparse,
+                            filter=query_filter,
+                            limit=prefetch_limit,
+                            score_threshold=sparse_score_threshold,
+                        ),
+                    ],
+                    # Gộp theo thứ hạng, cắt còn `limit` và lấy metadata
+                    # để retriever trả về tiêu đề và URL.
+                    query=models.FusionQuery(fusion=models.Fusion.RRF),
+                    limit=limit,
+                    with_payload=True,
+                )
+            else:
+                # Không có từ khóa hữu ích (ví dụ truy vấn toàn stopword):
+                # tìm trên kênh `dense` với bộ lọc và ngưỡng COSINE sẵn có.
+                response = client.query_points(
+                    collection_name=self.collection_name,
+                    using=DENSE_VECTOR_NAME,
+                    query=list(query_vector),
+                    # Giữ bộ lọc theo mã hoặc nhóm kỹ năng nếu đã đặt.
+                    query_filter=query_filter,
+                    # Lấy tối đa `limit` tài liệu vượt điểm COSINE tối thiểu.
+                    limit=limit,
+                    score_threshold=score_threshold,
+                    # Mang theo metadata để retriever đọc nội dung kết quả.
+                    with_payload=True,
+                )
             raw_points = getattr(response, "points", []) or []
         else:
-            raw_points = client.search(
-                # Tên collection cần tìm kiếm.
-                collection_name=self.collection_name,
-                # Vector câu truy vấn (API cũ đặt tên `query_vector`).
-                query_vector=list(query_vector),
-                # Bộ lọc metadata tương ứng.
-                query_filter=query_filter,
-                # Số kết quả tối đa lấy về.
-                limit=limit,
-                # Ngưỡng điểm COSINE tối thiểu.
-                score_threshold=score_threshold,
-                # Trả kèm đầy đủ payload tài liệu.
-                with_payload=True,
-            )
+            # Collection dense cũ dùng một vector ẩn danh. Tùy phiên bản
+            # `qdrant-client`, gọi `query_points` hoặc `search`.
+            if hasattr(client, "query_points"):
+                response = client.query_points(
+                    # Tên collection cần tìm kiếm.
+                    collection_name=self.collection_name,
+                    # Vector câu truy vấn cần so khớp.
+                    query=list(query_vector),
+                    # Bộ lọc metadata (`None` nếu tìm toàn kho ở Tầng 3).
+                    query_filter=query_filter,
+                    # Số kết quả tối đa lấy về.
+                    limit=limit,
+                    # Ngưỡng độ tương đồng tối thiểu.
+                    score_threshold=score_threshold,
+                    # Trả kèm đầy đủ payload (`title`, `url`, `provider`...).
+                    with_payload=True,
+                )
+                raw_points = getattr(response, "points", []) or []
+            else:
+                raw_points = client.search(
+                    # Tên collection cần tìm kiếm.
+                    collection_name=self.collection_name,
+                    # Vector câu truy vấn (API cũ đặt tên `query_vector`).
+                    query_vector=list(query_vector),
+                    # Bộ lọc metadata tương ứng.
+                    query_filter=query_filter,
+                    # Số kết quả tối đa lấy về.
+                    limit=limit,
+                    # Ngưỡng điểm COSINE tối thiểu.
+                    score_threshold=score_threshold,
+                    # Trả kèm đầy đủ payload tài liệu.
+                    with_payload=True,
+                )
 
         hits: list[StoredResourceHit] = []
         for point in raw_points:
@@ -358,7 +505,7 @@ class QdrantResourceStore:
             score = float(getattr(point, "score", 0.0) or 0.0)
             hits.append(
                 StoredResourceHit(
-                    # Điểm tương đồng COSINE do Qdrant chấm.
+                    # Điểm Qdrant trả về: COSINE hoặc RRF tùy cách truy vấn.
                     score=score,
                     # Siêu dữ liệu tài liệu trả về retriever kiểm tra.
                     payload=payload,

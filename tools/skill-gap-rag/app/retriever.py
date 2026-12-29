@@ -14,6 +14,8 @@ from typing import Any, Mapping, Protocol, Sequence
 
 # Giao diện trừu tượng của bộ sinh vector embedding (dùng chung thật/mock).
 from app.embeddings import EmbeddingProvider
+# Bộ mã hóa thưa và hàm ghép tên kỹ năng với đoạn trích từ JD.
+from app.sparse import SparseEncoderProtocol, build_sparse_query_text
 
 # Regex URL khớp đúng CHECK của bảng `public.recommended_links` và phía NestJS:
 # - Bắt buộc bắt đầu bằng `http://` hoặc `https://` kèm tên miền hợp lệ.
@@ -40,6 +42,10 @@ class VectorStoreProtocol(Protocol):
         feature_keys: Sequence[str] | None = None,
         # Ngưỡng điểm tối thiểu (`None` nếu bỏ qua ngưỡng).
         score_threshold: float | None = None,
+        # Vector BM25 của truy vấn khi bật Hybrid.
+        query_sparse: Any = None,
+        # Điểm sparse tối thiểu. `None` bỏ lọc theo điểm.
+        sparse_score_threshold: float | None = None,
     ) -> Sequence[Any]:
         """Tìm danh sách hit phù hợp từ kho vector."""
         ...
@@ -185,12 +191,19 @@ class SkillGapRetriever:
         score_threshold: float = 0.55,
         # True: nếu Tầng 1 có kết quả thì dừng luôn tránh lệch công nghệ.
         strict_canonical_match: bool = True,
+        # Bộ sinh vector thưa BM25 (`None` để giữ chế độ Dense-only cũ).
+        sparse_encoder: SparseEncoderProtocol | None = None,
+        # Ngưỡng điểm tối thiểu riêng cho nhánh Sparse ở Tầng 2–3.
+        sparse_score_threshold: float | None = None,
     ) -> None:
         # Lưu các phụ thuộc để dùng lại cho mọi lượt gọi `search(...)`.
         self.embedder = embedder
         self.store = store
         self.score_threshold = score_threshold
         self.strict_canonical_match = strict_canonical_match
+        # Dùng cùng bộ mã hóa và ngưỡng sparse cho các lần tìm kiếm.
+        self.sparse_encoder = sparse_encoder
+        self.sparse_score_threshold = sparse_score_threshold
 
     def search(
         self,
@@ -236,9 +249,60 @@ class SkillGapRetriever:
         # Tính vector truy vấn đúng 1 lần rồi tái sử dụng cho cả 3 tầng.
         query_vector = self.embedder.embed_query(query_text)
 
+        # Mã hóa truy vấn BM25 một lần rồi dùng lại cho cả ba tầng.
+        query_sparse: Any = None
+        if self.sparse_encoder is not None:
+            # Ví dụ: ghép `NestJS` với đoạn JD, bỏ mã nội bộ như `FW_NESTJS`
+            # để BM25 chỉ chấm theo từ xuất hiện trong học liệu.
+            sparse_query_text = build_sparse_query_text(
+                label=cleaned_label,
+                jd_quote=jd_quote,
+            )
+            query_sparse = self.sparse_encoder.encode_query(sparse_query_text)
+
+        def _search_store(
+            # Số kết quả tối đa yêu cầu kho vector trả về.
+            search_limit: int,
+            # Mã chuẩn KB lọc ở Tầng 1 (`None` ở Tầng 2–3).
+            store_canonical_code: str | None = None,
+            # Danh sách khóa feature lọc ở Tầng 2 (`None` ở Tầng 1 và 3).
+            store_feature_keys: Sequence[str] | None = None,
+            # Ngưỡng COSINE áp dụng cho nhánh Dense (`None` ở Tầng 1).
+            store_score_threshold: float | None = None,
+            # Ngưỡng BM25 áp dụng cho nhánh Sparse (`None` ở Tầng 1).
+            store_sparse_threshold: float | None = None,
+        ) -> Sequence[Any]:
+            """Gửi truy vấn và bộ lọc của từng tầng xuống kho vector.
+
+            Tầng 1 lọc theo mã chuẩn. Tầng 2 lọc theo nhóm kỹ năng.
+            Tầng 3 tìm trên toàn bộ kho.
+            """
+            # Ba tham số chung cho mọi tầng: vector dense, số kết quả
+            # và ngưỡng điểm dense (có thể là `None` ở tầng 1).
+            search_kwargs: dict[str, Any] = {
+                "query_vector": query_vector,
+                "limit": search_limit,
+                "score_threshold": store_score_threshold,
+            }
+
+            # Chỉ gửi bộ lọc khi tầng hiện tại yêu cầu.
+            if store_canonical_code is not None:
+                search_kwargs["canonical_code"] = store_canonical_code
+            if store_feature_keys is not None:
+                search_kwargs["feature_keys"] = store_feature_keys
+
+            # Kho dense cũ không nhận hai tham số sparse.
+            if self.sparse_encoder is not None:
+                search_kwargs["query_sparse"] = query_sparse
+                search_kwargs["sparse_score_threshold"] = (
+                    store_sparse_threshold
+                )
+
+            return self.store.search(**search_kwargs)
+
         # Kết quả cuối giữ thứ tự ưu tiên từ Tầng 1 -> Tầng 2 -> Tầng 3.
         collected: list[dict[str, str]] = []
-        # Tập URL chữ thường khử trùng giữa các tầng (không phân biệt hoa/thường).
+        # Tập URL chữ thường khử trùng giữa các tầng (bỏ qua hoa/thường).
         seen_urls: set[str] = set()
 
         def _append_hits(hits: Sequence[Any]) -> None:
@@ -310,19 +374,15 @@ class SkillGapRetriever:
 
             return _diversify(role_matched) + _diversify(other_hits)
 
-        # Tầng 1: Lọc chính xác `canonical_code` (lấy dư 3x để đa dạng hóa),
-        # không đặt `score_threshold` để luôn giữ tài liệu chuẩn đúng mã KB.
+        # Tầng 1: Lấy tối đa gấp ba số kết quả để còn chọn theo vai trò
+        # và loại tài liệu. Giữ mọi tài liệu khớp mã, dù điểm thấp.
         normalized_code = (canonical_code or "").strip().upper()
         if normalized_code:
-            tier1_hits = self.store.search(
-                # Vector câu truy vấn đã tính ở trên.
-                query_vector=query_vector,
-                # Lấy dư để ưu tiên đúng Role và đa dạng loại tài liệu.
-                limit=clamped_limit * 3,
-                # Bắt buộc payload `canonical_codes` chứa mã này.
-                canonical_code=normalized_code,
-                # Không lọc ngưỡng điểm vì đã khớp mã chuẩn KB.
-                score_threshold=None,
+            tier1_hits = _search_store(
+                search_limit=clamped_limit * 3,
+                store_canonical_code=normalized_code,
+                store_score_threshold=None,
+                store_sparse_threshold=None,
             )
             _append_hits(_prioritize_diverse_hits(tier1_hits))
 
@@ -335,27 +395,24 @@ class SkillGapRetriever:
         # bù các mục trùng URL với Tầng 1 bị khử bớt).
         feature_candidates = build_feature_key_candidates(feature_key)
         if len(collected) < clamped_limit and feature_candidates:
-            tier2_hits = self.store.search(
-                # Tái sử dụng vector truy vấn đã tính.
-                query_vector=query_vector,
-                # Lấy dư gấp đôi bù trùng URL với Tầng 1.
-                limit=clamped_limit * 2,
-                # Lọc trong nhóm feature (khóa chi tiết và tiền tố nhóm).
-                feature_keys=feature_candidates,
-                # Áp ngưỡng COSINE tối thiểu để tránh gợi ý lạc đề.
-                score_threshold=self.score_threshold,
+            tier2_hits = _search_store(
+                # Lấy dư gấp đôi để bù URL trùng. Áp cả hai ngưỡng điểm
+                # khi mở rộng từ mã chuẩn sang nhóm kỹ năng.
+                search_limit=clamped_limit * 2,
+                store_feature_keys=feature_candidates,
+                store_score_threshold=self.score_threshold,
+                store_sparse_threshold=self.sparse_score_threshold,
             )
             _append_hits(_prioritize_diverse_hits(tier2_hits))
 
         # Tầng 3: Nếu vẫn thiếu, tìm ngữ nghĩa toàn collection.
         if len(collected) < clamped_limit:
-            tier3_hits = self.store.search(
-                # Tái sử dụng vector truy vấn đã tính.
-                query_vector=query_vector,
-                # Lấy dư gấp đôi bù các mục đã lấy ở Tầng 1 và Tầng 2.
-                limit=clamped_limit * 2,
-                # Chỉ nhận tài liệu đủ gần về ngữ nghĩa trên toàn kho.
-                score_threshold=self.score_threshold,
+            tier3_hits = _search_store(
+                # Bù URL đã lấy ở hai tầng trước. Giữ ngưỡng của cả hai kênh
+                # vì lúc này đã bỏ lọc theo nhóm kỹ năng.
+                search_limit=clamped_limit * 2,
+                store_score_threshold=self.score_threshold,
+                store_sparse_threshold=self.sparse_score_threshold,
             )
             _append_hits(_prioritize_diverse_hits(tier3_hits))
 
