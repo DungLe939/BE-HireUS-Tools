@@ -23,6 +23,7 @@ async function bootstrap() {
   app.enableCors({
     origin: frontendOrigin,
     credentials: true,
+    exposedHeaders: ['Content-Disposition'],
   });
 
   // Đọc cổng chạy từ backend/.env (mặc định 3001 để chạy song song với Next.js ở cổng 3000); hỗ trợ tùy chọn HOST cho testbed loopback.

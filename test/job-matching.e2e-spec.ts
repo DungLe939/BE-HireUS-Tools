@@ -108,7 +108,7 @@ class InMemoryStorageProvider implements StorageProvider {
  * Bộ xác thực token giả lập ánh xạ token tĩnh của `userA` và `userB` sang `AuthenticatedUser`.
  */
 class MockTokenVerifier implements SupabaseTokenVerifier {
-  constructor(private readonly usersByToken: Map<string, AuthenticatedUser>) {}
+  constructor(private readonly usersByToken: Map<string, AuthenticatedUser>) { }
 
   async verifyToken(accessToken: string): Promise<AuthenticatedUser | null> {
     return this.usersByToken.get(accessToken) ?? null;
@@ -262,17 +262,17 @@ class DeterministicMockLlmProvider implements LlmProvider {
           specializations: [
             isFrontendCv
               ? {
-                  canonical_id: 'SPEC_FRONTEND',
-                  label_vi: 'Lập trình Frontend',
-                  label_en: 'Frontend Developer',
-                  quote: 'Frontend Developer',
-                }
+                canonical_id: 'SPEC_FRONTEND',
+                label_vi: 'Lập trình Frontend',
+                label_en: 'Frontend Developer',
+                quote: 'Frontend Developer',
+              }
               : {
-                  canonical_id: 'SPEC_BACKEND',
-                  label_vi: 'Lập trình Backend',
-                  label_en: 'Backend Developer',
-                  quote: 'Backend Developer',
-                },
+                canonical_id: 'SPEC_BACKEND',
+                label_vi: 'Lập trình Backend',
+                label_en: 'Backend Developer',
+                quote: 'Backend Developer',
+              },
           ],
           education: {
             institutions: [],
@@ -606,6 +606,92 @@ describe('JobMatching E2E (/job-matching/*)', () => {
     expect(Number(dbRes.rows[0].count)).toBe(1);
   });
 
+  // Kiểm tra tải báo cáo khi phiên đã chấm.
+  it('tải Markdown mặc định và JSON của phiên đã chấm', async () => {
+    const exportPath = `/job-matching/analyses/${createdAnalysisId}/export`;
+    const auth = `Bearer ${tokenA}`;
+
+    // Kiểm tra tên tệp, điểm và nội dung Markdown.
+    const markdown = await request(app.getHttpServer())
+      .get(exportPath)
+      .set('Authorization', auth)
+      .expect(200)
+      .expect('Content-Type', /text\/markdown; charset=utf-8/i)
+      .expect('Cache-Control', 'private, no-store')
+      .expect('X-Content-Type-Options', 'nosniff');
+
+    expect(markdown.headers['content-disposition']).toMatch(
+      /^attachment; filename="hireus-report-backend-developer-[a-z0-9]{8}\.md"; filename\*=UTF-8''/,
+    );
+    expect(markdown.text).toContain('**83.33%**');
+    expect(markdown.text).toContain('Chưa tạo gợi ý Skill Gap cho phiên này.');
+    expect(Number(markdown.headers['content-length'])).toBe(
+      Buffer.byteLength(markdown.text, 'utf8'),
+    );
+
+    // Đối chiếu nội dung JSON chọn xuất raw CV/JD.
+    const compact = await request(app.getHttpServer())
+      .get(`${exportPath}?format=JSON&includeRawText=false`)
+      .set('Authorization', auth)
+      .expect(200)
+      .expect('Content-Type', /application\/json; charset=utf-8/i);
+
+    expect(compact.headers['content-disposition']).toMatch(
+      /^attachment; filename="[^"\r\n]+\.json";/,
+    );
+    expect(compact.body.analysis.id).toBe(createdAnalysisId);
+    expect(compact.body.result.finalScore).toBe(83.33);
+    expect(compact.body.summary).toEqual({
+      totalRequirements: 6,
+      metCount: 5,
+      missingCount: 1,
+      missingRequiredCount: 1,
+    });
+    expect(compact.body.cv).not.toHaveProperty('rawText');
+    expect(compact.body.jobDescription).not.toHaveProperty('rawText');
+
+    const full = await request(app.getHttpServer())
+      .get(`${exportPath}?format=json&includeRawText=true`)
+      .set('Authorization', auth)
+      .expect(200);
+
+    expect(full.body.cv.rawText).toContain('Backend Developer');
+    expect(full.body.jobDescription.rawText).toBe(sampleJdText);
+  });
+
+  // Kiểm tra quyền tải báo cáo và tham số không hợp lệ.
+  it('kiểm tra xác thực, quyền sở hữu và tham số tải báo cáo', async () => {
+    const exportPath = `/job-matching/analyses/${createdAnalysisId}/export`;
+
+    // Kiểm tra khi thiếu xác thực, phiên không tồn tại.
+    await request(app.getHttpServer()).get(exportPath).expect(401);
+    await request(app.getHttpServer())
+      .get(exportPath)
+      .set('Authorization', `Bearer ${tokenB}`)
+      .expect(404);
+    await request(app.getHttpServer())
+      .get(`/job-matching/analyses/${randomUUID()}/export`)
+      .set('Authorization', `Bearer ${tokenA}`)
+      .expect(404);
+
+    // Kiểm tra ID sai định dạng và các tùy chọn xuất không hợp lệ.
+    await request(app.getHttpServer())
+      .get('/job-matching/analyses/not-a-uuid/export')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .expect(400);
+
+    for (const query of [
+      'format=pdf',
+      'format=md&format=json',
+      'includeRawText=khong-ro',
+    ]) {
+      await request(app.getHttpServer())
+        .get(`${exportPath}?${query}`)
+        .set('Authorization', `Bearer ${tokenA}`)
+        .expect(400);
+    }
+  });
+
   // 4. Xác nhận endpoint cũ PATCH /job-matching/analyses/:id/confirm đã bị loại bỏ.
   it('PATCH /job-matching/analyses/:id/confirm trả về 404 sau khi bỏ cổng xác nhận', async () => {
     await request(app.getHttpServer())
@@ -708,6 +794,12 @@ describe('JobMatching E2E (/job-matching/*)', () => {
     expect(createRes.body.confirmedAt).toBeNull();
     expect(Array.isArray(createRes.body.requirements)).toBe(true);
     expect(createRes.body.requirements.length).toBeGreaterThanOrEqual(2);
+
+    // Phiên chưa có điểm trả về 409.
+    await request(app.getHttpServer())
+      .get(`/job-matching/analyses/${String(createRes.body.id)}/export`)
+      .set('Authorization', `Bearer ${tokenA}`)
+      .expect(409);
 
     const dbRes = await dbService.query<{ count: string }>(
       'SELECT count(*)::text AS count FROM public.matching_results WHERE analysis_id = $1',
