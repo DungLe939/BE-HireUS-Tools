@@ -1,3 +1,4 @@
+// Hàm chấm điểm và kiểu đầu vào để kiểm tra các phiên đối chiếu mẫu.
 import {
   ConfirmationRequiredError,
   InvalidAssessmentError,
@@ -7,8 +8,8 @@ import {
   filterScorableFacts,
   scoreConfirmedAssessments,
   type ScoringRoleLookup,
-} from './scorer';
-import type { ExtractedFact, ScoringAssessmentInput } from './types';
+} from '../scorer';
+import type { ExtractedFact, ScoringAssessmentInput } from '../types';
 
 /**
  * Bộ kiểm thử đơn vị cho bộ chấm điểm phân số chính xác `scorer.ts` (công thức nhị phân 2.0.0).

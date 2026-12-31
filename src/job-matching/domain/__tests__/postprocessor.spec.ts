@@ -1,4 +1,5 @@
-import { KbLoaderService } from '../services/kb-loader.service';
+import { KbLoaderService } from '../../services/kb-loader.service';
+
 import {
   buildRequirementUnits,
   findQuoteSpan,
@@ -11,7 +12,7 @@ import {
   postprocessJdExtraction,
   stripMarkdownFences,
   verifyQuoteInSource,
-} from './postprocessor';
+} from '../postprocessor';
 
 /**
  * Bộ kiểm thử đơn vị cho tầng hậu kiểm LLM và gom nhóm đơn vị yêu cầu (`postprocessor.ts`).

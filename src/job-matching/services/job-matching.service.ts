@@ -8,8 +8,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { createHash, randomUUID } from 'node:crypto';
+import { buildAnalysisExport, type ExportedAnalysisFile } from '../domain/report-exporter';
 import type {
   CreateAnalysisDto,
+  ExportAnalysisQueryDto,
   ListAnalysesQueryDto,
   PersistenceMode,
 } from '../dto';
@@ -709,6 +711,30 @@ export class JobMatchingService {
     }
 
     return internal.detail;
+  }
+
+  /** Tạo file từ phiên đã chấm điểm thuộc tài khoản hiện tại. */
+  async exportAnalysis(
+    userId: string,
+    analysisId: string,
+    query: ExportAnalysisQueryDto,
+  ): Promise<ExportedAnalysisFile> {
+    // Dùng cùng luồng đọc chi tiết để ẩn phiên của tài khoản khác bằng 404.
+    const detail = await this.getAnalysisDetail(userId, analysisId);
+    const { status, result } = detail;
+
+    // Kiểm tra điểm trước khi dựng file. Danh sách Skill Gap có thể rỗng.
+    if (status !== 'matched' || result === null) {
+      throw new ConflictException(
+        'Chỉ có thể xuất báo cáo cho phiên phân tích đã hoàn tất chấm điểm.',
+      );
+    }
+
+    // Truyền phiên đã thu hẹp kiểu, định dạng và thời điểm xuất hiện tại.
+    return buildAnalysisExport({ ...detail, status, result }, query.format, {
+      exportedAt: new Date(),
+      includeRawText: query.includeRawText,
+    });
   }
 
   // Thực thi bước đối chiếu + chấm điểm trên phiên đã ở trạng thái 'matching'; cô lập lỗi về 'matching_failed' (502).

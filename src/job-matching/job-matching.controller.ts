@@ -24,11 +24,14 @@ import {
   CurrentUser,
 } from '../auth/current-user.decorator';
 import { SupabaseAuthGuard } from '../auth/supabase-auth.guard';
+
 import {
   CreateAnalysisDto,
+  ExportAnalysisQueryDto,
   GenerateSkillGapDto,
   ListAnalysesQueryDto,
 } from './dto';
+
 import {
   JobMatchingService,
   type UploadedMulterFile,
@@ -49,7 +52,7 @@ export class JobMatchingController {
   constructor(
     private readonly jobMatchingService: JobMatchingService,
     private readonly skillGapService: SkillGapService,
-  ) {}
+  ) { }
 
   // Tải lên tệp CV PDF (<= 10 MB), trích xuất văn bản xem trước và lưu metadata vào public.uploaded_cvs.
   @Post('cvs')
@@ -134,6 +137,42 @@ export class JobMatchingController {
     @Param('id', ParseUUIDPipe) id: string,
   ) {
     return this.jobMatchingService.getAnalysisDetail(user.id, id);
+  }
+
+  // Xuất báo cáo của phiên phân tích đã lưu dưới dạng file.
+  @Get('analyses/:id/export')
+  @Header('X-Content-Type-Options', 'nosniff')
+  @Header('Cache-Control', 'private, no-store')
+  async exportAnalysis(
+
+    // Lấy thông tin người dùng.
+    @CurrentUser() user: AuthenticatedUser,
+
+    // Lấy ID phiên phân tích và kiểm tra định dạng UUID.
+    @Param('id', ParseUUIDPipe) id: string,
+
+    // Tiếp nhận, valid các query parameter.
+    @Query() query: ExportAnalysisQueryDto,
+  ): Promise<StreamableFile> {
+
+    // Call service để lấy dữ liệu
+    const file = await this.jobMatchingService.exportAnalysis(user.id, id, query);
+
+    // Mã hóa tên file.
+    const utf8Name = encodeURIComponent(file.utf8Filename);
+
+    // Đóng gói dữ liệu file để backend truyền về FE.
+    return new StreamableFile(file.buffer, {
+
+      // Xác định MIME type của file (json hoặc md).
+      type: file.contentType,
+
+      // Yêu cầu trình duyệt tải xuống thay vì hiển thị trực tiếp.
+      disposition: `attachment; filename="${file.asciiFilename}"; filename*=UTF-8''${utf8Name}`,
+
+      // Xác định kích thước file theo số byte để thiết lập Content-Length.
+      length: file.buffer.byteLength,
+    });
   }
 
   // Thử lại bước đang lỗi ('extraction_failed' hoặc 'matching_failed') và hoàn tất chấm điểm theo FR-JM-30.
